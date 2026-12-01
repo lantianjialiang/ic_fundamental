@@ -4,9 +4,9 @@ import { FIG } from './memDdrData'
 import { DQ_COUNT, SAMPLES, bitMargin, bitPass, commonMargin, sampleDelays, type DdrAnalysis } from './memDdrModel'
 
 /** 示波器风格的深色底，颜色写死：SVG 里不便读 CSS 变量 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const PASS_COLOR = '#2ea043'
 const FAIL_COLOR = '#4a2227'
 const GOLD = '#e8c45a'

@@ -4,7 +4,7 @@ import { loc } from '../../i18n/locale'
 import { Knob } from '../fund/parts'
 import { gcLossDb } from './core/photonics'
 
-const BG = '#142435'
+const BG = 'var(--blue-bg-3)'
 const CHIP = '#243f58'
 const GREEN = '#72e2b6'
 const BLUE = '#8cd4f8'

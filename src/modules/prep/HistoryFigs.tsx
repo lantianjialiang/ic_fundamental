@@ -88,7 +88,7 @@ function Pow({ exp }: { exp: number }) {
   return (
     <>
       10
-      <tspan dy="-5" fontSize="8">
+      <tspan dy="-5" fontSize="10">
         {exp}
       </tspan>
     </>

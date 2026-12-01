@@ -4,14 +4,14 @@ import { S } from './pwrUisData'
 import { X_MAX, X_MIN, Y_MAX, Y_MIN } from './pwrUisModel'
 
 /** 示波器风格的深色底，颜色写死在 SVG 里 */
-const BG = '#0d1117'
-const WIRE = '#8b949e'
-const PART = '#c9d1d9'
+const BG = 'var(--well)'
+const WIRE = 'var(--muted)'
+const PART = 'var(--text)'
 const GRID = '#30363d'
 const RDS = '#58a6ff'
 const MAXI = '#e8c45a'
 const THERM = '#f0883e'
-const BVC = '#8b949e'
+const BVC = 'var(--muted)'
 const OK = '#3fb950'
 const BAD = '#f85149'
 

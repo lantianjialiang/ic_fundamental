@@ -21,12 +21,12 @@ const xOfExp = (exp: number) => PAD_L + ((exp - EXP_MIN) / (EXP_MAX - EXP_MIN)) 
 const yOf = (dbcHz: number) => PAD_T + ((YTOP - Math.min(Math.max(dbcHz, YBOT), YTOP)) / (YTOP - YBOT)) * PLOT_H
 
 /** 示波器风格的深色底，颜色写死在 SVG 里 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL_COLOR = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL_COLOR = 'var(--muted)'
 const TRACE = '#58a6ff'
 const BAND = '#e8c45a'
-const GUIDE = '#8b949e'
+const GUIDE = 'var(--muted)'
 const MARK = '#f85149'
 
 const Y_TICKS = [-60, -80, -100, -120, -140, -160]

@@ -79,7 +79,7 @@ export function SubstrateSignalPath({ kind }: { kind: SubstrateKind }) {
           stroke={i === index ? '#ffdb83' : i < index ? '#72dec8' : '#8094aa'}
           strokeWidth={i === index ? 5 : 3} strokeDasharray={i > index ? '5 5' : undefined}
           strokeLinecap="round" strokeLinejoin="round" />)}
-        <circle cx={endX} cy={endY} r="6" fill="#ffdb83" stroke="#112030" strokeWidth="2" />
+        <circle cx={endX} cy={endY} r="6" fill="#ffdb83" stroke="var(--blue-bg-3)" strokeWidth="2" />
       </svg>
       <p className="flow-diagram-detail" aria-live="polite">{t(explanation)}</p>
     </Diagram>

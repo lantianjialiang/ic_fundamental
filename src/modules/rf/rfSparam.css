@@ -8,16 +8,16 @@
 }
 
 .rfs-bg {
-  fill: #0d1117;
+  fill: var(--well);
 }
 
 .rfs-title {
-  fill: #e6edf3;
+  fill: var(--text);
   font: 600 12px Consolas, ui-monospace, monospace;
 }
 
 .rfs-tick {
-  fill: #8b949e;
+  fill: var(--muted);
   font: 10px Consolas, ui-monospace, monospace;
 }
 
@@ -47,12 +47,12 @@
 
 .rfs-dot--pass {
   fill: #3fb950;
-  stroke: #0d1117;
+  stroke: var(--well);
   stroke-width: 1.5;
 }
 
 .rfs-dot--fail {
   fill: #f85149;
-  stroke: #0d1117;
+  stroke: var(--well);
   stroke-width: 1.5;
 }

@@ -4,6 +4,7 @@ import { PageFeedback } from './Feedback'
 import { LessonChips } from '../home/LessonRefText'
 import { type ModuleId } from '../modules/catalog'
 import { lessonCode, SIBLING_LABEL, SIBLING_LESSONS } from '../tracks/catalog'
+import { ProgressButton } from './ProgressButton'
 
 type LessonFrameProps = {
   moduleId: ModuleId
@@ -48,6 +49,7 @@ export function LessonFrame({
           <p className="legend__hint">{asideText}</p>
           {asideLater ? <p className="legend__hint">{asideLater}</p> : null}
           {extra}
+          <ProgressButton moduleId={moduleId} />
           {nextId && nextLabel ? (
             <button
               type="button"

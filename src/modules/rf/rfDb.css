@@ -4,9 +4,9 @@
   width: 100%;
   min-width: 0;
   padding: 6px 10px;
-  border: 1px solid var(--border, #3d4756);
+  border: 1px solid var(--line-2);
   border-radius: 8px;
-  background: var(--panel, #0d1117);
+  background: var(--panel, var(--well));
   color: inherit;
   font: 14px Consolas, ui-monospace, monospace;
 }
@@ -19,26 +19,26 @@
 }
 
 .rf-svg__bg {
-  fill: #0d1117;
+  fill: var(--well);
 }
 
 .rf-grid {
-  stroke: #3d4756;
+  stroke: var(--line-2);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 
 .rf-grid--zero {
-  stroke: #6e7681;
+  stroke: var(--dim);
 }
 
 .rf-tick {
-  fill: #8b949e;
+  fill: var(--muted);
   font: 11px Consolas, ui-monospace, monospace;
 }
 
 .rf-value {
-  fill: #e6edf3;
+  fill: var(--text);
   font: 600 11px Consolas, ui-monospace, monospace;
 }
 

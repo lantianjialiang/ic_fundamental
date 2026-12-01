@@ -81,7 +81,7 @@ export function AssemblySection({ flip, stage }: { flip: boolean; stage: number 
           </g>)}
           {marked && <g data-feature="mark">
             <path d="M220 30 V69 M211 64 L220 73 L229 64" stroke={gold} strokeWidth="3" fill="none" />
-            <rect x="185" y="72" width="70" height="18" rx="3" fill="#112030" stroke={gold} strokeWidth="2" />
+            <rect x="185" y="72" width="70" height="18" rx="3" fill="var(--blue-bg-3)" stroke={gold} strokeWidth="2" />
             <text x="220" y="86" textAnchor="middle">A017</text>
           </g>}
         </>}

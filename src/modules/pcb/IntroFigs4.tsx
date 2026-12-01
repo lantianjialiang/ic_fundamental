@@ -85,7 +85,7 @@ export function MetalSketch() {
       <Rects spans={cut(FULL, open)} y={108} h={10} fill={C.mask} />
       <Rects spans={[[60, 232], [288, 500]]} y={112} h={6} fill={C.cu} />
       <Rects spans={[[216, 230], [290, 304]]} y={106} h={6} fill={C.sn} />
-      <rect x="216" y="88" width="88" height="18" rx="2" fill="#e8e8e8" stroke="#8b949e" />
+      <rect x="216" y="88" width="88" height="18" rx="2" fill="#e8e8e8" stroke="var(--muted)" />
       <path d="M236 88 Q260 58 284 88 Z" fill="#f2c94c" opacity="0.85" />
       <Txt x={260} y={101} size={10} fill="#222">{t(TYPE_LABEL.led)}</Txt>
       <g fill="none" stroke={C.heat} strokeWidth="2" markerEnd="url(#introHeat2)">

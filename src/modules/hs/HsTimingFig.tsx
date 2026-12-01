@@ -10,10 +10,10 @@ const PLOT_T = 30
 const PLOT_B = 104
 
 /** 示波器风格的深色底，颜色写死在 SVG 里，与眼图保持一致 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
-const EDGE = '#c9d1d9'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
+const EDGE = 'var(--text)'
 const SPREAD = 'rgba(139, 148, 158, 0.22)'
 const DANGER = 'rgba(248, 81, 73, 0.38)'
 const WINDOW = 'rgba(126, 231, 135, 0.32)'

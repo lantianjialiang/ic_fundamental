@@ -1,10 +1,10 @@
 import { Hit } from '../prep/common'
 
-const BG = '#0d1117'
+const BG = 'var(--well)'
 const GOLD = '#e8c45a'
-const TEXT = '#c9d1d9'
-const MUTED = '#8b949e'
-const EDGE = '#3d4756'
+const TEXT = 'var(--text)'
+const MUTED = 'var(--muted)'
+const EDGE = 'var(--line-2)'
 
 export function PicFlowFig({
   steps,
@@ -46,7 +46,7 @@ export function PicFlowFig({
           const stroke = step.enabled || active ? GOLD : MUTED
           return (
             <Hit key={step.id} label={step.ariaLabel} active={active} onPick={() => onSelect(step.id)}>
-              <circle cx={xOf(index)} cy={y} r={r} fill={step.enabled ? '#1c2128' : '#12161c'} stroke={stroke} strokeWidth={active ? 3 : 1.5} />
+              <circle cx={xOf(index)} cy={y} r={r} fill={step.enabled ? 'var(--card)' : 'var(--well)'} stroke={stroke} strokeWidth={active ? 3 : 1.5} />
               <text x={xOf(index)} y={y + 4} fill={step.enabled ? TEXT : MUTED} fontSize={12} textAnchor="middle">
                 {String(index + 1)}
               </text>

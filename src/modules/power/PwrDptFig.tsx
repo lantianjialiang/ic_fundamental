@@ -3,9 +3,9 @@ import { loc } from '../../i18n/locale'
 import { S } from './pwrDptData'
 
 /** 示波器风格的深色底，颜色写死在 SVG 里 */
-const BG = '#0d1117'
-const WIRE = '#8b949e'
-const PART = '#c9d1d9'
+const BG = 'var(--well)'
+const WIRE = 'var(--muted)'
+const PART = 'var(--text)'
 const BLUE = '#58a6ff'
 const GOLD = '#e8c45a'
 

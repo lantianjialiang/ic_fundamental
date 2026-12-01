@@ -575,6 +575,13 @@ export function AteSimPage({ moduleId, onModuleChange }: AteSimPageProps) {
         <p>{t(S.page.intro)}</p>
       </Section>
 
+      <div className="atesim-quick">
+        <strong>{t(S.page.quickTitle)}</strong>
+        <p>{t(S.page.quick1)}</p>
+        <p>{t(S.page.quick2)}</p>
+        <p>{t(S.page.quick3)}</p>
+      </div>
+
       <Section title={t(S.page.workbench)} note={t(S.page.workbenchNote)}>
         <div className="seg atesim-tabs" role="tablist" aria-label={t(S.page.workbench)}>
           {TABS.map((id) => (

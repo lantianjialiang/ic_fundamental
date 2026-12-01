@@ -247,6 +247,17 @@ export default function App() {
 }
 
 function AppScreen({ screen, setScreenState }: { screen: Screen; setScreenState: (screen: Screen) => void }) {
+  // 切换轨道 / 课程 / 页面时回到顶部；术语表 / FAQ 的条目深链不重置，否则会覆盖条目定位。
+  const scrollKey =
+    screen.kind === 'lesson'
+      ? `lesson:${screen.moduleId}`
+      : screen.kind === 'track'
+        ? `track:${screen.track}`
+        : screen.kind
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [scrollKey])
+
   const setScreen = (next: Screen) => {
     const hash = screenHash(next)
     if (window.location.hash === hash) setScreenState(next)
@@ -337,6 +348,7 @@ function AppScreen({ screen, setScreenState }: { screen: Screen; setScreenState:
       <TrackPage
         trackId={screen.track}
         onHome={() => setScreen({ kind: 'home' })}
+        onOpenLesson={(id) => openLesson(id, screen.track)}
       />
     )
   }

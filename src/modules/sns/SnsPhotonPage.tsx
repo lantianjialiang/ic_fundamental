@@ -75,15 +75,15 @@ function SnrPlot({
   return (
     <figure className="sns-fig">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="sns-svg">
-        <rect width={W} height={H} rx={10} fill="#0d1117" />
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="#161b22" stroke="#3d4756" />
-        <line x1={xOf(Math.log10(mark))} x2={xOf(Math.log10(mark))} y1={T} y2={H - B} stroke="#8b949e" strokeDasharray="3 3" />
+        <rect width={W} height={H} rx={10} fill="var(--well)" />
+        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="var(--panel)" stroke="var(--line-2)" />
+        <line x1={xOf(Math.log10(mark))} x2={xOf(Math.log10(mark))} y1={T} y2={H - B} stroke="var(--muted)" strokeDasharray="3 3" />
         <polyline fill="none" stroke="#e8c45a" strokeWidth={1.6} points={line('shot')} />
         <polyline fill="none" stroke="#58a6ff" strokeWidth={1.8} points={line('snr')} />
-        <text x={8} y={15} fill="#c9d1d9" fontSize={11}>
+        <text x={8} y={15} fill="var(--text)" fontSize={11}>
           {yLabel}
         </text>
-        <text x={W / 2} y={H - 8} fill="#8b949e" fontSize={11} textAnchor="middle">
+        <text x={W / 2} y={H - 8} fill="var(--muted)" fontSize={11} textAnchor="middle">
           {xLabel}
         </text>
       </svg>

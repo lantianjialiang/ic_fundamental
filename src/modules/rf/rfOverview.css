@@ -8,21 +8,21 @@
 }
 
 .rf-svg__bg {
-  fill: #0d1117;
+  fill: var(--well);
 }
 
 .rf-axis {
-  stroke: #8b949e;
+  stroke: var(--muted);
   stroke-width: 1;
 }
 
 .rf-band-label {
-  fill: #e6edf3;
+  fill: var(--text);
   font: 600 12px Consolas, ui-monospace, monospace;
 }
 
 .rf-tick {
-  fill: #8b949e;
+  fill: var(--muted);
   font: 11px Consolas, ui-monospace, monospace;
 }
 

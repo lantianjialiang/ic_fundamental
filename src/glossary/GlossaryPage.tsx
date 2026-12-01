@@ -47,6 +47,7 @@ type ViewId = (typeof VIEWS)[number]['id']
 /** 分组顺序：先 D / F，再 T（MOS）、L（PCB）、A、H、R、M，然后 P（功率）、S（传感器）、Q（可靠性）、C（硅光）、W（制造）、K（先进封装） */
 const LESSON_ORDER: ModuleId[] = [
   ...new Set([
+    ...(trackById('prep')?.lessons ?? []),
     ...(trackById('digital')?.lessons ?? []),
     ...(trackById('fund')?.lessons ?? []),
     ...(trackById('bench')?.lessons ?? []),

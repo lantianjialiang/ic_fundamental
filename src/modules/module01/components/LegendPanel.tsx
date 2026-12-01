@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useLocale } from '../../../i18n/LocaleContext'
 import {
   CHANNEL_COUNT,
@@ -27,6 +28,7 @@ type LegendPanelProps = {
   hidden: LayerId[]
   onToggleHidden: (id: LayerId) => void
   phase: ContactPhase
+  children?: ReactNode
 }
 
 function EyeIcon({ off }: { off: boolean }) {
@@ -45,7 +47,7 @@ function EyeIcon({ off }: { off: boolean }) {
   )
 }
 
-export function LegendPanel({ flow, pkg, probe, selected, onSelect, focus, onFocus, hidden, onToggleHidden, phase }: LegendPanelProps) {
+export function LegendPanel({ flow, pkg, probe, selected, onSelect, focus, onFocus, hidden, onToggleHidden, phase, children }: LegendPanelProps) {
   const { t } = useLocale()
   const phases = PHASES[flow]
   const phaseIndex = phases.indexOf(phase)
@@ -175,6 +177,7 @@ export function LegendPanel({ flow, pkg, probe, selected, onSelect, focus, onFoc
 
       <h2>{t(T.pcbTitle)}</h2>
       <p className="legend__hint">{t(T.pcbText)}</p>
+      {children}
     </aside>
   )
 }

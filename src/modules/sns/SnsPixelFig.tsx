@@ -11,9 +11,9 @@ const LABEL = {
   t: loc('t', 't'),
 }
 
-const BG = '#0d1117'
-const TRACK = '#21262d'
-const TEXT = '#c9d1d9'
+const BG = 'var(--well)'
+const TRACK = 'var(--line-2)'
+const TEXT = 'var(--text)'
 const BLUE = '#58a6ff'
 const GOLD = '#e8c45a'
 const SEL = '#d2a8ff'

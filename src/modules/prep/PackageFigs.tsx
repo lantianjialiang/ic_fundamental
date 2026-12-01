@@ -119,12 +119,12 @@ function ArrayBottom({ cx, cy, k, body, n, pitch, ball, die }: { cx: number; cy:
   const labels: ReactNode[] = []
   for (let i = 0; i < n; i++) {
     labels.push(
-      <text key={`row${i}`} x={cx + h + 8} y={cy + pos(i) + 3} fill={i === 0 ? 'var(--gold)' : 'var(--dim)'} fontSize="8" fontFamily="var(--mono)">
+      <text key={`row${i}`} x={cx + h + 8} y={cy + pos(i) + 3} fill={i === 0 ? 'var(--gold)' : 'var(--dim)'} fontSize="10" fontFamily="var(--mono)">
         {ROWS[i]}
       </text>,
     )
     labels.push(
-      <text key={`col${i}`} x={cx - pos(i)} y={cy - h - 6} textAnchor="middle" fill={i === 0 ? 'var(--gold)' : 'var(--dim)'} fontSize="8" fontFamily="var(--mono)">
+      <text key={`col${i}`} x={cx - pos(i)} y={cy - h - 6} textAnchor="middle" fill={i === 0 ? 'var(--gold)' : 'var(--dim)'} fontSize="10" fontFamily="var(--mono)">
         {i + 1}
       </text>,
     )

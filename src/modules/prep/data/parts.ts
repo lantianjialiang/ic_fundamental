@@ -224,7 +224,10 @@ export const QUIZ: QuizQuestion[] = [
       { id: 'c', text: loc('管脚开路', 'The pin is open') },
     ],
     answer: 'a',
-    explain: loc('短路会读到接近 0 V，开路电压会冲到钳位上限；0.6 V 左右正是一个硅二极管的压降。', 'A short reads near 0 V and an open rises to the clamp limit; about 0.6 V is exactly one silicon diode drop.'),
+    explain: loc(
+      '短路会读到接近 0 V，开路电压会冲到钳位上限；0.6 V 左右正是一个硅二极管的压降。极性要看 Force 方向：灌入 +I 测的是对 VDD 的上二极管，读到约 +0.6 V；抽出 −I（Force −100 µA）测的是对 VSS 的下二极管，读到约 −0.65 V。两者都是一只二极管压降。',
+      'A short reads near 0 V and an open rises to the clamp limit; about 0.6 V is one silicon diode drop. The sign follows the force direction: forcing +I exercises the upper diode to VDD and reads about +0.6 V; pulling −I (Force −100 µA) exercises the lower diode to VSS and reads about −0.65 V. Both are a single diode drop.',
+    ),
   },
   {
     id: 'q5',

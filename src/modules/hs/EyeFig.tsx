@@ -19,10 +19,10 @@ const xOf = (ui: number) => PAD_L + (ui / 2) * PLOT_W
 const yOf = (mv: number) => PAD_T + ((VMAX - mv) / (2 * VMAX)) * PLOT_H
 
 /** 示波器风格的深色底，线条颜色写死：canvas 读不到 CSS 变量 */
-const BG = '#0d1117'
+const BG = 'var(--well)'
 const TRACE = 'rgba(88, 166, 255, 0.16)'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const MASK_COLOR = '#e8c45a'
 const HIT_COLOR = '#f85149'
 

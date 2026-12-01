@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-01-onboarding',
+    date: '2026-12-01',
+    title: loc('入门路线、本地进度与全站浅色适配', 'Starter path, local progress and light-theme cleanup'),
+    body: loc(
+      '首页改成「核心必修 / 方向选修 / 工具箱」三组，并给出实习生入门路线；测验全对或点「标为已掌握」后，进度记在本机，首页和轨道页都能看到。X01 专注基础实验台，X02 去掉重复的实验台与题目；X03 加了三步上手引导。补上预备与产线模拟器的术语和问答，修好跳课、滚动位置和若干 SVG 描边，并让扩展轨道的图表跟随浅色主题。',
+      'The home page now groups tracks into core essentials, electives and reference tools, with an intern starter path. Quizzes and a “mark as mastered” button save progress locally, shown on the home page and track pages. X01 keeps the basic bench; X02 drops the duplicated bench and questions; X03 gains a three-step warm-up. Prep and production-simulator terms and FAQs were added, lesson skipping and scroll position were fixed, and extended-track figures now follow the light theme.',
+    ),
+    lessons: ['intro', 'connection', 'fBasics', 'bench', 'vate', 'sim'],
+  },
+  {
     id: '2026-11-25-figures-layout',
     date: '2026-11-25',
     title: loc('图表与排版修正', 'Figure and layout fixes'),

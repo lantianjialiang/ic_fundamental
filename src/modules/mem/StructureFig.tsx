@@ -100,7 +100,7 @@ export function StructureFig({
                       y={y + (CELL - 2) / 2 + 3}
                       textAnchor="middle"
                       fontSize="9"
-                      fill={isCur ? '#0d1117' : 'var(--text-2)'}
+                      fill={isCur ? 'var(--well)' : 'var(--text-2)'}
                     >
                       {encode(here, mapping)}
                     </text>

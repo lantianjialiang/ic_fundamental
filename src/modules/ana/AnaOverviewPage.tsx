@@ -72,8 +72,8 @@ export function AnaOverviewPage({ moduleId, onModuleChange }: Props) {
       asideTitle={t(verdict.title)}
       asideText={t(verdict.text)}
       asideLater={t(S.asideLater)}
-      nextId="anaResources"
-      nextLabel={`${t(S.nextPrefix)}${t(ANA_META.anaResources.title)}`}
+      nextId="anaMeasure"
+      nextLabel={`${t(S.nextPrefix)}${t(ANA_META.anaMeasure.title)}`}
       extra={<TaskList items={taskItems(selected, vref)} onReset={reset} />}
     >
       <Section title={t(S.introTitle)}>

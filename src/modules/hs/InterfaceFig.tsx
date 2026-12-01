@@ -19,12 +19,12 @@ const X_TICKS = [0, 0.25, 0.5, 0.75, 1]
 const MONO = 'Consolas, ui-monospace, monospace'
 
 /** 示波器风格的深色底，颜色写死：与 EyeFig 保持一致 */
-const BG = '#0d1117'
+const BG = 'var(--well)'
 const GRID = '#2a313c'
-const BOX = '#161b22'
-const EDGE = '#3d4756'
-const LABEL = '#8b949e'
-const TEXT = '#c9d1d9'
+const BOX = 'var(--panel)'
+const EDGE = 'var(--line-2)'
+const LABEL = 'var(--muted)'
+const TEXT = 'var(--text)'
 const MEAS = '#58a6ff'
 const EXT = '#e8c45a'
 const TARGET = '#f85149'

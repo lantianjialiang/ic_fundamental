@@ -10,7 +10,7 @@
 
 .pic-summary {
   margin: 8px 0 0;
-  color: var(--muted, #8b949e);
+  color: var(--muted, var(--muted));
   font-size: 13px;
   line-height: 1.45;
 }

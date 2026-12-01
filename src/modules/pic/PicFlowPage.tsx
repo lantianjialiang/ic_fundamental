@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLocale } from '../../i18n/LocaleContext'
+import { loc } from '../../i18n/locale'
 import { ui } from '../../i18n/ui'
 import { LessonFrame, Section } from '../../lab/LessonFrame'
 import { QuizList } from '../../lab/QuizList'
@@ -53,6 +54,8 @@ export function PicFlowPage({ moduleId, onModuleChange }: Props) {
       kicker={t(S.kickerNow)}
       asideTitle={t(verdict.title)}
       asideText={t(verdict.text)}
+      nextId="apkOverview"
+      nextLabel={t(loc('下一课：先进封装', 'Next: Advanced packaging'))}
       extra={<TaskList items={taskItems(state, analysis)} onReset={reset} />}
     >
       <Section title={t(S.introTitle)}>

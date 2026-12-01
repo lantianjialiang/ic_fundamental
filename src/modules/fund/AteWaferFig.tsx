@@ -106,7 +106,7 @@ export function WaferFig({
                 </text>
               ) : null}
               {d.pm ? (
-                <text x={d.x + size / 2} y={d.y + size / 2 + 3} textAnchor="middle" fill="var(--text)" fontSize="8">
+                <text x={d.x + size / 2} y={d.y + size / 2 + 3} textAnchor="middle" fill="var(--text)" fontSize="10">
                   PM
                 </text>
               ) : null}

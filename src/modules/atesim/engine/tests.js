@@ -16,7 +16,7 @@
       id: 'continuity',
       name: 'Continuity',
       cname: '连续性',
-      condition: '灌入 −100µA，测二极管压降（8 引脚）',
+      condition: '抽出 100 µA（Force −100 µA），测二极管压降（8 引脚）',
       timeMs: 64,
       kind: 'perPin'
     },

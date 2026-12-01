@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLocale } from '../../i18n/LocaleContext'
+import { loc } from '../../i18n/locale'
 import { ui } from '../../i18n/ui'
 import { LessonFrame, Section } from '../../lab/LessonFrame'
 import { QuizList } from '../../lab/QuizList'
@@ -15,11 +16,11 @@ import { DEFAULT_PROGRAM, STEP_IDS, analyseProgram, exportSummary, type ProgramS
 import './sns.css'
 import { PRACTICE_NOTE, PracticeSteps } from '../../lab/PracticeSteps'
 
-const BG = '#0d1117'
+const BG = 'var(--well)'
 const GOLD = '#e8c45a'
 const BLUE = '#58a6ff'
-const MUTED = '#8b949e'
-const TEXT = '#c9d1d9'
+const MUTED = 'var(--muted)'
+const TEXT = 'var(--text)'
 
 type Props = { moduleId: ModuleId; onModuleChange: (id: ModuleId) => void }
 
@@ -84,6 +85,8 @@ export function SnsProgramPage({ moduleId, onModuleChange }: Props) {
       asideTitle={t(verdict.title)}
       asideText={t(verdict.text)}
       asideLater={t(gradeLater(state, analysis))}
+      nextId="relBathtub"
+      nextLabel={t(loc('下一课：可靠性 / 车规', 'Next: Reliability / Automotive'))}
       extra={
         <TaskList
           items={taskItems(state, analysis, exported !== null)}

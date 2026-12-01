@@ -54,20 +54,20 @@ function Tools({ f }: { f: number }) {
       {at('drill') ? (
         <g>
           <polygon points={`${hx - 13},62 ${hx + 13},62 ${hx + 13},150 ${hx},172 ${hx - 13},150`} fill={COLOR.steel} stroke="var(--text-2)" strokeWidth="1" />
-          <path d={`M${hx - 13} 76 L${hx + 13} 88 M${hx - 13} 100 L${hx + 13} 112 M${hx - 13} 124 L${hx + 13} 136`} stroke="#6f7983" strokeWidth="2" />
+          <path d={`M${hx - 13} 76 L${hx + 13} 88 M${hx - 13} 100 L${hx + 13} 112 M${hx - 13} 124 L${hx + 13} 136`} stroke="var(--dim)" strokeWidth="2" />
         </g>
       ) : null}
       {at('aoi1') ? (
         <g>
           <rect x="44" y="58" width="32" height="14" rx="3" fill={COLOR.steel} />
-          <rect x="54" y="72" width="12" height="6" fill="#6f7983" />
+          <rect x="54" y="72" width="12" height="6" fill="var(--dim)" />
           <path d="M60 78 L22 136 M60 78 L104 136" stroke={COLOR.uv} strokeWidth="1.2" strokeDasharray="4 3" />
         </g>
       ) : null}
       {at('route') ? (
         <g>
           <rect x={GEO.edge} y="44" width="10" height="48" fill={COLOR.steel} stroke="var(--text-2)" strokeWidth="1" />
-          <path d={`M${GEO.edge} 54 L${GEO.edge + 10} 60 M${GEO.edge} 68 L${GEO.edge + 10} 74 M${GEO.edge} 82 L${GEO.edge + 10} 88`} stroke="#6f7983" strokeWidth="1.5" />
+          <path d={`M${GEO.edge} 54 L${GEO.edge + 10} 60 M${GEO.edge} 68 L${GEO.edge + 10} 74 M${GEO.edge} 82 L${GEO.edge + 10} 88`} stroke="var(--dim)" strokeWidth="1.5" />
         </g>
       ) : null}
       {at('test') ? (

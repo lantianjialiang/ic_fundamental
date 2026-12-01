@@ -19,12 +19,22 @@ export const T = {
   vertical: loc('垂直针', 'Vertical'),
   labels: loc('3D 标注', '3D labels'),
   resetView: loc('重置视角', 'Reset view'),
+  viewOptions: loc('视图选项', 'View options'),
   hint: loc(
     '左键 360° 旋转 · 滚轮缩放 · 右键平移 · 点板上的走线或侧栏通道看信号路径',
     'Left-drag to orbit 360° · wheel zoom · right-drag pan · click a board trace or a channel in the panel',
   ),
   next: loc('下一课：ATE 里面有什么', 'Next: What is inside an ATE?'),
   stageAria: loc('3D 测试工位', '3D test cell'),
+  webglTitle: loc('这台浏览器暂时不能显示 3D', '3D is not available in this browser'),
+  webglText: loc(
+    '本课需要 WebGL。请换用新版 Chrome / Edge，或在浏览器设置里打开硬件加速。下面先用一张 2D 结构图代替，课程内容仍然可以学。',
+    'This lesson needs WebGL. Try a recent Chrome / Edge, or enable hardware acceleration in your browser settings. A 2D diagram is shown instead so you can still follow the lesson.',
+  ),
+  fallbackMainframe: loc('主机柜：电源 / 同步 / 数据', 'Mainframe: power / sync / data'),
+  fallbackHead: loc('测试头：通道板 + Pogo Tower', 'Test head: channel cards + pogo tower'),
+  fallbackBoard: loc('负载板 / 探针卡', 'Load board / probe card'),
+  fallbackDut: loc('DUT（封装或晶圆 die）', 'DUT (package or die)'),
   scaleNote: loc(
     '为看清结构，尺寸已放大；真实测试机有数百到上千路通道，这里用 16 路示意。',
     'Sizes are enlarged for clarity; a real tester has hundreds to thousands of channels — 16 are shown here.',

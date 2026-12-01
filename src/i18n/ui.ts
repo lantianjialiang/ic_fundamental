@@ -42,6 +42,31 @@ export const ui = {
     knowledgeTitle: loc('需要掌握', 'What you will learn'),
   },
 
+  progress: {
+    mastered: loc('已掌握', 'Mastered'),
+    markMastered: loc('标为已掌握', 'Mark as mastered'),
+    unmarkMastered: loc('取消已掌握', 'Undo mastered'),
+    learned: loc('已掌握 {done} / {total} 课', 'Mastered {done} / {total} lessons'),
+    studied: loc('已学 {done} / {total} 课', 'Studied {done} / {total} lessons'),
+    onboardingTitle: loc('实习生入门主线', 'Intern starter path'),
+    onboardingBody: loc(
+      '先看 B（行业与电学）和 T（MOS 与数字电路）打底；再看 D 用动画建立直观画面，跟着 F 用一颗 SRAM 走完量产程序；最后到 X 亲手拧旋钮、分析良率。D 与 F 是同一主题的两种讲法，不是两遍新课。',
+      'Start with B (industry and electricity) and T (MOS and digital logic). Then use D animations to build intuition, follow F through a production program on one SRAM, and finish at X by turning knobs and analysing yield. D and F explain the same topics two ways, not twice.',
+    ),
+    coreGroup: loc('第一组 · 核心必修', 'Group 1 · Core essentials'),
+    electiveGroup: loc('第二组 · 按项目方向选修', 'Group 2 · Electives by project'),
+    referenceGroup: loc('第三组 · 随时查的工具箱', 'Group 3 · Reference tools'),
+    trackTag: loc('核心主线', 'Core path'),
+    trackTagStarter: loc('零基础入门', 'Start here'),
+    trackTagHandsOn: loc('动手实战', 'Hands-on'),
+    trackTagElective: loc('方向选修', 'Elective'),
+    trackTagReference: loc('参考工具', 'Reference'),
+    step1: loc('B + T 打底', 'B + T: foundations'),
+    step2: loc('D 动画建立直觉', 'D: intuition through animation'),
+    step3: loc('F 量产程序走一遍', 'F: one production program'),
+    step4: loc('X 上手调试与良率', 'X: hands-on debug and yield'),
+  },
+
   m01: {
     title: loc('什么是半导体测试？', 'What is semiconductor test?'),
     goal: loc(
@@ -585,7 +610,7 @@ export const ui = {
   },
 
   vate: {
-    title: loc('虚拟 ATE 操作系统', 'Virtual ATE Training System'),
+    title: loc('虚拟 ATE 工作站', 'Virtual ATE workstation'),
     goal: loc(
       '像操作真机一样：配测试条件、选资源、Run、读 Datalog，并说清芯片为什么 PASS、FAIL 或读数无效。',
       'Work it like a real tester: set conditions, pick resources, run, read the datalog, and explain why the chip passes, fails or gives an invalid reading.',

@@ -2,6 +2,9 @@ import { useMemo, useRef, useState } from 'react'
 import { useLocale } from '../../i18n/LocaleContext'
 import { ui } from '../../i18n/ui'
 import { LabShell } from '../../lab/LabShell'
+import { PageFeedback } from '../../lab/Feedback'
+import { ProgressButton } from '../../lab/ProgressButton'
+import { lessonCode } from '../../tracks/catalog'
 import { type ModuleId } from '../catalog'
 import { LegendPanel } from './components/LegendPanel'
 import { createStore, resetContact, type SceneConfig } from './context/SceneContext'
@@ -14,6 +17,49 @@ import './module01.css'
 type Module01PageProps = {
   moduleId: ModuleId
   onModuleChange: (id: ModuleId) => void
+}
+
+function detectWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')))
+  } catch {
+    return false
+  }
+}
+
+function WebGLFallback() {
+  const { t } = useLocale()
+  const boxes = [
+    { y: 16, label: t(T.fallbackMainframe) },
+    { y: 74, label: t(T.fallbackHead) },
+    { y: 132, label: t(T.fallbackBoard) },
+    { y: 190, label: t(T.fallbackDut) },
+  ]
+  return (
+    <div className="m01-fallback">
+      <h2>{t(T.webglTitle)}</h2>
+      <p>{t(T.webglText)}</p>
+      <svg viewBox="0 0 420 240" role="img" aria-label={t(T.stageAria)} className="m01-fallback__svg">
+        {boxes.map((box, index) => (
+          <g key={box.y}>
+            <rect x="70" y={box.y} width="280" height="42" rx="6" fill="var(--panel-2)" stroke="var(--line-2)" />
+            <text x="210" y={box.y + 26} textAnchor="middle" fill="var(--text)" fontSize="13">
+              {box.label}
+            </text>
+            {index < boxes.length - 1 ? (
+              <path d={`M210 ${box.y + 42} V${box.y + 58}`} stroke="var(--gold)" strokeWidth="2" markerEnd="url(#m01-arrow)" />
+            ) : null}
+          </g>
+        ))}
+        <defs>
+          <marker id="m01-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+            <path d="M0 0 L8 4 L0 8 Z" fill="var(--gold)" />
+          </marker>
+        </defs>
+      </svg>
+    </div>
+  )
 }
 
 export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
@@ -32,6 +78,7 @@ export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
   const [section, setSection] = useState(false)
   const [phase, setPhase] = useState<ContactPhase>('idle')
   const [resetKey, setResetKey] = useState(0)
+  const [webgl] = useState(detectWebGL)
 
   const toggleHidden = (id: LayerId) => setHidden((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
 
@@ -149,10 +196,6 @@ export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
           <button type="button" className="lab__btn" onClick={startContact}>
             {t(phase === 'idle' ? T.contact : T.contactReplay)}
           </button>
-          <label className="lab__check">
-            <input type="checkbox" checked={section} onChange={(event) => toggleSection(event.target.checked)} />
-            {t(T.section)}
-          </label>
           {isFT ? (
             <div className="lab__modes" role="group" aria-label={t(T.pkgGroup)}>
               {(['BGA', 'QFP'] as const).map((p) => (
@@ -182,23 +225,32 @@ export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
               ))}
             </div>
           )}
-          <label className="lab__check">
-            <input type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} />
-            {t(T.labels)}
-          </label>
-          <label className={`lab__check${canIsolate ? '' : ' is-disabled'}`} title={canIsolate ? undefined : t(T.hideOthersOff)}>
-            <input
-              type="checkbox"
-              checked={hideOthers}
-              disabled={!canIsolate}
-              onChange={(event) => setHideOthers(event.target.checked)}
-            />
-            {t(T.hideOthers)}
-          </label>
-          <button type="button" className="lab__btn" onClick={resetView}>
-            {t(T.resetView)}
-          </button>
-          <span className="lab__hint m01-hint">{t(T.hint)}</span>
+          <details className="m01-view-options">
+            <summary>{t(T.viewOptions)}</summary>
+            <div className="m01-view-options__body">
+              <label className="lab__check">
+                <input type="checkbox" checked={section} onChange={(event) => toggleSection(event.target.checked)} />
+                {t(T.section)}
+              </label>
+              <label className="lab__check">
+                <input type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} />
+                {t(T.labels)}
+              </label>
+              <label className={`lab__check${canIsolate ? '' : ' is-disabled'}`} title={canIsolate ? undefined : t(T.hideOthersOff)}>
+                <input
+                  type="checkbox"
+                  checked={hideOthers}
+                  disabled={!canIsolate}
+                  onChange={(event) => setHideOthers(event.target.checked)}
+                />
+                {t(T.hideOthers)}
+              </label>
+              <button type="button" className="lab__btn" onClick={resetView}>
+                {t(T.resetView)}
+              </button>
+              <span className="lab__hint m01-hint">{t(T.hint)}</span>
+            </div>
+          </details>
           <button type="button" className="lab__btn lab__btn--primary" onClick={() => onModuleChange('ate')}>
             {t(T.next)}
           </button>
@@ -207,7 +259,7 @@ export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
     >
       <div className="lab__body">
         <main className="lab__stage m01-stage" aria-label={t(T.stageAria)}>
-          <Scene store={store} cfg={cfg} resetKey={resetKey} onPhase={setPhase} />
+          {webgl ? <Scene store={store} cfg={cfg} resetKey={resetKey} onPhase={setPhase} /> : <WebGLFallback />}
           <p className="m01-overlay m01-overlay--note">{t(T.scaleShort)}</p>
           {phase !== 'idle' ? (
             <div className="m01-overlay m01-overlay--phase" aria-live="polite">
@@ -234,7 +286,10 @@ export function Module01Page({ moduleId, onModuleChange }: Module01PageProps) {
           hidden={hidden}
           onToggleHidden={toggleHidden}
           phase={phase}
-        />
+        >
+          <ProgressButton moduleId={moduleId} />
+          <PageFeedback page={`${lessonCode(moduleId)} · ${t(ui.m02.title)}`} />
+        </LegendPanel>
       </div>
     </LabShell>
   )

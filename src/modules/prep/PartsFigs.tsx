@@ -210,7 +210,7 @@ function Real({ id }: { id: PartId }) {
         <T x={535} y={134} color="var(--muted)" size={10}>
           {t(L.bands)}
         </T>
-        <rect x="500" y="156" width="70" height="28" rx="2" fill="#2a2f36" stroke="var(--text-3)" />
+        <rect x="500" y="156" width="70" height="28" rx="2" fill="#2a2f36" stroke="var(--line-2)" />
         <rect x="500" y="156" width="11" height="28" fill={LEAD} />
         <rect x="559" y="156" width="11" height="28" fill={LEAD} />
         <T x={535} y={175} color="#f0f0f0" size={12}>
@@ -272,7 +272,7 @@ function Real({ id }: { id: PartId }) {
     return (
       <g>
         <line x1="380" y1="120" x2="690" y2="120" stroke={LEAD} strokeWidth="3" />
-        <rect x="480" y="104" width="110" height="32" rx="4" fill="#2a2f36" stroke="var(--text-3)" />
+        <rect x="480" y="104" width="110" height="32" rx="4" fill="#2a2f36" stroke="var(--line-2)" />
         <rect x="568" y="104" width="12" height="32" fill="#d9d9d9" />
         <T x={400} y={108} color="var(--gold)" bold>
           A
@@ -306,7 +306,7 @@ function Real({ id }: { id: PartId }) {
         {[505, 535, 565].map((x) => (
           <line key={x} x1={x} y1="140" x2={x} y2="196" stroke={LEAD} strokeWidth="3" />
         ))}
-        <path d="M485 140 V80 Q485 66 499 66 H571 Q585 66 585 80 V140 Z" fill="#2a2f36" stroke="var(--text-3)" />
+        <path d="M485 140 V80 Q485 66 499 66 H571 Q585 66 585 80 V140 Z" fill="#2a2f36" stroke="var(--line-2)" />
         <T x={535} y={108} color="#f0f0f0" size={10}>
           2N3904
         </T>
@@ -335,7 +335,7 @@ function Real({ id }: { id: PartId }) {
         <rect x="506" y="145" width="10" height="22" fill={LEAD} />
         <rect x="554" y="145" width="10" height="22" fill={LEAD} />
         <rect x="530" y="73" width="10" height="22" fill={LEAD} />
-        <rect x="495" y="95" width="80" height="50" rx="3" fill="#2a2f36" stroke="var(--text-3)" />
+        <rect x="495" y="95" width="80" height="50" rx="3" fill="#2a2f36" stroke="var(--line-2)" />
         <T x={511} y={184} color="var(--gold)" bold>
           1 G
         </T>
@@ -366,7 +366,7 @@ function Real({ id }: { id: PartId }) {
           </T>
         </g>
       ))}
-      <rect x="468" y="85" width="134" height="70" rx="3" fill="#2a2f36" stroke="var(--text-3)" />
+      <rect x="468" y="85" width="134" height="70" rx="3" fill="#2a2f36" stroke="var(--line-2)" />
       <circle cx="482" cy="142" r="4" fill="#5a6068" />
       <T x={535} y={124} color="#f0f0f0" size={11}>
         LM358

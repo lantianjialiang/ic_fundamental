@@ -77,21 +77,21 @@ function CutScatter({
   return (
     <figure className="pic-fig">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="pic-svg">
-        <rect width={W} height={H} rx={10} fill="#0d1117" />
-        <text x={8} y={16} fill="#c9d1d9" fontSize={11}>
+        <rect width={W} height={H} rx={10} fill="var(--well)" />
+        <text x={8} y={16} fill="var(--text)" fontSize={11}>
           {yLabel}
         </text>
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="#161b22" stroke="#3d4756" />
+        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="var(--panel)" stroke="var(--line-2)" />
         {[0, 1, 2, 3].map((tick) => {
           const y = yMax * (tick / 3)
           return (
-            <text key={tick} x={L - 6} y={yOf(y) + 3} fill="#8b949e" fontSize={10} textAnchor="end">
+            <text key={tick} x={L - 6} y={yOf(y) + 3} fill="var(--muted)" fontSize={10} textAnchor="end">
               {y.toFixed(1)}
             </text>
           )
         })}
         {[0, 1, 2].map((x) => (
-          <text key={x} x={xOf(x)} y={H - 18} fill="#8b949e" fontSize={10} textAnchor="middle">
+          <text key={x} x={xOf(x)} y={H - 18} fill="var(--muted)" fontSize={10} textAnchor="middle">
             {String(x)}
           </text>
         ))}
@@ -99,7 +99,7 @@ function CutScatter({
         {points.map((point, index) => (
           <circle key={index} cx={xOf(point.lengthCm)} cy={yOf(point.lossDb)} r={3.5} fill="#58a6ff" />
         ))}
-        <text x={(L + W - R) / 2} y={H - 4} fill="#8b949e" fontSize={11} textAnchor="middle">
+        <text x={(L + W - R) / 2} y={H - 4} fill="var(--muted)" fontSize={11} textAnchor="middle">
           {xLabel}
         </text>
       </svg>

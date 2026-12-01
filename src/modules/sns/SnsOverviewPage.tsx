@@ -75,16 +75,16 @@ function TransferFig({
   return (
     <figure className="sns-fig">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="sns-svg">
-        <rect width={W} height={H} rx={10} fill="#0d1117" />
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="#161b22" stroke="#3d4756" />
+        <rect width={W} height={H} rx={10} fill="var(--well)" />
+        <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="var(--panel)" stroke="var(--line-2)" />
         <polyline fill="none" stroke="#e8c45a" strokeWidth={1.6} points={line} />
         {xs.map((x, index) => (
           <circle key={x} cx={xOf(x)} cy={yOf(ys[index])} r={3.4} fill="#58a6ff" />
         ))}
-        <text x={8} y={15} fill="#c9d1d9" fontSize={11}>
+        <text x={8} y={15} fill="var(--text)" fontSize={11}>
           {yLabel}
         </text>
-        <text x={W / 2} y={H - 8} fill="#8b949e" fontSize={11} textAnchor="middle">
+        <text x={W / 2} y={H - 8} fill="var(--muted)" fontSize={11} textAnchor="middle">
           {xLabel}
         </text>
       </svg>

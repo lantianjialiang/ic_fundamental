@@ -1,5 +1,5 @@
 .flow-visual {
-  --flow-stage: #112030;
+  --flow-stage: var(--blue-bg-3);
   --flow-teal: #53cdb9;
   --flow-copper: #e29c59;
   --flow-seed: #f4d77d;
@@ -35,7 +35,7 @@
 .flow-legend li { display: flex; align-items: center; gap: .35rem; }
 .flow-legend i { width: .75rem; height: .75rem; border-radius: 2px; border: 1px solid var(--line); }
 .flow-tone-unit { background: var(--flow-teal); }
-.flow-tone-space { background: #20364b; }
+.flow-tone-space { background: var(--blue-bg-2); }
 .flow-tone-edge { background: #715236; }
 .flow-tone-copper { background: var(--flow-copper); }
 .flow-tone-seed { background: var(--flow-seed); }
@@ -51,8 +51,8 @@
   background: var(--flow-stage);
   color: #e5f0fa;
 }
-.flow-technical-svg text { fill: currentColor; font: 15px var(--sans, system-ui); }
-.flow-technical-svg .flow-die-label { fill: #112030; font-weight: 700; }
+.flow-technical-svg text { fill: currentColor; font: 15px var(--sans); }
+.flow-technical-svg .flow-die-label { fill: var(--blue-bg-3); font-weight: 700; }
 .flow-diagram-detail { margin: 0; color: var(--text); line-height: 1.55; }
 .flow-pair-selection { display: grid; gap: .45rem; }
 .flow-pair-selection p { margin: 0; line-height: 1.55; }
@@ -69,7 +69,7 @@
 .mfg-lab .knobs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 
 .subfab-panel { width: min(100%, 26rem); position: relative; border: 1px solid #b99368; border-radius: 8px; overflow: hidden; background: #715236; }
-.subfab-panel-field { position: absolute; border: 1px dashed #a9c1d6; background: #20364b; }
+.subfab-panel-field { position: absolute; border: 1px dashed #a9c1d6; background: var(--blue-bg-2); }
 .subfab-panel-grid { display: grid; }
 .subfab-panel-grid span { border-radius: 1px; background: #53cdb9; }
 .subfab-panel-grid span[data-highlight='false'] { opacity: .28; }
@@ -85,7 +85,7 @@
 .flow-cross { height: clamp(6.5rem, 22vw, 11rem); }
 .flow-part { position: absolute; border-radius: 2px; }
 .flow-part[data-muted='true'] { opacity: .42; }
-.flow-series { display: flex; width: fit-content; align-items: center; padding: .5rem; border-radius: 6px; background: var(--flow-stage); color: #dce8f4; }
+.flow-series { display: flex; width: fit-content; align-items: center; padding: .5rem; border-radius: 6px; background: var(--flow-stage); color: var(--text-2); }
 .flow-series i { width: .65rem; height: 2px; background: var(--flow-teal); }
 .flow-series b { display: grid; place-items: center; width: 1rem; height: .85rem; margin-right: 2px; border: 1px solid var(--flow-teal); border-radius: 2px; }
 .flow-series b.flow-series-more { border: 0; }
@@ -110,7 +110,7 @@
 .flow-wafer i { background: var(--flow-teal); border-radius: 1px; }
 .flow-wafer i[data-fail='true'] { background: var(--flow-copper); }
 .flow-reticle { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .35rem; max-width: 28rem; padding: .55rem; border-radius: 8px; background: var(--flow-stage); }
-.flow-reticle button { min-width: 0; padding: .4rem; background: #20364b; color: #dce8f4; border: 1px solid #557088; border-radius: 4px; cursor: pointer; }
+.flow-reticle button { min-width: 0; padding: .4rem; background: var(--blue-bg-2); color: var(--text-2); border: 1px solid #557088; border-radius: 4px; cursor: pointer; }
 .flow-reticle button[aria-pressed='true'] { background: var(--flow-teal); color: var(--flow-stage); }
 .flow-four-point { display: grid; grid-template-columns: repeat(4,1fr); text-align: center; padding: 1rem; border-radius: 8px; background: var(--flow-stage); }
 .flow-four-point span { display: grid; justify-items: center; color: var(--flow-copper); font-family: var(--mono); }

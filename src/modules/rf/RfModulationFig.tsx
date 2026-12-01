@@ -8,9 +8,9 @@ const HALF = 128
 const CX = CW / 2
 const CY = CH / 2
 
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const BOUND = '#5b6575'
 const IDEAL = '#e8c45a'
 const RX_OK = '#58a6ff'

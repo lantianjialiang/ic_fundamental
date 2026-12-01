@@ -187,10 +187,10 @@ export const TRACKS: Array<{
   },
   {
     id: 'digital',
-    title: loc('基础', 'Basics'),
+    title: loc('数字测试导论（动画）', 'Digital test intro (animated)'),
     blurb: loc(
-      '先认名词、看动画：测什么、接到哪，再到 DC、功能、时序、Scan 和程序。现课 {@intro}–{@genMultisite}。拧旋钮、跑工作站在交互实验 {@vate}。',
-      'Names and animations first: what is tested and how it connects, then DC, functional, timing, Scan and the program. Lessons {@intro}–{@genMultisite}. Turning knobs and running the workstation live in the Interactive lab {@vate}.',
+      '用动画和 3D 立名词：测什么、接到哪、DC / 功能 / 时序 / Scan 各在干什么，先看画面再上仪器。现课 {@intro}–{@genMultisite}；拧旋钮去交互实验 {@vate}。',
+      'Animations and 3D plant the names: what is tested, how it connects, and what DC / functional / timing / Scan actually do—see the picture before the instruments. Lessons {@intro}–{@genMultisite}; turn the knobs in {@vate}.',
     ),
     ready: true,
     lessons: [
@@ -288,10 +288,10 @@ export const TRACKS: Array<{
   },
   {
     id: 'fund',
-    title: loc('数字测试基础', 'Digital Test Fundamentals'),
+    title: loc('数字测试基础（量产流程）', 'Digital test fundamentals (production flow)'),
     blurb: loc(
-      '从欧姆定律和逻辑门讲起，按量产程序的顺序走完开短路、DC、功能、AC，再到表征、向量、写程序、排错和文档。',
-      'Starting from Ohm’s law and logic gates, walk the production program in order: opens / shorts, DC, functional, AC, then characterization, vectors, writing the program, troubleshooting and documentation.',
+      '跟一颗 256×4 SRAM 走量产：从欧姆定律和逻辑门起步，按程序顺序做完开短路、DC、功能、AC，再到表征、向量、写程序、排错和文档。与 D 轨同一主题、不同讲法。',
+      'Follow one 256×4 SRAM through production: start from Ohm’s law and logic gates, then opens / shorts, DC, functional, AC, characterization, vectors, program writing, debug and documentation in program order. Same topics as D, a different way to teach them.',
     ),
     ready: true,
     lessons: [
@@ -1116,8 +1116,8 @@ export const TRACKS: Array<{
     id: 'glossary',
     title: loc('术语表', 'Glossary'),
     blurb: loc(
-      '把 D、F、T（MOS）、L（PCB）、A（模拟）、H（高速）、R（射频）、M（存储器）、P（功率）、S（传感器）、Q（可靠性）、C（硅光）、W（制造）、K（先进封装）几条轨道里讲到的名词收在一起：原文、中英文名、一句话解释和出处课程。可以搜索，可以按课程或按 A–Z 看。',
-      'Terms from the D, F, T (MOS), L (PCB), A (analog), H (high-speed), R (RF), M (memory), P (power), S (sensor), Q (reliability), C (silicon photonics), W (manufacturing) and K (advanced packaging) tracks in one place: the original name, Chinese and English names, a one-line definition and the lessons it comes from. Search it, or browse by lesson or A–Z.',
+      '把 B（预备）、T（MOS）、D（数字测试导论）、F（量产流程）、X（交互实验）、L（PCB）、W（制造）、A（模拟）、H（高速）、R（射频）、M（存储器）、P（功率）、S（传感器）、Q（可靠性）、C（硅光）、K（先进封装）轨道里的名词收在一起：原文、中英文名、一句话解释和出处课程。可以搜索，可以按课程或按 A–Z 看。',
+      'Terms from B (prep), T (MOS), D (digital test intro), F (production flow), X (interactive lab), L (PCB), W (manufacturing), A (analog), H (high-speed), R (RF), M (memory), P (power), S (sensor), Q (reliability), C (silicon photonics) and K (advanced packaging) in one place: the original name, Chinese and English names, a one-line definition and the lessons it comes from. Search it, or browse by lesson or A–Z.',
     ),
     ready: true,
     lessons: [],

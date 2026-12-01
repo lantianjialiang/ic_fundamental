@@ -7,11 +7,11 @@ import { FIG, S } from './rfNfData'
 import { NOISE_BW_MHZ, type NfAnalysis, type StageKey } from './rfNfModel'
 
 /** 示波器风格的深色底，颜色写死在 SVG 里 */
-const BG = '#0d1117'
-const BOX = '#161b22'
-const EDGE = '#3d4756'
-const TEXT = '#c9d1d9'
-const MUTED = '#8b949e'
+const BG = 'var(--well)'
+const BOX = 'var(--panel)'
+const EDGE = 'var(--line-2)'
+const TEXT = 'var(--text)'
+const MUTED = 'var(--muted)'
 const GOLD = '#e8c45a'
 const BLUE = '#58a6ff'
 

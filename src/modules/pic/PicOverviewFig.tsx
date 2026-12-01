@@ -8,7 +8,7 @@ import { type RoleId, type TestId } from './picOverviewModel'
 const ELECTRIC = '#6ad0f9'
 const LIGHT = '#67dfab'
 const CONTROL = '#d5b0fa'
-const BG = '#142435'
+const BG = 'var(--blue-bg-3)'
 const TEXT = '#e5eef8'
 const GOLD = '#ffdb80'
 

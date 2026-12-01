@@ -16,8 +16,9 @@ The main line follows the textbook *The Fundamentals of Digital Semiconductor Te
 - **中文 / English**: Switch in the header; default is Chinese, with full English copy. Choice is stored in `localStorage` under `ic-lab-locale`.
 - **Shareable URLs**: Each lesson has its own hash URL; refresh keeps your place, and the browser Back button works.
 - **Dark / light**: Switch in the header; choice is stored in `ic-lab-theme`.
-- **Glossary** (`#/glossary`): Terms from tracks D, F, T (MOS), L (PCB), A (analog), H (high-speed), R (RF) and M (memory), browsable by lesson or A–Z, searchable in both languages. Each term is defined once under the earliest lesson that introduces it, with all references listed; each term has its own URL, e.g. `#/glossary/strobe`.
-- **FAQ** (`#/faq`): Topic-grouped Q&A for the digital, MOS, PCB, analog, high-speed, RF and memory tracks, searchable and collapsible; lesson codes in answers link straight to lessons. Each entry has its own URL, e.g. `#/faq/strobe-early`.
+- **Local progress**: Visited and mastered lessons are stored in `ic-fundamental-progress-v1`; quizzes mark a lesson mastered when all answers are correct, and cards / track pages show progress. Nothing is uploaded.
+- **Glossary** (`#/glossary`): Terms from B (prep), T (MOS), D, F, X (interactive lab), L (PCB), W (manufacturing), A (analog), H (high-speed), R (RF), M (memory), P (power), S (sensor), Q (reliability), C (silicon photonics) and K (advanced packaging), browsable by lesson or A–Z, searchable in both languages. Each term is defined once under the earliest lesson that introduces it, with all references listed; each term has its own URL, e.g. `#/glossary/strobe`.
+- **FAQ** (`#/faq`): Topic-grouped Q&A covering prep, digital test, MOS, PCB, analog, high-speed, RF, memory, power, sensors, reliability, silicon photonics, manufacturing and advanced packaging, plus interactive-lab questions. Searchable and collapsible; lesson codes in answers link straight to lessons. Each entry has its own URL, e.g. `#/faq/strobe-early`.
 - **Feedback**: “Report an issue” beside the footer copyright and at the bottom of the lesson sidebar—GitHub Issue or email, with lesson, URL, locale, theme, and browser info attached automatically.
 
 Technical terms (ATE, DUT, VIH, Scan, etc.) stay in their usual form in both languages.
@@ -33,10 +34,10 @@ Lesson codes are generated from track prefix + sequence (e.g. `F01`, `D03`). Ins
 | Track | Prefix | Lessons | Focus |
 |---|---|---|---|
 | Prep | B | 7 | Industry roles, history, silicon→die, packaging & CP/FT, components, digital diagrams, bench measurement—then enter D / F |
-| Foundations / Digital | D | 17 | Industry context, 3D physical hookup, ATE / PMU, specs, DC / functional / timing & AC, vectors, Scan, programs & debug, Shmoo, virtual ALU, latch-up intro, STDF / Datalog, multi-site cost, virtual ATE workstation (timing / leakage / pattern bench included) |
-| Digital test fundamentals | F | 16 | From Ohm’s law through production order: opens/shorts, DC, functional, AC, characterization, vectors, programming, debug, latch-up, and Scan |
-| Interactive labs | X | 2 | Set Period / Drive / Strobe and leakage limits yourself; virtual ATE workstation for IDDQ and opens/shorts, datalog, fault diagnosis |
-| Reliability / automotive | Q | 9 | Latch-up entry, bathtub curve, acceleration models, stress and sample size, Weibull and FIT, burn-in, AEC-Q100 framework, wafer PAT, and a production flow capstone |
+| Digital test intro (animated) | D | 16 | Animated names and 3D hookup: what is tested, ATE / PMU, specs, DC / functional / timing & AC, vectors, Scan, programs & debug, Shmoo, virtual ALU, latch-up intro, STDF / Datalog, multi-site cost |
+| Digital test fundamentals (production flow) | F | 16 | One 256×4 SRAM from Ohm’s law through production order: opens/shorts, DC, functional, AC, characterization, vectors, programming, debug, latch-up, and Scan |
+| Interactive labs | X | 3 | X01 basic bench (Period / Drive / Strobe and leakage limits); X02 virtual ATE workstation for IDDQ and opens/shorts with datalog and fault diagnosis; X03 production simulator for yield, Cpk and wafer maps |
+| Reliability / automotive | Q | 8 | Bathtub curve, acceleration models, stress and sample size, Weibull and FIT, burn-in, AEC-Q100 framework, wafer PAT, and a production flow capstone |
 | Power devices | P | 8 | Device selection, static parameters, Kelvin, gate charge, double-pulse switching, UIS / SOA / thermal, wide-bandgap test, and a test program capstone |
 | MOSFETs and digital circuits | T | 11 | How a MOSFET turns on, which region it works in, how inverters and gates are built, board use and selection |
 | PCB basics | L | 10 | How a board is made, the design-to-product flow, reading PCB files, design rules and a self-check |
@@ -44,8 +45,12 @@ Lesson codes are generated from track prefix + sequence (e.g. `F01`, `D03`). Ins
 | High-speed I/O | H | 8 | Signal basics, channel integrity, clock and data timing, jitter and noise, eye diagrams, high-speed interface test, ATE limits, and a capstone |
 | RF test | R | 14 | dB / dBm, test system and link, S-parameters and matching, gain, P1dB, IP3, noise figure, harmonics, phase noise, modulation, EVM / ACPR, calibration, and a capstone |
 | Memory test | M | 13 | Array structure, read/write, fault models, patterns, March tests, timing and Shmoo, DRAM, DDR training, BIST with repair and ECC, parallel test, coverage and yield, bin analysis, and a capstone |
+| Sensors / CIS | S | 9 | Photons and pixels, PTC and conversion gain, dark / bright fields, color and optics, MEMS accelerometer, and a CIS production program |
+| Silicon photonics / CPO | C | 9 | Waveguides and units, passive devices, modulation and detection, alignment and cut-back, optical link budget, and a CPO flow capstone |
+| Manufacturing and package flow | W | 13 | Design to shipment: masks and NRE, WAT, CP, test hardware, substrates, flying probe, assembly and the production ramp |
+| Advanced packaging | K | 9 | Chiplets, TSVs, HBM, interposers, 2.5D / 3D stacking, hybrid bonding, D2D, thermal and KGD / KGS flow |
 
-**Foundations / Digital (D01–D17)**
+**Digital test intro (D01–D16)**
 
 | Code | Lesson |
 |---|---|
@@ -65,7 +70,6 @@ Lesson codes are generated from track prefix + sequence (e.g. `F01`, `D03`). Ins
 | D14 | Latch-up introduction |
 | D15 | STDF and Datalog: byte-level viewer, record assembler with validator, in-browser parsing of your own `.stdf` (never uploaded), Pass/Fail, bin chart, parameter distribution and Cpk |
 | D16 | Multi-site and test cost: site count vs. UPH, parallel efficiency and COT; find an injected site offset by grouping on `SITE_NUM` |
-| D17 | Virtual ATE OS: timing / leakage / pattern bench (formerly D15, merged in), then the IDDQ and opens/shorts workstation (same lesson as X02) |
 
 **Digital test fundamentals (F01–F16)**
 
@@ -238,7 +242,7 @@ ic_fundamental/
 ├── vite.config.ts
 ├── tsconfig.json
 ├── scripts/check-i18n.mjs  # i18n lint
-├── scripts/check-vate.mjs  # D17 teaching model numeric checks
+├── scripts/check-vate.mjs  # X02 virtual ATE teaching model numeric checks
 ├── scripts/check-gen.mjs   # D15–D16 STDF / multi-site model numeric checks
 ├── scripts/check-qual.mjs  # REL-01–08 reliability numeric checks (scripts/checks/qual-*.mjs)
 ├── scripts/check-power.mjs # PWR-01–08 power device numeric checks (scripts/checks/power-*.mjs)
@@ -260,7 +264,7 @@ ic_fundamental/
     │   ├── catalog.ts        # Stable lesson IDs (no numeric codes)
     │   ├── titles.ts
     │   ├── module00–17/      # Foundations / digital (module09, module13 merged into neighbors)
-    │   ├── vate/             # D17 virtual ATE workstation (model/ = pure functions; hosts the timing / leakage / pattern bench from module17/BenchLab.tsx)
+    │   ├── vate/             # X02 virtual ATE workstation (model/ = pure functions; IDDQ / opens-shorts / one-DUT flow)
     │   ├── gen/              # D15–D16 STDF / Datalog and multi-site (model/ = pure functions)
     │   ├── qual/             # Reliability REL-01–08: core/ (reliability, wafer, pat models), knowledge/ (one file per lesson), *Model / *Data / *Fig / Page per lesson
     │   ├── power/            # Power devices PWR-01–08: core/ (power, thermal models), knowledge/ (one file per lesson), *Model / *Data / *Fig / Page per lesson
@@ -332,8 +336,9 @@ Issues and pull requests are welcome. When changing UI or adding lessons:
 - **中文 / English**：页头切换，默认中文，全部文案都有英文。选择存在 `localStorage` 的 `ic-lab-locale`。
 - **可分享的地址**：每课有自己的 hash 地址，刷新不丢位置，浏览器后退可用。
 - **深色 / 浅色**：页头切换，选择存在 `ic-lab-theme`。
-- **术语表**（`#/glossary`）：从 D、F、T（MOS 管）、L（PCB）、A（模拟）、H（高速）、R（射频）、M（存储器）几条轨道汇总的术语，按课程或 A–Z 浏览，中英文搜索。同一个词只完整写一次，放在最早讲到它的那一课下面，并列出所有出处；每个词有自己的地址，如 `#/glossary/strobe`。
-- **常见问题**（`#/faq`）：按主题分组的问答（覆盖数字、MOS、PCB、模拟、高速、射频与存储器轨道），可搜索、可折叠，答案里的课程编号能直接点。每条有自己的地址，如 `#/faq/strobe-early`。
+- **本地学习进度**：看过和已掌握的课存在 `ic-fundamental-progress-v1`；测验全对会自动标为已掌握，首页卡片和轨道页显示进度，数据不上传。
+- **术语表**（`#/glossary`）：汇总 B（预备）、T（MOS）、D、F、X（交互实验）、L（PCB）、W（制造）、A（模拟）、H（高速）、R（射频）、M（存储器）、P（功率）、S（传感器）、Q（可靠性）、C（硅光）、K（先进封装）的术语，按课程或 A–Z 浏览，中英文搜索。同一个词只完整写一次，放在最早讲到它的那一课下面，并列出所有出处；每个词有自己的地址，如 `#/glossary/strobe`。
+- **常见问题**（`#/faq`）：按主题分组的问答，覆盖预备、数字测试、MOS、PCB、模拟、高速、射频、存储器、功率、传感器、可靠性、硅光、制造与先进封装，以及交互实验的上手问题；可搜索、可折叠，答案里的课程编号能直接点。每条有自己的地址，如 `#/faq/strobe-early`。
 - **问题反馈**：每页底部版权行旁、课程侧栏底部都有「反馈问题」，可选 GitHub Issue 或邮件，自动带上课程、地址、语言、主题和浏览器信息。
 
 技术专有名词（ATE、DUT、VIH、Scan 等）两语都保留原文。
@@ -349,10 +354,10 @@ Issues and pull requests are welcome. When changing UI or adding lessons:
 | 轨道 | 前缀 | 课数 | 内容 |
 |---|---|---|---|
 | 预备 | B | 7 | 产业角色、简史、硅到 Die、封装与 CP/FT、元器件、数字认图、桌上测量——再进 D / F |
-| 基础 / 数字 | D | 17 | 产业位置、3D 物理连接、ATE / PMU、规格、DC / 功能 / 时序与 AC、向量、Scan、程序与排错、Shmoo、虚拟 ALU、闩锁入口、STDF / Datalog、多 Site 成本、虚拟 ATE 工作站（含时序 / 漏电 / 图案台） |
-| 数字测试基础 | F | 16 | 从欧姆定律讲起，按量产顺序走完开短路、DC、功能、AC、表征、向量、写程序、排错、闩锁和 Scan |
-| 交互实验 | X | 2 | 自己设 Period / Drive / Strobe 和 Leakage 限流；虚拟 ATE 工作站跑 IDDQ 与开短路、读 Datalog、诊断故障 |
-| 可靠性 / 车规 | Q | 9 | Latch-up 入口、浴盆曲线、加速模型、试验与样本量、Weibull 与 FIT、Burn-in、AEC-Q100 框架、晶圆 PAT，以及量产流程综合课 |
+| 数字测试导论（动画） | D | 16 | 用动画和 3D 立名词：测什么、3D 物理连接、ATE / PMU、规格、DC / 功能 / 时序与 AC、向量、Scan、程序与排错、Shmoo、虚拟 ALU、闩锁入口、STDF / Datalog、多 Site 成本 |
+| 数字测试基础（量产流程） | F | 16 | 跟一颗 256×4 SRAM：从欧姆定律讲起，按量产顺序走完开短路、DC、功能、AC、表征、向量、写程序、排错、闩锁和 Scan |
+| 交互实验 | X | 3 | X01 基础实验台（Period / Drive / Strobe 与漏电限流）；X02 虚拟 ATE 工作站跑 IDDQ 与开短路、读 Datalog、诊断故障；X03 产线模拟器看良率、Cpk 与 Wafer Map |
+| 可靠性 / 车规 | Q | 8 | 浴盆曲线、加速模型、试验与样本量、Weibull 与 FIT、Burn-in、AEC-Q100 框架、晶圆 PAT，以及量产流程综合课 |
 | 功率器件 | P | 8 | 器件选型、静态参数、开尔文连接、栅极电荷、双脉冲开关、UIS / SOA / 热阻、宽禁带测试，以及测试程序综合课 |
 | MOS 管与数字电路 | T | 11 | MOS 管怎么导通、工作在哪个区，怎样搭反相器和逻辑门，板上怎么用、怎么选型 |
 | PCB 入门 | L | 10 | PCB 怎么造出来、从设计到成品的流程，读懂 PCB 文件，设计规则与自查 |
@@ -360,8 +365,12 @@ Issues and pull requests are welcome. When changing UI or adding lessons:
 | 高速接口 | H | 8 | 高速信号基础、传输与信号完整性、时序、抖动与噪声、眼图、接口测试、ATE 限制，以及综合课 |
 | 射频测试 | R | 14 | dB / dBm、测试系统与链路、S 参数与匹配、增益、P1dB、IP3、噪声系数、谐波、相位噪声、调制、EVM / ACPR、校准，以及综合课 |
 | 存储器测试 | M | 13 | 阵列结构、读写流程、故障模型、Pattern、March 测试、时序与 Shmoo、DRAM、DDR 训练、BIST 与修复 / ECC、并行测试、覆盖率与良率、Bin 分析，以及综合课 |
+| 传感器 / CIS | S | 9 | 光子与像素、PTC 与转换增益、暗场 / 亮场、颜色与光学系统、MEMS 加速度计，以及 CIS 量产测试程序 |
+| 硅光共封 | C | 9 | 单位与波导、无源器件、调制与探测、对准与 cut-back、光链路预算，以及 CPO 流程综合课 |
+| 制造与封装流程 | W | 13 | 从设计到出货：光罩与 NRE、WAT、CP、测试硬件、基板、飞针、组装与量产爬坡 |
+| 先进封装 | K | 9 | Chiplet、TSV、HBM、中介层、2.5D / 3D 堆叠、混合键合、D2D、热设计，以及 KGD / KGS 流程 |
 
-**基础 / 数字（D01–D17）**
+**数字测试导论（D01–D16）**
 
 | 编号 | 课程 |
 |---|---|
@@ -381,7 +390,6 @@ Issues and pull requests are welcome. When changing UI or adding lessons:
 | D14 | Latch-up 入口 |
 | D15 | STDF 与 Datalog：字节级浏览器、记录组装与校验、浏览器内解析自己的 `.stdf`（不上传），Pass/Fail、Bin 柱图、参数分布与 Cpk |
 | D16 | Multi-site 与测试成本：Site 数与 UPH、并行效率、COT；按 `SITE_NUM` 分组找出注入的 Site 偏移 |
-| D17 | 虚拟 ATE 操作系统：时序 / 漏电 / 图案台（原 D15 并入），再到 IDDQ 与开短路工作站（与 X02 同一课） |
 
 **数字测试基础（F01–F16）**
 
@@ -554,7 +562,7 @@ ic_fundamental/
 ├── vite.config.ts
 ├── tsconfig.json
 ├── scripts/check-i18n.mjs  # 多语言检查
-├── scripts/check-vate.mjs  # D17 教学模型数值核对
+├── scripts/check-vate.mjs  # X02 虚拟 ATE 教学模型数值核对
 ├── scripts/check-gen.mjs   # D15–D16 STDF / Multi-site 模型数值核对
 ├── scripts/check-qual.mjs  # REL-01–08 可靠性数值核对（scripts/checks/qual-*.mjs）
 ├── scripts/check-power.mjs # PWR-01–08 功率器件数值核对（scripts/checks/power-*.mjs）
@@ -576,7 +584,7 @@ ic_fundamental/
     │   ├── catalog.ts        # 稳定课程 ID（不含编号）
     │   ├── titles.ts
     │   ├── module00–17/      # 基础 / 数字（module09、module13 已并入相邻课）
-    │   ├── vate/             # D17 虚拟 ATE 工作站（model/ 为纯函数模型；内含 module17/BenchLab.tsx 的时序 / 漏电 / 图案台）
+    │   ├── vate/             # X02 虚拟 ATE 工作站（model/ 为纯函数模型；IDDQ / 开短路 / 单颗流程）
     │   ├── gen/              # D15–D16 STDF 与 Datalog、Multi-site（model/ 为纯函数模型）
     │   ├── qual/             # 可靠性 REL-01–08：core/（可靠性、晶圆、PAT 模型）、knowledge/（每课一个文件），每课另有 *Model / *Data / *Fig / Page
     │   ├── power/            # 功率器件 PWR-01–08：core/（功率、热阻模型）、knowledge/（每课一个文件），每课另有 *Model / *Data / *Fig / Page

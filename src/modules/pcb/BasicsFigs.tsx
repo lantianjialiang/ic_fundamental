@@ -13,7 +13,7 @@ export const C = {
   silk: '#f2f2f2',
   body: '#2b2d30',
   lead: '#b9c0c8',
-  hole: '#0d1117',
+  hole: 'var(--well)',
 }
 
 export function T({ x, y, children, anchor = 'middle', color = 'var(--text-2)', size = 11, bold = false, mono = false }: { x: number; y: number; children: ReactNode; anchor?: 'start' | 'middle' | 'end'; color?: string; size?: number; bold?: boolean; mono?: boolean }) {

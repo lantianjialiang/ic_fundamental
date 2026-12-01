@@ -5,7 +5,7 @@ import { type LimitLine, type Outcome, SITE_IDS, type WindowId } from './relPatM
 /** 晶圆图的判定配色：颜色写死在 SVG / 样式里，与 wafer.css 的 die 背景一起使用 */
 export const OUTCOME_COLOR: Record<Outcome, string> = {
   pass: '#2b4766',
-  spec: '#6e7681',
+  spec: 'var(--dim)',
   'pat-latent': '#3fb950',
   'nbr-latent': '#9be9a8',
   'pat-good': '#d29922',
@@ -47,7 +47,7 @@ const PAD_B = 26
 const GOOD_BAR = '#3b6ea5'
 const LATENT_BAR = '#f0883e'
 const LOT_LINE = '#e8c45a'
-const WAFER_LINE = '#c9d1d9'
+const WAFER_LINE = 'var(--text)'
 const SITE_LINES = ['#58a6ff', '#3fb950', '#f778ba', '#d2a8ff']
 
 /**
@@ -103,7 +103,7 @@ export function PatHistFig({
   return (
     <figure className="rel-pat-fig">
       <svg viewBox={`0 0 ${W} ${H}`} className="rel-pat-svg" role="img" aria-label={ariaLabel}>
-        <rect x={PAD_L} y={PAD_T} width={W - PAD_L - PAD_R} height={H - PAD_T - PAD_B} fill="#0d1117" stroke="#3d4756" />
+        <rect x={PAD_L} y={PAD_T} width={W - PAD_L - PAD_R} height={H - PAD_T - PAD_B} fill="var(--well)" stroke="var(--line-2)" />
         {good.map((g, i) => {
           const x = PAD_L + i * barW
           const yG = yOf(g)
@@ -128,13 +128,13 @@ export function PatHistFig({
             </g>
           )
         })}
-        <text x={PAD_L} y={H - 8} fill="#8b949e" fontSize={11}>
+        <text x={PAD_L} y={H - 8} fill="var(--muted)" fontSize={11}>
           {lo.toFixed(1)}
         </text>
-        <text x={W - PAD_R} y={H - 8} textAnchor="end" fill="#8b949e" fontSize={11}>
+        <text x={W - PAD_R} y={H - 8} textAnchor="end" fill="var(--muted)" fontSize={11}>
           {hi.toFixed(1)}
         </text>
-        <text x={PAD_L + 4} y={PAD_T + 12} fill="#8b949e" fontSize={11}>
+        <text x={PAD_L + 4} y={PAD_T + 12} fill="var(--muted)" fontSize={11}>
           {String(yMax)}
         </text>
       </svg>

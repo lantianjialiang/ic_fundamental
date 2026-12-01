@@ -84,7 +84,7 @@ export const S = {
   item: {
     continuity: {
       name: loc('连续性', 'Continuity'),
-      condition: loc('灌入 −100µA，测二极管压降（8 引脚）', 'Force −100 µA, read the diode drop (8 pins)'),
+      condition: loc('抽出 100 µA（Force −100 µA），测二极管压降（8 引脚）', 'Pull 100 µA out of the pin (Force −100 µA), read the diode drop (8 pins)'),
     },
     leak: {
       name: loc('输入漏电', 'Input leakage'),
@@ -504,6 +504,10 @@ export const S = {
     ),
     workbench: loc('操作台', 'Workbench'),
     workbenchNote: loc('六个页签共用同一份测试程序与种子', 'All six tabs share one program and one seed'),
+    quickTitle: loc('3 分钟推荐练手流程', 'Recommended 3-minute warm-up'),
+    quick1: loc('① 先进「测试程序」，只改一两个限值，看看会碰到哪些测试项。', '① Open “Test program” and change just one or two limits to see which tests are involved.'),
+    quick2: loc('② 到「批量统计」跑 500 颗，看 Cpk 与 Wafer Map：先把良率、Bin 和图对上。', '② Run 500 dice in “Lot statistics” and read Cpk plus the wafer map: match yield, bins and the map first.'),
+    quick3: loc('③ 进「故障场景」选一道诊断题，用刚才的图定位根因，再回来看自己的结论。', '③ Pick a diagnosis in “Fault scenarios”, locate the root cause with the map you just saw, then check your answer.'),
   },
 
   custom: {

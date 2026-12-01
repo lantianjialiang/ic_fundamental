@@ -19,9 +19,9 @@ const xOf = (mhz: number) => PAD_L + (mhz / FMAX) * PLOT_W
 const yOf = (dbc: number) => PAD_T + ((YTOP - Math.max(dbc, YBOT)) / (YTOP - YBOT)) * PLOT_H
 
 /** 示波器风格的深色底，颜色写死在 SVG 里 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL_COLOR = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL_COLOR = 'var(--muted)'
 const TRACE = '#58a6ff'
 const MASK_COLOR = '#e8c45a'
 const PASS_COLOR = '#3fb950'

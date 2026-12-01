@@ -32,10 +32,10 @@ const xOf = (ui: number) => PAD_L + (ui / 2) * PLOT_W
 const yOf = (mv: number) => PAD_T + ((VMAX - mv) / (2 * VMAX)) * PLOT_H
 
 /** 示波器风格的深色底，颜色写死：canvas 读不到 CSS 变量 */
-const BG = '#0d1117'
+const BG = 'var(--well)'
 const TRACE = 'rgba(88, 166, 255, 0.16)'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const MASK_COLOR = '#e8c45a'
 const HIT_COLOR = '#f85149'
 
@@ -189,17 +189,17 @@ export function ResponseFig({ state }: { state: AteState }) {
   return (
     <figure className="term-fig ate-resp">
       <svg viewBox={`0 0 ${RW} ${RH}`} role="img" aria-label={t(S.respAria)} className="ate-resp__svg">
-        <rect x={0} y={0} width={RW} height={RH} fill="#0d1117" rx={10} />
+        <rect x={0} y={0} width={RW} height={RH} fill="var(--well)" rx={10} />
         {ticksDb.map((db) => (
           <g key={db}>
-            <line x1={RPL} x2={RW - RPR} y1={dy(db)} y2={dy(db)} stroke="#3d4756" strokeWidth={1} />
-            <text x={RPL - 6} y={dy(db)} fill="#8b949e" fontSize={11} textAnchor="end" dominantBaseline="middle">
+            <line x1={RPL} x2={RW - RPR} y1={dy(db)} y2={dy(db)} stroke="var(--line-2)" strokeWidth={1} />
+            <text x={RPL - 6} y={dy(db)} fill="var(--muted)" fontSize={11} textAnchor="end" dominantBaseline="middle">
               {`${db}`}
             </text>
           </g>
         ))}
         {ticksGhz.map((f) => (
-          <text key={f} x={fx(f)} y={RH - RPB + 14} fill="#8b949e" fontSize={11} textAnchor="middle">
+          <text key={f} x={fx(f)} y={RH - RPB + 14} fill="var(--muted)" fontSize={11} textAnchor="middle">
             {`${f}`}
           </text>
         ))}
@@ -208,11 +208,11 @@ export function ResponseFig({ state }: { state: AteState }) {
           x2={fx(NYQUIST_GHZ)}
           y1={RPT}
           y2={RH - RPB}
-          stroke="#8b949e"
+          stroke="var(--muted)"
           strokeDasharray="4 3"
           strokeWidth={1}
         />
-        <text x={fx(NYQUIST_GHZ) + 4} y={RPT + 10} fill="#8b949e" fontSize={11}>
+        <text x={fx(NYQUIST_GHZ) + 4} y={RPT + 10} fill="var(--muted)" fontSize={11}>
           {'5 GHz'}
         </text>
         <polyline points={toPoints((p) => p.ate)} fill="none" stroke={SERIES_COLORS.ate} strokeWidth={2} />

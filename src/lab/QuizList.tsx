@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocale } from '../i18n/LocaleContext'
 import { type LText } from '../i18n/locale'
+import { getCurrentLesson, markDone } from './progress'
 
 export type QuizQuestion = {
   id: string
@@ -19,6 +20,15 @@ type QuizListProps = {
 export function QuizList({ questions, yes, no }: QuizListProps) {
   const { t } = useLocale()
   const [answers, setAnswers] = useState<Record<string, string>>({})
+
+  // 全对即自动记为已掌握；不额外上传任何数据。
+  const allCorrect =
+    questions.length > 0 && questions.every((question) => answers[question.id] === question.answer)
+  useEffect(() => {
+    if (!allCorrect) return
+    const lessonId = getCurrentLesson()
+    if (lessonId) markDone(lessonId)
+  }, [allCorrect])
 
   return (
     <div className="quiz">

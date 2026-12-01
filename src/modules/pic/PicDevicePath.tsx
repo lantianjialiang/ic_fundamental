@@ -4,7 +4,7 @@ import { PIC_TEACH, mziTransmission, ringAllPass, waveguidePhase } from './core/
 import { type DeviceAnalysis, type DeviceState } from './picDeviceModel'
 
 const TAU = 2 * Math.PI
-const BG = '#142435'
+const BG = 'var(--blue-bg-3)'
 const LIGHT = '#76e0b4'
 const BLUE = '#79caf1'
 const GOLD = '#ffdb80'

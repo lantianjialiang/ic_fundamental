@@ -2,10 +2,10 @@ import { useLocale } from '../../i18n/LocaleContext'
 import { loc } from '../../i18n/locale'
 
 /** 示波器风格的深色底，颜色写死在 SVG 里（与 PwrKelvinFig 保持一致） */
-const BG = '#0d1117'
-const EDGE = '#3d4756'
-const TEXT = '#c9d1d9'
-const MUTED = '#8b949e'
+const BG = 'var(--well)'
+const EDGE = 'var(--line-2)'
+const TEXT = 'var(--text)'
+const MUTED = 'var(--muted)'
 const GOLD = '#e8c45a'
 
 const FIG = {

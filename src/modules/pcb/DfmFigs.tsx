@@ -21,7 +21,7 @@ export const PCB = {
   silk: '#f2f2f2',
   core: '#c9b77a',
   steel: '#9aa3ad',
-  hole: '#0d1117',
+  hole: 'var(--well)',
   body: '#2b2d30',
   lead: '#b9c0c8',
 }

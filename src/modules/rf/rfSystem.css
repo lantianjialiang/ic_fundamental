@@ -8,7 +8,7 @@
 }
 
 .rf-svg__bg {
-  fill: #0d1117;
+  fill: var(--well);
 }
 
 .rf-status {
@@ -33,8 +33,8 @@
 }
 
 .rf-box--pass {
-  fill: #21262d;
-  stroke: #8b949e;
+  fill: var(--line-2);
+  stroke: var(--muted);
 }
 
 .rf-box--dut {
@@ -43,16 +43,16 @@
 }
 
 .rf-box-label {
-  fill: #e6edf3;
+  fill: var(--text);
   font: 600 11px Consolas, ui-monospace, monospace;
 }
 
 .rf-wire {
-  stroke: #8b949e;
+  stroke: var(--muted);
   stroke-width: 1.5;
 }
 
 .rf-level {
-  fill: #e6edf3;
+  fill: var(--text);
   font: 11px Consolas, ui-monospace, monospace;
 }

@@ -12,9 +12,9 @@ const PLOT_W = CW - PAD_L - PAD_R
 const PLOT_H = CH - PAD_T - PAD_B
 
 /** 示波器风格的深色底，颜色写死在 SVG 里，与眼图保持一致 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const BAR = 'rgba(88, 166, 255, 0.62)'
 const MODEL = '#e8c45a'
 const OPEN = 'rgba(126, 231, 135, 0.28)'

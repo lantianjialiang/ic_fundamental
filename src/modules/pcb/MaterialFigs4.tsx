@@ -157,7 +157,7 @@ function Film({ id, x, y }: { id: FinishId; x: number; y: number }) {
     return wrap(1.5, 2, '#d9b36c', 'osp')
   }
   if (id === 'imag') {
-    return wrap(2, 3, '#e8edf2', 'ag')
+    return wrap(2, 3, 'var(--text)', 'ag')
   }
   return wrap(2.5, 4, '#aeb8c3', 'sn')
 }

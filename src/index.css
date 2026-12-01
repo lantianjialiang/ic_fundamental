@@ -42,8 +42,9 @@
   --r-l: 10px;
   --fs: 14px;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
 
-  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-family: var(--sans);
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -2159,5 +2160,148 @@ input[type="range"] {
 
 .search-bar__hi {
   right: 0;
+}
+
+/* ---------- 首页学习路线、卡片分级与本地进度 ---------- */
+
+.home__spine--steps {
+  gap: 8px;
+}
+
+.home__step {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-2);
+  background: var(--card);
+  text-decoration: none;
+}
+
+.home__step:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+  background: var(--gold-bg);
+}
+
+.home__card {
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.home__card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.home__card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.home__prefix {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--panel-2);
+}
+
+.home__card--core {
+  border-left: 3px solid var(--gold-line);
+}
+
+.home__card--core .home__prefix {
+  border-color: var(--gold-line);
+  color: var(--gold);
+  background: var(--gold-bg);
+}
+
+.home__card--hands-on .home__prefix {
+  border-color: var(--green-line);
+  color: var(--green-2);
+  background: var(--green-bg);
+}
+
+.home__card--reference {
+  min-height: 0;
+  background: var(--panel-2);
+}
+
+.home__badge {
+  white-space: nowrap;
+}
+
+.home__progress {
+  display: block;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.home__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+}
+
+.home__lesson.is-done > span,
+.track__progress {
+  color: var(--green);
+}
+
+.track__progress {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.lab__nav-item.is-done {
+  color: var(--green-2);
+}
+
+.lab__nav-done {
+  margin-left: 2px;
+  font-size: 9px;
+}
+
+.lab__btn--done.is-done {
+  border-color: var(--green-line);
+  color: var(--green-2);
+  background: var(--green-bg);
+}
+
+/* X03 三分钟上手引导 */
+.atesim-quick {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--r-l);
+  background: var(--gold-bg);
+}
+
+.atesim-quick strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.atesim-quick p {
+  margin: 3px 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
 }
 

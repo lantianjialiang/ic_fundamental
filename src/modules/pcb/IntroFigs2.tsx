@@ -9,7 +9,7 @@ const PH = 168
 const GAP = 24
 const X0 = 8
 const Y0 = 6
-const W = '#e6edf3'
+const W = 'var(--text)'
 const BOARD = '#2e7d46'
 
 function Zoom({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {

@@ -42,17 +42,17 @@ export function BathtubFig({ points, bestPhasePs, cursor }: { points: SweepPoint
   return (
     <figure className="term-fig serdes-fig">
       <svg viewBox={`0 0 ${BW} ${BH}`} role="img" aria-label={t(FIG.bathAria)} className="serdes-svg">
-        <rect x={0} y={0} width={BW} height={BH} fill="#0d1117" rx={10} />
+        <rect x={0} y={0} width={BW} height={BH} fill="var(--well)" rx={10} />
         {yTicks.map((lg) => (
           <g key={lg}>
-            <line x1={BPL} x2={BW - BPR} y1={by(lg)} y2={by(lg)} stroke="#3d4756" strokeWidth={1} />
-            <text x={BPL - 6} y={by(lg)} fill="#8b949e" fontSize={11} textAnchor="end" dominantBaseline="middle">
+            <line x1={BPL} x2={BW - BPR} y1={by(lg)} y2={by(lg)} stroke="var(--line-2)" strokeWidth={1} />
+            <text x={BPL - 6} y={by(lg)} fill="var(--muted)" fontSize={11} textAnchor="end" dominantBaseline="middle">
               {`${lg}`}
             </text>
           </g>
         ))}
         {xTicks.map((ps) => (
-          <text key={ps} x={bx(ps)} y={BH - BPB + 14} fill="#8b949e" fontSize={11} textAnchor="middle">
+          <text key={ps} x={bx(ps)} y={BH - BPB + 14} fill="var(--muted)" fontSize={11} textAnchor="middle">
             {`${ps}`}
           </text>
         ))}
@@ -61,8 +61,8 @@ export function BathtubFig({ points, bestPhasePs, cursor }: { points: SweepPoint
         <polyline points={curve} fill="none" stroke="#58a6ff" strokeWidth={2.2} />
         <line x1={bx(cursor.phasePs)} x2={bx(cursor.phasePs)} y1={BPT} y2={BH - BPB} stroke="#e2e8f0" strokeDasharray="3 4" />
         <circle data-serdes-scan={cursor.phasePs} cx={bx(cursor.phasePs)}
-          cy={by(Math.max(Math.log10(cursor.ber), LG_MIN))} r="4" fill="#0d1117" stroke="#e2e8f0" strokeWidth="2" />
-        <text x={(BPL + BW - BPR) / 2} y={BH - 6} fill="#8b949e" fontSize={11} textAnchor="middle">
+          cy={by(Math.max(Math.log10(cursor.ber), LG_MIN))} r="4" fill="var(--well)" stroke="#e2e8f0" strokeWidth="2" />
+        <text x={(BPL + BW - BPR) / 2} y={BH - 6} fill="var(--muted)" fontSize={11} textAnchor="middle">
           {t(FIG.axisPhase)}
         </text>
       </svg>
@@ -108,10 +108,10 @@ export function EyeBoxFig({ sample, phasePs }: { sample: SampleId; phasePs: numb
   return (
     <figure className="term-fig serdes-fig">
       <svg viewBox={`0 0 ${EW} ${EH}`} role="img" aria-label={t(FIG.eyeAria)} className="serdes-svg">
-        <rect x={0} y={0} width={EW} height={EH} fill="#0d1117" rx={10} />
-        <line x1={ex(0)} x2={ex(1)} y1={ey(p.eyeMv / 2)} y2={ey(p.eyeMv / 2)} stroke="#8b949e" strokeDasharray="2 3" strokeWidth={1} />
-        <line x1={ex(0)} x2={ex(1)} y1={ey(-p.eyeMv / 2)} y2={ey(-p.eyeMv / 2)} stroke="#8b949e" strokeDasharray="2 3" strokeWidth={1} />
-        <line x1={ex(0.5)} x2={ex(0.5)} y1={20} y2={EH - 20} stroke="#3d4756" strokeDasharray="4 3" strokeWidth={1} />
+        <rect x={0} y={0} width={EW} height={EH} fill="var(--well)" rx={10} />
+        <line x1={ex(0)} x2={ex(1)} y1={ey(p.eyeMv / 2)} y2={ey(p.eyeMv / 2)} stroke="var(--muted)" strokeDasharray="2 3" strokeWidth={1} />
+        <line x1={ex(0)} x2={ex(1)} y1={ey(-p.eyeMv / 2)} y2={ey(-p.eyeMv / 2)} stroke="var(--muted)" strokeDasharray="2 3" strokeWidth={1} />
+        <line x1={ex(0.5)} x2={ex(0.5)} y1={20} y2={EH - 20} stroke="var(--line-2)" strokeDasharray="4 3" strokeWidth={1} />
         <rect
           x={maskLeft}
           y={ey(SPEC_EH_MV / 2)}
@@ -149,7 +149,7 @@ export function EyeBoxFig({ sample, phasePs }: { sample: SampleId; phasePs: numb
           {t(FIG.legendMask)}
         </li>
         <li>
-          <span className="serdes-legend__swatch" style={{ background: '#8b949e' }} />
+          <span className="serdes-legend__swatch" style={{ background: 'var(--muted)' }} />
           {t(FIG.legendFloor)}
         </li>
       </ul>

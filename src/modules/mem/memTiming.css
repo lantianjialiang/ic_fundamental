@@ -66,11 +66,11 @@
 }
 
 .mtim-trace li.is-pass {
-  color: var(--pass, #34d399);
+  color: var(--green);
 }
 
 .mtim-trace li.is-fail {
-  color: var(--fail, #f87171);
+  color: var(--red);
 }
 
 .mtim-wave .mtim-valid {
@@ -98,11 +98,11 @@
 }
 
 .mtim-wave .mtim-strobe.is-pass {
-  stroke: var(--pass, #34d399);
+  stroke: var(--green);
 }
 
 .mtim-wave .mtim-strobe.is-fail {
-  stroke: var(--fail, #f87171);
+  stroke: var(--red);
 }
 
 .mtim-wave .mtim-strobe-label {
@@ -110,11 +110,11 @@
 }
 
 .mtim-wave .mtim-strobe-label.is-pass {
-  fill: var(--pass, #34d399);
+  fill: var(--green);
 }
 
 .mtim-wave .mtim-strobe-label.is-fail {
-  fill: var(--fail, #f87171);
+  fill: var(--red);
 }
 
 .mtim-shmoo .mtim-cell.is-pass {
@@ -127,7 +127,7 @@
 
 .mtim-shmoo .mtim-cur {
   fill: none;
-  stroke: var(--accent, #60a5fa);
+  stroke: var(--blue);
   stroke-width: 2;
 }
 

@@ -3,9 +3,9 @@ import { FIG } from './memDramData'
 import { CELLS, COLS, DECAY_MAX_MS, ROWS, SWEEP_MS, V_MIN_RATIO, decayCurve, medianRetention, type DramAnalysis } from './memDramModel'
 
 /** 示波器风格的深色底，颜色写死：SVG 里不便读 CSS 变量 */
-const BG = '#0d1117'
-const GRID = '#3d4756'
-const LABEL = '#8b949e'
+const BG = 'var(--well)'
+const GRID = 'var(--line-2)'
+const LABEL = 'var(--muted)'
 const CELL_OK = '#2b3d55'
 const CELL_FAIL = '#f85149'
 const GOLD = '#e8c45a'

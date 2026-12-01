@@ -9,8 +9,8 @@ export const C = {
   core: '#4c6a45',
   pp: '#9aa85c',
   mask: '#2e9d4f',
-  sn: '#d3dae1',
-  steel: '#aab3bd',
+  sn: 'var(--text-2)',
+  steel: 'var(--muted)',
   body: '#2a2f38',
   heat: '#ff8a4c',
 }
@@ -158,12 +158,12 @@ export function RoleFig({ active, onPick }: { active: RoleId; onPick: (id: RoleI
         <Rects spans={cut(L4_SEGS, gapOf(HOLES))} y={Y.l4} h={6} fill={C.cu} />
 
         <Part roles={['support']} active={active} label={t(ROLE_LABEL.screw)} onPick={onPick}>
-          <rect x="46" y={Y.bot} width="32" height="44" fill="#5b6470" />
+          <rect x="46" y={Y.bot} width="32" height="44" fill="var(--dim)" />
           <rect x="24" y="262" width="86" height="14" fill="#3a424d" />
           <rect x="58" y="150" width="8" height="98" fill={C.steel} />
           <rect x="48" y="150" width="28" height="2" fill={C.steel} />
           <rect x="50" y="138" width="24" height="12" rx="2" fill={C.steel} />
-          <path d="M56 144 H68" stroke="#5b6470" strokeWidth="2" />
+          <path d="M56 144 H68" stroke="var(--dim)" strokeWidth="2" />
         </Part>
 
         <Part roles={['heat']} active={active} label={t(ROLE_LABEL.vias)} onPick={onPick}>
@@ -173,7 +173,7 @@ export function RoleFig({ active, onPick }: { active: RoleId; onPick: (id: RoleI
         </Part>
         <rect x="130" y="121" width="120" height="26" rx="3" fill={C.body} stroke="var(--line)" />
         <Rects spans={[[136, 146], [166, 214], [236, 246]]} y={147} h={5} fill={C.sn} />
-        <Txt x={190} y={138} fill="#e6edf3">QFN</Txt>
+        <Txt x={190} y={138} fill="var(--text)">QFN</Txt>
 
         <Part roles={['support', 'connect']} active={active} label={t(ROLE_LABEL.conn)} onPick={onPick}>
           <rect x="330" y="108" width="100" height="39" rx="3" fill="#2f3640" stroke="var(--line)" />
@@ -189,7 +189,7 @@ export function RoleFig({ active, onPick }: { active: RoleId; onPick: (id: RoleI
 
         <rect x="580" y="127" width="60" height="20" rx="2" fill={C.body} stroke="var(--line)" />
         <Rects spans={[[588, 598], [622, 632]]} y={147} h={5} fill={C.sn} />
-        <Txt x={610} y={141} size={10} fill="#e6edf3">RF</Txt>
+        <Txt x={610} y={141} size={10} fill="var(--text)">RF</Txt>
         <Part roles={['shield']} active={active} label={t(ROLE_LABEL.can)} onPick={onPick}>
           <path d="M540 149 V98 H680 V149" fill="rgba(170,179,189,0.14)" stroke={C.steel} strokeWidth="3" />
           <Rects spans={[[536, 544], [676, 684]]} y={147} h={5} fill={C.sn} />

@@ -7,6 +7,7 @@ import { lessonCode } from '../tracks/catalog'
 import { Copyright } from './Copyright'
 import { LabHeader } from './LabHeader'
 import { useLabNav } from './LabNavContext'
+import { markVisited, setCurrentLesson, useProgress } from './progress'
 
 type LabShellProps = {
   moduleId: ModuleId
@@ -31,9 +32,17 @@ export function LabShell({
   const labNav = useLabNav()
   const navIds: readonly ModuleId[] = labNav ? labNav.navIds : MODULE_IDS
   const activeRef = useRef<HTMLButtonElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const progress = useProgress()
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    // 切换课程后回到正文顶部：桌面端滚动 .intro__main，移动端滚动 window。
+    const main = rootRef.current?.querySelector<HTMLElement>('.intro__main')
+    if (main) main.scrollTop = 0
+    window.scrollTo(0, 0)
+    setCurrentLesson(moduleId)
+    markVisited(moduleId)
   }, [moduleId])
 
   const nav = (
@@ -55,17 +64,18 @@ export function LabShell({
           ref={moduleId === id ? activeRef : undefined}
           type="button"
           title={t(LESSON_TITLE[id])}
-          className={`lab__nav-item${moduleId === id ? ' is-active' : ''}`}
+          className={`lab__nav-item${moduleId === id ? ' is-active' : ''}${progress.done[id] ? ' is-done' : ''}`}
           onClick={() => onModuleChange(id)}
         >
           {lessonCode(id)}
+          {progress.done[id] ? <span className="lab__nav-done" aria-hidden="true">✓</span> : null}
         </button>
       ))}
     </>
   )
 
   return (
-    <div className={`lab${scroll ? ' lab--scroll' : ''}`}>
+    <div ref={rootRef} className={`lab${scroll ? ' lab--scroll' : ''}`}>
       <LabHeader title={`${lessonCode(moduleId)} · ${title}`} goal={goal} nav={nav} />
       {children}
       {footer}

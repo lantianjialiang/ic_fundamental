@@ -23,7 +23,7 @@
 .sns-summary,
 .pic-summary {
   margin: 8px 0 0;
-  color: var(--muted, #8b949e);
+  color: var(--muted, var(--muted));
   font-size: 13px;
   line-height: 1.45;
 }
@@ -32,7 +32,7 @@
   width: 100%;
   height: auto;
   border-radius: 10px;
-  background: #0d1117;
+  background: var(--well);
   image-rendering: pixelated;
 }
 

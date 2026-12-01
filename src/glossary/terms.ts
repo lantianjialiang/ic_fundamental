@@ -12,6 +12,7 @@ import { QUAL_EXTRA_LESSONS, QUAL_TERMS } from './termsQual'
 import { RF_EXTRA_LESSONS, RF_TERMS } from './termsRf'
 import { MOS_TERMS } from './termsMos'
 import { PCB_TERMS } from './termsPcb'
+import { PREP_EXTRA_LESSONS, PREP_TERMS } from './termsPrep'
 
 /**
  * 术语表数据：从 D、F 两条轨道各课的术语卡、参数表和正文里汇总。
@@ -2124,6 +2125,7 @@ const EXTRA_LESSONS: Record<string, ModuleId[]> = {
 /** 所有“已有词条的课程补充”来源：数字基础、模拟、高速各自的表；同一个词条可以被多处补充 */
 const EXTRA_SOURCES: Array<Record<string, ModuleId[]>> = [
   EXTRA_LESSONS,
+  PREP_EXTRA_LESSONS,
   ...ANA_EXTRA_LESSONS,
   ...HS_EXTRA_LESSONS,
   ...RF_EXTRA_LESSONS,
@@ -2148,6 +2150,6 @@ function withExtraLessons(term: GlossaryTerm): GlossaryTerm {
   return { ...term, lessons: [...new Set([...term.lessons, ...more])] }
 }
 
-export const TERMS: GlossaryTerm[] = [...BASE_TERMS, ...MOS_TERMS, ...PCB_TERMS, ...ANA_TERMS, ...HS_TERMS, ...RF_TERMS, ...MEM_TERMS, ...QUAL_TERMS, ...PWR_TERMS, ...SNS_TERMS, ...PIC_TERMS, ...MFG_TERMS, ...APK_TERMS].map(
+export const TERMS: GlossaryTerm[] = [...BASE_TERMS, ...PREP_TERMS, ...MOS_TERMS, ...PCB_TERMS, ...ANA_TERMS, ...HS_TERMS, ...RF_TERMS, ...MEM_TERMS, ...QUAL_TERMS, ...PWR_TERMS, ...SNS_TERMS, ...PIC_TERMS, ...MFG_TERMS, ...APK_TERMS].map(
   withExtraLessons,
 )

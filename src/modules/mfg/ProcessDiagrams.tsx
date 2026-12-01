@@ -66,14 +66,14 @@ export function TouchdownGrid({ cols, rows, partial }: { cols: number; rows: num
           { id: 'last', title: loc('公式中的最后一组', 'Last group in the formula') }]} />
       <svg viewBox="0 0 300 255" className="flow-technical-svg" role="img" data-touchdown={mode}
         aria-label={t(loc(`有效 ${count} 站，共 ${sites.length} 站`, `${count} active of ${sites.length} sites`))}>
-        <circle cx="139" cy="128" r="110" fill="#20364b" stroke="#91adc3" strokeWidth="2" />
+        <circle cx="139" cy="128" r="110" fill="var(--blue-bg-2)" stroke="#91adc3" strokeWidth="2" />
         {waferCells.filter(([col, row]) => inside(col, row)).map(([col, row]) => (
           <rect key={`${col},${row}`} x={posX(col) - 9} y={posY(row) - 9} width="18" height="18" rx="2" fill="#3a5872" />
         ))}
         {sites.map(({ col, row, occupied }, i) => (
           <g key={i}>
             <rect data-occupied={occupied} x={posX(col) - 9} y={posY(row) - 9} width="18" height="18" rx="2"
-              fill={occupied ? '#56cdb8' : '#20364b'} stroke={occupied ? '#a6f6e4' : '#ffcc8a'} strokeDasharray={occupied ? undefined : '3 2'} />
+              fill={occupied ? '#56cdb8' : 'var(--blue-bg-2)'} stroke={occupied ? '#a6f6e4' : '#ffcc8a'} strokeDasharray={occupied ? undefined : '3 2'} />
             <text className={occupied ? 'flow-die-label' : undefined} x={posX(col)} y={posY(row) + 5} textAnchor="middle">{i + 1}</text>
           </g>
         ))}

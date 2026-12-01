@@ -96,11 +96,11 @@
 }
 
 .rel-pat-hand__ok {
-  color: var(--ok, #3fb950);
+  color: var(--green);
 }
 
 .rel-pat-hand__bad {
-  color: var(--bad, #f85149);
+  color: var(--red);
 }
 
 .rel-pat-hand__none {

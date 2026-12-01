@@ -9,7 +9,7 @@ export const COLOR = {
   pp: '#9aa85c',
   film: '#5aa2ff',
   filmHard: '#2a58b5',
-  sn: '#d3dae1',
+  sn: 'var(--text-2)',
   mask: '#2e9d4f',
   maskSoft: '#8fcf6a',
   maskHard: '#23803f',
@@ -22,7 +22,7 @@ export const COLOR = {
   uv: '#b388ff',
   etchant: '#5fd6c0',
   heat: '#ff8a4c',
-  steel: '#aab3bd',
+  steel: 'var(--muted)',
   glass: '#9fb3c8',
 }
 
