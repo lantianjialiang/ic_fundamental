@@ -58,7 +58,7 @@ type CostOpt = { id: string; label: LText; f: number }
 export const LAYER_OPTS: CostOpt[] = [
   { id: 'l2', label: loc('2 层', '2 layers'), f: 1 },
   { id: 'l4', label: loc('4 层', '4 layers'), f: 1.8 },
-  { id: 'l6', label: loc('6 层', '6 layers'), f: 2.8 },
+  { id: 'l6', label: loc('6 层', '6 layers'), f: 2.6 },
 ]
 
 export const FINISH_OPTS: CostOpt[] = [
@@ -78,14 +78,16 @@ export const QTY_OPTS: Array<{ id: string; label: string; n: number }> = [
   { id: 'q5000', label: '5000', n: 5000 },
 ]
 
-export const COST_MODEL = { areaCm2: 20, materialPerCm2: 0.06, processBase: 1.2, nreBase: 40, nrePerLayer: 20 }
+export const COST_MODEL = { areaCm2: 20, materialPerCm2: 0.06, processPerUnit: 0.8, processFixed: 0.4, nreBase: 40, nrePerLayer: 20 }
 
 export function costBreakdown(layerF: number, finishF: number, featureF: number, qty: number, util: number) {
   const nre = ((COST_MODEL.nreBase + COST_MODEL.nrePerLayer * layerF) * featureF) / qty
   const material = (COST_MODEL.areaCm2 * COST_MODEL.materialPerCm2 * layerF * finishF) / util
-  const process = COST_MODEL.processBase * layerF * featureF
+  // 工序费按片部分随数量摊到每片；固定部分同样按数量摊薄（与 pcbTools 的电测按片收费一致）
+  const processVariable = COST_MODEL.processPerUnit * layerF * featureF
+  const process = processVariable + (COST_MODEL.processFixed * layerF * featureF) / qty
   const total = nre + material + process
-  return { nre, material, process, total, nreShare: nre / total }
+  return { nre, material, process, processVariable, total, nreShare: nre / total }
 }
 
 export const PV_COLS: Array<{ id: string; title: LText; rows: Array<{ k: LText; v: LText }> }> = [

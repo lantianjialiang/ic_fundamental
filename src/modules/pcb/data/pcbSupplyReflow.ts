@@ -23,8 +23,8 @@ export const ZONES: Array<{ id: ZoneId; name: LText; text: LText }> = [
     id: 'reflow',
     name: loc('回流', 'Reflow'),
     text: loc(
-      '越过焊料熔点（SAC305 约 217 °C）后升到峰值，常取 240–250 °C，在熔点以上停留约 45–90 s。峰值太低或时间太短，焊料润湿不充分；峰值太高，会逼近塑封器件约 260 °C 的耐温上限，损坏元件。',
-      'Pass the solder melting point (about 217 °C for SAC305) and rise to the peak, commonly 240–250 °C, staying above it for about 45–90 s. Too low a peak or too short a time wets poorly; too high nears the roughly 260 °C limit of moulded parts and damages them.',
+      '越过焊料熔点（SAC305 约 217 °C）后升到峰值，常取 240–250 °C，本示意参数下在熔点以上停留约 50–65 s。峰值太低或时间太短，焊料润湿不充分；峰值太高，会逼近塑封器件约 260 °C 的耐温上限，损坏元件。',
+      'Pass the solder melting point (about 217 °C for SAC305) and rise to the peak, commonly 240–250 °C, staying above it for about 50–65 s with these illustrative settings. Too low a peak or too short a time wets poorly; too high nears the roughly 260 °C limit of moulded parts and damages them.',
     ),
   },
   {

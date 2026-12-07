@@ -66,8 +66,8 @@ export const ANA_STATS_KNOWLEDGE: AnaKnowledge = {
       id: 'ana-stats-repeatability-uncertainty',
       q: loc('测量重复性会不会改变 Cpk？', 'Does measurement repeatability change Cpk?'),
       a: loc(
-        '会，但只是通过测得值的分布。测得值的标准差是 √(σ² + σm²)，所以测得 Cpk 略低于工艺 Cpk（σ = 12、σm = 2 时约 1.37 对 1.39）。工艺 Cpk 不含测量误差，它回答的是“工艺本身够不够”；测得 Cpk 才是测试机报出来的数，见 {@anaStats}。',
-        'It does, but only through the measured distribution. The measured standard deviation is √(σ² + σm²), so measured Cpk is slightly below process Cpk (about 1.37 against 1.39 at σ = 12 and σm = 2). Process Cpk excludes measurement error and answers whether the process itself is adequate; measured Cpk is the number the tester reports; see {@anaStats}.',
+        '会，但只是通过测得值的分布。测得值的标准差是 √(σ² + σm²)，所以测得 Cp 略低于工艺 Cp（此处假设均值居中，Cp≈Cpk：σ = 12、σm = 2 时约 1.37 对 1.39）。工艺 Cpk 不含测量误差，它回答的是“工艺本身够不够”；测得 Cpk 才是测试机报出来的数，见 {@anaStats}。',
+        'It does, but only through the measured distribution. The measured standard deviation is √(σ² + σm²), so measured Cp is slightly below process Cp (the mean is assumed centred here, so Cp≈Cpk: about 1.37 against 1.39 at σ = 12 and σm = 2). Process Cpk excludes measurement error and answers whether the process itself is adequate; measured Cpk is the number the tester reports; see {@anaStats}.',
       ),
       lessons: ['anaStats'],
     },

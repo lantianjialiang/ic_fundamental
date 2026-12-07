@@ -15,7 +15,7 @@ export const TM = { period: 20, drive: 5, tpd: 6, strobe: 15 }
 
 export type DutCase = 'good' | 'stuck'
 
-export const STEPS: Array<{ label: LText; text: LText }> = [
+export const STEPS: Array<{ label: LText; text: LText; badText?: LText }> = [
   {
     label: loc('取向量', 'Fetch vector'),
     text: loc(
@@ -50,12 +50,20 @@ export const STEPS: Array<{ label: LText; text: LText }> = [
       'DUT 经过约 6 ns 延迟（5 + 6 = 11 ns），在 Y 脚输出高电平。这个高电平由 DUT 自己的电源 VDD = 3.3 V 决定，和测试机给的 3.0 V 无关。Y 的电压回到另一路 Channel 的 Comparator，和 VOH = 2.4 V、VOL = 0.4 V 比。',
       'After about 6 ns of delay (5 + 6 = 11 ns) the DUT drives pin Y high. That high level comes from the DUT’s own supply, VDD = 3.3 V, not from the tester’s 3.0 V. Y’s voltage returns to another channel’s comparator and is checked against VOH = 2.4 V and VOL = 0.4 V.',
     ),
+    badText: loc(
+      'DUT 经过约 6 ns 延迟（5 + 6 = 11 ns）本应更新 Y，但坏芯片的 Y 卡在 0 V，并没有输出高电平；所以这里没有 VDD = 3.3 V 的高电平可谈。Y 的电压回到另一路 Channel 的 Comparator，和 VOH = 2.4 V、VOL = 0.4 V 比。',
+      'After about 6 ns of delay (5 + 6 = 11 ns) the DUT should update Y, but the bad chip’s Y is stuck at 0 V and never drives high; there is no VDD = 3.3 V high level here. Y’s voltage returns to another channel’s comparator and is checked against VOH = 2.4 V and VOL = 0.4 V.',
+    ),
   },
   {
     label: loc('Strobe 采样', 'Strobe'),
     text: loc(
       '15 ns 时 Strobe 采样一次：此刻高于 VOH 读成 H，低于 VOL 读成 L。输出在 11 ns 才变，Strobe 放在 15 ns，留了 4 ns 让它稳定。',
       'At 15 ns the strobe samples once: above VOH reads H, below VOL reads L. The output only changes at 11 ns, so a strobe at 15 ns leaves 4 ns for it to settle.',
+    ),
+    badText: loc(
+      '15 ns 时 Strobe 采样一次：高于 VOH 读成 H，低于 VOL 读成 L。坏芯片的 Y 一直卡在 0 V，低于 VOL，所以读到 L，和期望 H 不一致。',
+      'At 15 ns the strobe samples once: above VOH reads H, below VOL reads L. The bad chip’s Y stays at 0 V, below VOL, so the comparator reads L, which disagrees with the expected H.',
     ),
   },
   {

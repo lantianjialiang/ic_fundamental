@@ -1,0 +1,1780 @@
+{
+  "doc": "knowledge-review",
+  "generatedAt": "2026-12-07",
+  "scope": "知识内容层面：数值正确性、公式口径、跨课一致性、解释到位程度。不含代码/UI/构建。已覆盖全站 20 条轨道、169 课、术语表与 FAQ。",
+  "notCovered": [],
+  "regressionCommand": "npm run typecheck && npm run check:i18n && npm run build && node scripts/check-gen.mjs && node scripts/check-pic.mjs && node scripts/check-power.mjs && node scripts/check-qual.mjs && node scripts/check-sns.mjs && node scripts/check-vate.mjs",
+  "issues": [
+    {
+      "id": "P0-1",
+      "priority": "P0",
+      "title": "apkInterposer 练习 2 永远无法完成（fitHit 不可达）",
+      "track": "K",
+      "lesson": "apkInterposer",
+      "files": [
+        {
+          "path": "src/modules/apk/ApkInterposerPage.tsx",
+          "lines": [
+            92,
+            186
+          ]
+        },
+        {
+          "path": "src/modules/apk/core.ts",
+          "symbol": "floorplanArea"
+        }
+      ],
+      "current": "fitHit = useSticky(!plan.needsStitching && hbmN >= 4)；After 文案写「4 颗 HBM 还能留在 858 mm² 里面」",
+      "problem": "floorplanArea 用统一网格（每格取所有 die 最大宽高），hbmN>=2 必然超过 858mm²。穷举 384 种滑杆组合，fitHit 无一可达。hbmN=4 实测 1617mm²，与文案矛盾。",
+      "evidence": {
+        "minSliders": "gpuW=15, space=1, margin=1",
+        "areaByHbmCount": {
+          "1": 561,
+          "2": 1089,
+          "3": 1089,
+          "4": 1617,
+          "5": 1617,
+          "6": 2401
+        },
+        "reticleMm2": 858,
+        "combinationsChecked": 384
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "放宽滑杆下限：gpuW min 15→10，space min 1→0.5，margin min 1→0.5（改动最小，需重算确认 hbmN=4 落在 858 内）"
+        },
+        {
+          "option": "b",
+          "desc": "改用混排版图模型：GPU 与 HBM 允许不同格子尺寸（教学上更真实）"
+        },
+        {
+          "option": "c",
+          "desc": "改文案与条件：任务改「最多能放几颗不拼接」，After 改「2 颗以内不拼接」，fitHit 改 !needsStitching && hbmN>=2（最保守）"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "改滑杆下限与默认值（gpuW 10 / space 0.5 / margin 0.5）；实测 hbmN=4 与 5 均为 817 mm² ≤ 858、hbmN=6 为 1216 mm² 需拼接；After 文案细化为「4 颗、5 颗都能留在 858 内，6 颗才拼接」"
+    },
+    {
+      "id": "P0-2",
+      "priority": "P0",
+      "title": "atesim 场景文案数值与引擎实测不符（4 处 + 2 处附带）",
+      "track": "X",
+      "lesson": "sim",
+      "files": [
+        {
+          "path": "src/modules/atesim/",
+          "note": "场景文案所在文件"
+        },
+        {
+          "path": "src/modules/atesim/engine/scenarios.js"
+        },
+        {
+          "path": "src/modules/atesim/engine/instruments.js",
+          "symbol": "beginTouch"
+        }
+      ],
+      "verifyMethod": "globalThis.ATE={} 后 require engine/*.js，Lot.runLot 跑 2000 颗 lot，读 stats.yieldPct / binCounts",
+      "mismatches": [
+        {
+          "scenario": "② 限值过严·良率",
+          "claimed": "从 97% 掉到 60% 多",
+          "measured": "基线 90.6% → 40.5%"
+        },
+        {
+          "scenario": "② IDD 12.6mA",
+          "claimed": "正好压在中位数附近，约一半好品判 Bin5",
+          "measured": "中位数 12.006，实测仅 23.0% 判 Bin5"
+        },
+        {
+          "scenario": "③ 限值过松·良率",
+          "claimed": "良率一下到 99.9%",
+          "measured": "93.0%"
+        },
+        {
+          "scenario": "⑤ 探针脏污",
+          "claimed": "整批良率比上一批低 4 个点",
+          "measured": "20.7%（比基线低 70 个点）"
+        }
+      ],
+      "additional": [
+        {
+          "topic": "⑤ 接触电阻漂移",
+          "claimed": "从 6Ω 线性漂移到 156Ω（整个 lot）",
+          "actual": "实现为 base = contactR + contactDrift * (dieIndex/total)，只有末颗才到 156Ω",
+          "fix": "改为「从 6Ω 起随测试进度线性漂移，末颗达到 156Ω」"
+        },
+        {
+          "topic": "② 复测说法",
+          "claimed": "失效 die 复测仍能通过",
+          "actual": "retest=3 只把良率从 40.5% 拉到 49.5%（找回 174 颗），靠 0.5% 读数噪声的边缘波动。真正复测能过的是①接触不良（67.4%→87.8%，找回 388 颗）",
+          "fix": "② 的判分点改为「复测也过不了，因为限值卡在分布内」"
+        }
+      ],
+      "fix": "以引擎实测值为准改文案（推荐，引擎数值本身自洽），或调整场景参数让实测贴近文案",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "按 2000 颗 lot 实测改文案（text.ts + engine/scenarios.js 双份）：基线 90.6%、限严 40.5%、限松 93.0%、探针 20.7%；VOH/IDD 分布参数按实测 2.87V/0.053V 与 12.0mA/0.818mA 重写解释；复测结论改为「复测也过不了」"
+    },
+    {
+      "id": "P0-3",
+      "priority": "P0",
+      "title": "memCoverageModel 的 PPM 公式分母口径错误",
+      "track": "M",
+      "lesson": "memCoverage",
+      "files": [
+        {
+          "path": "src/modules/mem/memCoverageModel.ts",
+          "lines": [
+            10,
+            182
+          ]
+        }
+      ],
+      "current": "L182: return (1 - Math.exp(-lambda * (1 - coverage))) * 1e6；L10 注释称分母是「通过测试的器件」",
+      "problem": "公式分母其实是全部器件。严格口径应除以测试良率 e^(−λc)。同页并列显示「测试良率 = e^(−λc)」与该 PPM，两者分母不同，学生相除会得到 >100% 的不良率。",
+      "strictFormula": "PPM = (1 − e^(−λ(1−c))) / e^(−λc) × 10⁶",
+      "evidence": [
+        {
+          "lambda": 1,
+          "coverage": 0.99,
+          "current": 9950,
+          "strict": 26778,
+          "ratio": 2.7
+        },
+        {
+          "lambda": 2,
+          "coverage": 0.9,
+          "current": 181269,
+          "strict": 1096615,
+          "ratio": 6
+        }
+      ],
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "改公式为严格口径，同步更新注释与所有引用该数值的文案"
+        },
+        {
+          "option": "b",
+          "desc": "保留现公式，把 L10 注释分母改成「投入测试的器件」，并检查同页是否有基于「通过测试」口径的除法"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "escapePpm 改严格口径 [(1−e^(−λ(1−c)))/e^(−λc)]×10⁶；同步模型注释、MemCoveragePage 图示分母与公式 Readout、术语表 memCoverage 词条"
+    },
+    {
+      "id": "P1-1",
+      "priority": "P1",
+      "title": "apkFlow 键合良率只乘 1 次，与同轨 apkStack 冲突",
+      "track": "K",
+      "lesson": "apkFlow",
+      "files": [
+        {
+          "path": "src/modules/apk/ApkFlowPage.tsx",
+          "lines": [
+            73,
+            74
+          ]
+        },
+        {
+          "path": "src/modules/apk/core.ts",
+          "symbol": "stackYieldW2W"
+        },
+        {
+          "path": "src/modules/apk/ApkStackPage.tsx",
+          "note": "Quiz 原文「它要乘 n−1 次」「8 层就有 7 次键合」"
+        }
+      ],
+      "current": "yBare = 0.9 ** 8 * 0.95 * 0.97；yKgd = knownGoodProb(0.9, cov) ** 8 * 0.95 * 0.97",
+      "problem": "apkStack 明确要求键合乘 n−1 次（实现也正确：bondYield ** (n-1)），apkFlow 只乘 1 次。按 apkStack 口径应为 0.9^8×0.95×0.97^8 = 0.3205（现值 0.3967）。两课互相引用（apkFlow.related 含 apkStack），学生对照会拿到矛盾数字。",
+      "fix": "改 apkFlow 为 × 0.97 ** 8 并更新全部文案数值（0.397→0.321、0.913→新值、Quiz 解析、takeaway）。同轨口径应统一。",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "apkFlow 两处良率改为 ×0.97^8；新值 bare 0.3205 / KGD 0.7380，全部 Quiz 选项、解释、After、takeaway 同步"
+    },
+    {
+      "id": "P1-2",
+      "priority": "P1",
+      "title": "mfgCp 效率模型与文案自相矛盾",
+      "track": "W",
+      "lesson": "mfgCp",
+      "files": [
+        {
+          "path": "src/modules/mfg/core.ts",
+          "lines": [
+            149,
+            154
+          ],
+          "symbol": "planTouchdowns"
+        },
+        {
+          "path": "src/modules/mfg/MfgCpPage.tsx",
+          "lines": [
+            35,
+            130
+          ]
+        }
+      ],
+      "current": "planTouchdowns: touchdowns = ceil(dies/(r*c)); efficiency = dies/(touchdowns*r*c) —— 只算「最后一组不满」",
+      "problem": "文案与 Quiz 都说「圆片边上经常凑不齐一整组，所以 4 个 site 不会正好快 4 倍」「效率 < 1」，但实现完全没有建模圆片几何边缘损失。默认 dies=640 时四种排布效率全是 100.0%、partial 全是 0，学生读到「效率 100%、空余 0 个」与文案直接冲突。",
+      "evidence": {
+        "defaultDies": 640,
+        "efficiencyByPattern": {
+          "1x1": "100.0%",
+          "2x1": "100.0%",
+          "2x2": "100.0%",
+          "4x2": "100.0%"
+        },
+        "realGeometry": "300mm 晶圆 / 100mm² die：单 die 排布可得 657 颗，但 4×2 组只能排 37 组（296 颗槽位）"
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "按圆片几何重写 planTouchdowns：传入晶圆直径与 die 尺寸，按组四角落在圆内判定（大改）"
+        },
+        {
+          "option": "b",
+          "desc": "改文案：「最后一组凑不满时有效率损失」，Quiz 解析的 < 1 改成 ≤ 1（小改）"
+        }
+      ],
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "planTouchdowns 按圆片几何重写（四角落在圆内的整组数）；640 die 下 1×1 100%、2×2 78.0%、4×2 55.9%；Quiz 解析与公式说明同步"
+    },
+    {
+      "id": "P1-3",
+      "priority": "P1",
+      "title": "测试流程顺序存在两套互相矛盾的版本（4 处，跨 D/F 轨 + 术语表 + FAQ）",
+      "track": "D/F",
+      "lesson": "program / fDc",
+      "files": [
+        {
+          "path": "src/modules/fund/data/dc.ts",
+          "lines": [
+            41
+          ]
+        },
+        {
+          "path": "src/modules/module12/data/content.ts",
+          "symbol": "FLOW_TEXT / TESTS"
+        },
+        {
+          "path": "src/glossary/terms.ts",
+          "lines": [
+            1142
+          ]
+        },
+        {
+          "path": "src/faq/faq.ts",
+          "symbol": "Q3 / Q7"
+        }
+      ],
+      "current": "版本 A（F 轨）：开短路 → 粗功能 → DC → 功能 → AC。版本 B（D 轨 program 课 + 术语表 + FAQ Q3）：开短路 → 上电/IDD → 功能 → DC → AC。",
+      "problem": "①「功能 vs DC 谁在前」两版相反；② 版本 A 有「粗功能」这一项，版本 B 没有；③ FAQ Q7 的 Bin 编号（6 开短路 / 5 IDD / 4 功能 / 3 DC / 2 AC）编码的是版本 B，与 F 轨 dc 课讲的顺序不一致。",
+      "evidence": {
+        "versionA": [
+          "src/modules/fund/data/dc.ts:41 「开短路 → 粗功能 → DC → 功能 → AC。」",
+          "src/modules/fund/FundDcPage.tsx 「开短路必须第一，粗功能必须在 DC 前——有依赖的项不能为了省时间乱排」",
+          "src/modules/fund/data/func.ts 「粗功能放在开短路之后、DC 之前」"
+        ],
+        "versionB": [
+          "src/modules/module12/data/content.ts 「测试程序是一张 Flow：开短路 → 上电 / IDD → 功能 → DC → AC，任何一项 Fail 即停，分到这一项的 Bin。」",
+          "src/glossary/terms.ts:1142 同上",
+          "src/faq/faq.ts Q3 同上"
+        ],
+        "internalConsistency": "F 轨内部自洽；D 轨 + 术语表 + FAQ 内部自洽；两套之间矛盾",
+        "scanHits": 11
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "统一到「开短路 → 上电/IDD → 粗功能 → DC → 功能 → AC」，把「粗功能」显式插进版本 B，并同步 FAQ Q7 的 Bin 编号说明（推荐）"
+        },
+        {
+          "option": "b",
+          "desc": "统一到版本 B，删掉 F 轨的「粗功能」并改 FundDcPage / func.ts 的表述（会丢掉一个真实存在的测试项）"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "统一为「开短路 → 上电/IDD → 功能（粗功能预检 → 全速功能）→ DC → AC」；改 F 轨 dc.ts、D 轨 module12、术语表 test-flow、FAQ Q3 共 4 处（中英文）"
+    },
+    {
+      "id": "P1-4",
+      "priority": "P1",
+      "title": "分选机最少 Bin 数 2 vs 3（F 轨内部冲突）",
+      "track": "F",
+      "lesson": "fAte / fDc",
+      "files": [
+        {
+          "path": "src/modules/fund/data/ate.ts",
+          "lines": [
+            771,
+            795,
+            876
+          ]
+        },
+        {
+          "path": "src/modules/fund/FundAtePage.tsx",
+          "lines": [
+            133
+          ]
+        },
+        {
+          "path": "src/modules/fund/data/dc.ts",
+          "lines": [
+            33,
+            374
+          ]
+        }
+      ],
+      "current": "ate 课四处写「至少 3 个 Bin：未测、好品、坏品」（含 Quiz q5 标准答案 a）；dc 课两处写「至少 2 个（好 / 坏）」。",
+      "problem": "物理下限是 2（好 / 坏两个料盒）。「未测」不是一个料盒——没测的芯片还在供料器里，不进分选机。ate 课把「未测」算成一个 Bin，是把上料状态当成了分选工位。",
+      "evidence": {
+        "threeBins": [
+          "ate.ts:771",
+          "ate.ts:795（takeaway）",
+          "ate.ts:876（Quiz q5 答案 a）",
+          "FundAtePage.tsx:133"
+        ],
+        "twoBins": [
+          "dc.ts:33 「数量受分选机限制，至少 2 个（好 / 坏）」",
+          "dc.ts:374 「至少好 / 坏两个」"
+        ],
+        "realWorld": "真实产线常见配置是 3 个：好品 / 坏品 / 复测（retest）"
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "ate 课 Quiz 答案改为 2 个，并把「3 个」改述为「常见配置是好 / 坏 / 复测」；dc 课补一句「2 个是物理下限」"
+        },
+        {
+          "option": "b",
+          "desc": "保留 3 个但把「未测」换成「复测」，同时在 dc 课注明「2 个是物理下限」"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "ate 课 Quiz 答案改 2 个、干扰项改为「3 个：未测/好品/坏品」；BIN_TEXT、takeaway、FundAtePage minBins、dc.ts 补「2 个是物理下限」"
+    },
+    {
+      "id": "P1-5",
+      "priority": "P1",
+      "title": "IOH 符号约定两轨相反，术语表把它加剧了",
+      "track": "D/F",
+      "lesson": "dc / fDc",
+      "files": [
+        {
+          "path": "src/glossary/terms.ts",
+          "lines": [
+            812
+          ],
+          "symbol": "r-on 词条"
+        },
+        {
+          "path": "src/modules/module06/data/content.ts",
+          "lines": [
+            50
+          ]
+        },
+        {
+          "path": "src/modules/fund/data/dc.ts",
+          "lines": [
+            112,
+            456
+          ]
+        },
+        {
+          "path": "src/modules/fund/data/dcEq.ts",
+          "lines": [
+            130
+          ]
+        }
+      ],
+      "current": "F 轨：IOH 流出芯片为负（−5.2 mA），dcEq 用 |IOH|。D 轨 dc 课 + 术语表 r-on 词条：VOH = VDD − IOH × R_on（无绝对值，IOH 取正）。",
+      "problem": "术语表 r-on 词条的 lessons: [\"dc\", \"fDc\"] 同时挂了两课，而两课符号约定相反。学生按 F 轨的 IOH = −5.2 mA 代入词条公式，会算出 VOH = VDD + 压降，符号错。FAQ Q18 写的是 VOH = VDD − |IOH| × R_on，是三处里唯一正确的写法。",
+      "evidence": {
+        "fTrack": [
+          "dc.ts:112 「IOH = −5.2 mA（流出）」",
+          "dc.ts:456 「电流流出芯片，所以 IOH 是负的」",
+          "dcEq.ts:130 「读数 = VDD − |IOH| × Rp」"
+        ],
+        "dTrack": [
+          "module06/data/content.ts:50 注释「VOH = VDD − IOH × R_on」",
+          "specMa: 4（正数）",
+          "glossary/terms.ts:812 同公式无绝对值"
+        ],
+        "glossaryLessons": [
+          "dc",
+          "fDc"
+        ]
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "术语表 r-on 词条改成 VOH = VDD − |IOH| × R_on，并补一句「本站 F 轨按流出芯片为负记 IOH（如 −5.2 mA），公式里取绝对值」"
+        },
+        {
+          "option": "b",
+          "desc": "统一全站到「流出为负」约定，module06 的 specMa 改成负数并调整 outVolt 实现（改动面大，不推荐）"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "术语表 r-on 词条改 VOH = VDD − |IOH| × R_on，并说明 F 轨「流出为负」约定"
+    },
+    {
+      "id": "P1-6",
+      "priority": "P1",
+      "title": "D 轨三课用三套示例器件规格",
+      "track": "D",
+      "lesson": "dc / program / alu",
+      "files": [
+        {
+          "path": "src/modules/module06/data/content.ts",
+          "lines": [
+            37,
+            46,
+            47
+          ]
+        },
+        {
+          "path": "src/modules/module12/data/content.ts",
+          "symbol": "TESTS"
+        },
+        {
+          "path": "src/modules/module15/data/content.ts",
+          "lines": [
+            5
+          ],
+          "symbol": "SPECS"
+        }
+      ],
+      "current": "dc(module06) VDD 3.0 V / VOH ≥ 2.4 V @ IOH 4 mA；program(module12) VDD 5.0 V / VOH ≥ 2.4 V @ IOH −1 mA；alu(module15) VDD 3.3 V / VOH ≥ 2.4 V @ IOH 8 mA。",
+      "problem": "三课 VOH 限值都是 2.4 V，但规定的负载电流分别是 4 mA / 1 mA / 8 mA。module06 与 module15 都自称 3.3 V 器件、VOH 都是 2.4 V，IOH 却差一倍（4 vs 8 mA）——最尖锐的一处。module12 用 5.0 V，与 D 轨另两课冲突。FAQ 把 D 轨与 F 轨定位为「同一批主题的两种讲法」，学生会在两轨之间对照；同一轨内三套规格会让「VOH @ IOH」这个核心概念失去统一参照。",
+      "evidence": {
+        "dc": {
+          "module": "module06",
+          "vdd": "3.0 V（注释：3.3 V 芯片的 VDD min）",
+          "voh": "≥ 2.4 V",
+          "ioh": "4 mA",
+          "other": "VOL ≤ 0.4 V @ 8 mA"
+        },
+        "program": {
+          "module": "module12",
+          "vdd": "5.0 V",
+          "voh": "≥ 2.4 V",
+          "ioh": "−1 mA",
+          "other": "IDD ≤ 10 mA、tPD ≤ 10 ns、|IIL|/|IIH| ≤ 1 µA"
+        },
+        "alu": {
+          "module": "module15",
+          "vdd": "3.3 V",
+          "voh": "≥ 2.4 V",
+          "ioh": "8 mA",
+          "other": "VOL ≤ 0.4 V @ 8 mA、IDD < 20 mA、tpd < 8 ns、fMAX 100 MHz"
+        }
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "统一到一颗示例器件：3.3 V、IOH 8 mA / IOL 8 mA（与 module15 ALU 规格一致）；module06 改成 VDD min = 3.0 V、IOH = 8 mA，并重算 100 Ω → 2.2 V、200 Ω → 1.4 V"
+        },
+        {
+          "option": "b",
+          "desc": "保留三套规格，但在每课开头写明「本课示例器件：X，与 Y 课不是同一颗」（改动最小）"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "D 轨统一到 3.3V / 8mA：module06 voh specMa 4→8、ron 100/200→50/100 并重算 Quiz；module12 改 VDD 5.0→3.3V、IDD 10→20mA、IOH −1→−8mA、tPD 10→8ns"
+    },
+    {
+      "id": "P1-7",
+      "priority": "P1",
+      "title": "IDDQ 一词两义（F 轨内部两课 + 术语表）",
+      "track": "F",
+      "lesson": "fDc / fLatch",
+      "files": [
+        {
+          "path": "src/modules/fund/data/dc.ts",
+          "lines": [
+            281
+          ]
+        },
+        {
+          "path": "src/modules/fund/DcCurrentFigures.tsx",
+          "lines": [
+            43
+          ]
+        },
+        {
+          "path": "src/modules/fund/FundDcPage.tsx",
+          "lines": [
+            87
+          ]
+        },
+        {
+          "path": "src/modules/fund/data/latch.ts",
+          "lines": [
+            95,
+            120,
+            166,
+            229
+          ]
+        },
+        {
+          "path": "src/glossary/terms.ts",
+          "lines": [
+            684
+          ],
+          "symbol": "iddq 词条"
+        }
+      ],
+      "current": "dc 课把 IDDQ 当「IDD 的一个测量种类」（Gross / Static / IDDQ / Dynamic）；latch 课把 IDDQ 当「静态 IDD 的规格上限」（IDDQ_UA = 50，IDD1 > IDDQ）；术语表把 IDDQ 当「电流本身」。",
+      "problem": "latch.ts 里 IDD1 > IDDQ 字面是「电流 > 电流」，实际是「电流 > 限值」。同一个符号在同一轨的两课里指两种东西，而术语表只给了第三种。",
+      "evidence": {
+        "asKind": [
+          "dc.ts:281 「IDD 分 Gross / Static / IDDQ / Dynamic」",
+          "DcCurrentFigures.tsx:43 四个柱状图",
+          "FundDcPage.tsx:87 「IDDQ：在 8 个向量停点量静态电流」"
+        ],
+        "asLimit": [
+          "latch.ts:95 { sym: \"IDDQ\", def: \"最大静态 IDD\" }",
+          "latch.ts:120 IDDQ_UA = 50",
+          "latch.ts:166 「IDD1 > IDDQ 就输出『初始静态 IDD 失效』」",
+          "latch.ts:229 同"
+        ],
+        "asCurrent": [
+          "glossary/terms.ts:684 「芯片静止、不翻转时的电源电流。正常只有微安级」"
+        ]
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "latch.ts 改用 IDDQ_LIMIT（或 IDDQ_MAX）作符号名，把 IDD1 > IDDQ 改成 IDD1 > IDDQ_LIMIT；术语表补一句「在闩锁测试里 IDDQ 也常被用来指静态 IDD 的规格上限，本站在 {@fLatch} 中写作 IDDQ_LIMIT」"
+        },
+        {
+          "option": "b",
+          "desc": "dc 课把第四类改名为「IDDQ（向量停点静态电流）」并加限定词，latch 课保持不变（改动小但仍留歧义）"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "latch.ts 符号 IDDQ_UA→IDDQ_LIMIT_UA、演示符号 IDDQ→IDDQ_LIMIT（含 LatchFig 与 Quiz）；术语表 iddq 词条补「限值写作 IDDQ_LIMIT」说明"
+    },
+    {
+      "id": "P2-1",
+      "priority": "P2",
+      "title": "mfgFlying 相邻候选对数偏高约 2 倍",
+      "track": "W",
+      "lesson": "mfgFlying",
+      "files": [
+        {
+          "path": "src/modules/mfg/MfgFlyingPage.tsx",
+          "lines": [
+            80,
+            148,
+            152
+          ]
+        },
+        {
+          "path": "src/modules/mfg/IsolationDiagram.tsx",
+          "lines": [
+            48,
+            55
+          ]
+        }
+      ],
+      "current": "const pairs = stratId === 'all' ? allPairsIsolation(nets) : nets * 4；注释写「每网约 4 个唯一候选对」",
+      "problem": "每网 4 个物理邻居时唯一对数须去重为 2N（A–B 与 B–A 同一对）。写成 4N 等于没去重。同课 IsolationDiagram 用 1D 平行排列（4 网 → 3 对，即 N−1），与 4N 不在同一量级。",
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "2D 网格：改为 nets * 2，注释改「每网 4 个邻居，去重后 2N 对」"
+        },
+        {
+          "option": "b",
+          "desc": "1D 排列：改为 nets - 1，与 IsolationDiagram 一致"
+        },
+        {
+          "option": "c",
+          "desc": "保留 4N，注释改「每网 4 个候选，含重复计数」并说明是上限"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "mfgFlying 相邻对数 nets*4→nets*2，注释与读数同步"
+    },
+    {
+      "id": "P2-2",
+      "priority": "P2",
+      "title": "mfgHw 复用 vs 新板的可变成本差没有解释",
+      "track": "W",
+      "lesson": "mfgHw",
+      "files": [
+        {
+          "path": "src/modules/mfg/MfgHwPage.tsx",
+          "lines": [
+            549,
+            558
+          ]
+        }
+      ],
+      "current": "复用固定费为零、可变成本 0.40；新板需摊销 NRE，但示例可变成本降到 0.15",
+      "problem": "新板可变成本反而低 0.25，页面没给任何理由。本课主线是「NRE 摊销 vs 复用」，0.25 的可变成本差会污染结论——学生可能以为省的是摊销，实际省的是可变成本。",
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "补一句原因（例：新设计减少继电器数量与停机维护）"
+        },
+        {
+          "option": "b",
+          "desc": "把两者可变成本设为相同（如都取 0.40），纯化 NRE 摊销这条主线（教学更干净）"
+        }
+      ],
+      "recommended": "b",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "mfgHw 新板可变成本 0.15→0.40，与复用相同，纯化 NRE 摊销主线"
+    },
+    {
+      "id": "P2-3",
+      "priority": "P2",
+      "title": "anaStats 混用「居中 Cp」与「偏置 Cpk」",
+      "track": "A",
+      "lesson": "anaStats",
+      "files": [
+        {
+          "path": "src/modules/ana/staticData.ts",
+          "note": "或 anaStats 对应数据文件"
+        }
+      ],
+      "problem": "一处 μ=+10mV/σ=12mV → Cp 1.39 / Cpk 1.11（偏置）；另一处 σ=12/σm=2 → 「1.37 对 1.39」按居中算。同一课两个例子口径不同，学生容易以为 Cp 与 Cpk 可互换。",
+      "fix": "统一口径，或在第二个例子旁标注「此处假设均值居中，故 Cp≈Cpk」",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "anaStats 第二个例子标注「此处假设均值居中，Cp≈Cpk」，并把 Cpk 改为 Cp"
+    },
+    {
+      "id": "P2-4",
+      "priority": "P2",
+      "title": "pcbSupply 成本模型的「工序」项不随数量变化，与 pcbTools 口径冲突",
+      "track": "PCB",
+      "lesson": "pcbSupply",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbSupplyMake.ts",
+          "lines": "81-88",
+          "note": "costBreakdown 的 process 项"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbToolsQuote.ts",
+          "note": "电测费按片、板费批量折扣的文案"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbToolsQuiz.ts",
+          "note": "q4 考「数量 5→50 只有工程费不变」"
+        }
+      ],
+      "current": "process = COST_MODEL.processBase * layerF * featureF（与 qty 无关）",
+      "problem": "process 项完全不随 qty 变化。实测 2 层/HASL/70%：qty=5 时 nre 12.000、mat 1.714、process 1.200；qty=5000 时 nre 0.012、mat 1.714、process 1.200 —— process 恒定。但同轨 pcbToolsQuote 明确写「电测费按片数收费」「板费数量大了有批量折扣，每片更便宜」，pcbToolsQuiz q4 还专门考这一点。学生把数量滑杆从 5 拉到 5000 看到「工序」不动，再对照 pcbTools 报价单里随片数上涨的电测费，会得到矛盾结论。",
+      "evidence": "node 实测 costBreakdown(1,1,1,qty,0.7)：qty=5/50/500/5000 → process 均为 1.200；nre 12.000/1.200/0.120/0.012",
+      "fixOptions": [
+        "把 process 拆成「按片工序费」+「固定工序费」两项，让按片部分随 qty 变化（推荐，与 pcbTools 一致）",
+        "在文案注明「这里把按片计的电测并入一次性费用，只示意摊薄趋势」",
+        "把 pcbTools 的电测费也改成固定项（不推荐，会削弱 pcbTools 报价单的教学价值）"
+      ],
+      "recommended": "把 process 拆成「按片工序费」+「固定工序费」两项",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "pcbSupply 工序费拆为 processPerUnit 0.8 + processFixed 0.4/qty，随数量变化；文案与 pcbTools 口径一致"
+    },
+    {
+      "id": "P2-5",
+      "priority": "P2",
+      "title": "6 层价格指数两课不一致（2.6 vs 2.8）",
+      "track": "PCB",
+      "lesson": "pcbStack / pcbSupply",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbStack.ts",
+          "note": "文案：价格指数 = 1 + 0.4 × (层数 − 2)"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbSupplyMake.ts",
+          "lines": "60-62",
+          "note": "LAYER_OPTS: l2=1, l4=1.8, l6=2.8"
+        }
+      ],
+      "current": "pcbStack 公式给出 6 层 = 2.6；pcbSupplyMake LAYER_OPTS 给出 6 层 f = 2.8",
+      "problem": "2 层与 4 层两课一致（1.0 / 1.8），但 6 层给出两个不同值。两课都标注「示意参数」，但同一轨的同一概念给出不同倍数，学生对照会困惑。",
+      "evidence": "1 + 0.4×(6−2) = 2.6；LAYER_OPTS l6.f = 2.8",
+      "fixOptions": [
+        "统一为 2.6（把 LAYER_OPTS 的 l6 改成 2.6）",
+        "统一为 2.8 并同步 pcbStack 的公式系数（如改成 1 + 0.45×(层数−2)）"
+      ],
+      "recommended": "统一为 2.6，改 LAYER_OPTS 一处即可",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "LAYER_OPTS 的 l6 由 2.8 改 2.6"
+    },
+    {
+      "id": "P2-6",
+      "priority": "P2",
+      "title": "铜热导率两课不一致（400 vs 385 W/m·K）",
+      "track": "PCB",
+      "lesson": "pcbIntro / pcbLayout",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbIntro.ts",
+          "note": "3 处「铜的导热率约 400 W/m·K」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbLayoutRules.ts",
+          "note": "「铜的热导率约 385 W/(m·K)」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbLayoutModel.ts",
+          "lines": "50",
+          "note": "CU_K = 385，热阻计算输入"
+        }
+      ],
+      "current": "pcbIntro 用 400（3 处，定性对比）；pcbLayoutRules 用 385；pcbLayoutModel.CU_K = 385（散热过孔热阻计算的输入）",
+      "problem": "同轨两课给两个值。385 是热阻计算的输入（实测单孔 162.8 K/W），400 只用于定性对比。学生无法判断哪个才是这门课的口径。",
+      "evidence": "pcbLayoutModel.viaTheta() 用 CU_K=385 → 单孔 162.8 K/W；pcbIntro 文案「约 400」出现 3 次",
+      "fixOptions": [
+        "全轨统一 385（把 pcbIntro 三处改成 385）",
+        "pcbIntro 明说「约 400（纯铜理论值）」、pcbLayout 明说「385（工程用值，含合金与温度修正）」"
+      ],
+      "recommended": "全轨统一 385，pcbIntro 三处改数字",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "pcbIntro 四处铜热导率 400→385 W/(m·K)"
+    },
+    {
+      "id": "P2-7",
+      "priority": "P2",
+      "title": "pcbSupply 回流曲线的「熔点以上 90 s」永远达不到",
+      "track": "PCB",
+      "lesson": "pcbSupply",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbSupplyReflow.ts",
+          "lines": "40-58",
+          "note": "REFLOW 常量（含 talMax: 90）"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbSupplyReflow.ts",
+          "lines": "81-100",
+          "note": "timeAboveLiquidus / reflowVerdict"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbSupplyReflow.ts",
+          "lines": "26",
+          "note": "ZONES 文案「在熔点以上停留约 45–90 s」"
+        }
+      ],
+      "current": "文案写「熔点以上停留约 45–90 s」，REFLOW 定义 talMax: 90，但 reflowVerdict 从不使用 talMax",
+      "problem": "timeAboveLiquidus(peak) = (peak−217)/1 + 15 + (peak−217)/2。窗口内 peak 240→49.5s、245→57.0s、250→64.5s；即使拖到滑杆上限 peak=260 也只有 79.5s，永远到不了 90s。且 reflowVerdict 没有「时间过长」判定分支；peakMin / peakMax / tMax 同样只用于滑杆范围不参与判定。学生按文案去找「90 s」，滑杆怎么拖都到不了。",
+      "evidence": "node 实测：TAL(240)=49.5、TAL(250)=64.5、TAL(260)=79.5，全部 < 90；reflowVerdict 只比较 windowHi 与 talMin",
+      "fixOptions": [
+        "把文案改成「本示意参数下窗口内约 50–65 s」（推荐，最小改动且诚实）",
+        "把 rampUp / coolRate 调低（如 0.5 / 1 °C/s），让 90s 上限可达",
+        "补一条 timeAboveLiquidus(peak) > talMax 的判定分支，让「时间过长」也有后果"
+      ],
+      "recommended": "改文案为「本示意参数下窗口内约 50–65 s」",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "pcbSupplyReflow 文案改为「本示意参数下约 50–65 s」"
+    },
+    {
+      "id": "P2-8",
+      "priority": "P2",
+      "title": "pcbFab 最小线距只讲了 1.5×铜厚，漏了 2×干膜厚",
+      "track": "PCB",
+      "lesson": "pcbFab",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbFab.ts",
+          "lines": "126",
+          "note": "文案「缝要 ≥ 1.5 × 铜厚」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbFabRules.ts",
+          "lines": "68-70",
+          "note": "sMin = Math.max(2 * ETCH.film[layer], 1.5 * t)"
+        }
+      ],
+      "current": "实现取两个因素的最大值，文案只提 1.5×铜厚",
+      "problem": "实测 sMin：内层 max(2×25=50, 1.5×18=27)=50µm（膜厚主导）；外层 max(2×38=76, 1.5×50=75)=76µm（膜厚主导）。内层尤其明显：1.5×铜厚项（27µm）完全不起作用，学生按文案算会得出比实际小一半的最小线距。",
+      "evidence": "pcbFabRules.etchCheck：inner sMin=50µm、outer sMin=76µm；补偿后 minS 分别 62 / 109.3µm",
+      "fixOptions": [
+        "文案改成「缝要 ≥ max(2×干膜厚, 1.5×铜厚)：干膜分辨率与药水换不动两个因素取大值」（推荐）",
+        "在蚀刻实验读数里把两个分量都显示出来，让学生看到哪个在主导"
+      ],
+      "recommended": "改文案并把两个分量都显示在读数里",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "pcbFab 最小线距文案改为 max(2×干膜厚, 1.5×铜厚) 并说明两个因素"
+    },
+    {
+      "id": "P2-9",
+      "priority": "P2",
+      "title": "丝印字高口径不一致（0.8 mm vs 1 mm）",
+      "track": "PCB",
+      "lesson": "pcbBasics",
+      "files": [
+        {
+          "path": "src/modules/pcb/data/pcbBasicsText2.ts",
+          "note": "「文字线宽一般不小于 0.15 mm、高度不小于 1 mm」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbMaterialSpecial.ts",
+          "note": "「字高不小于约 0.8 mm」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbFabDefects2.ts",
+          "note": "「字高 ≥ 0.8 mm（示意）」"
+        },
+        {
+          "path": "src/modules/pcb/data/pcbDfm.ts",
+          "note": "DFM 清单「字高 ≥ 0.8 mm」"
+        }
+      ],
+      "current": "三处写 0.8 mm，一处（pcbBasicsText2）写 1 mm",
+      "problem": "同轨四课对同一工艺参数给出两个值，学生自查时不知道按哪个做。",
+      "evidence": "grep 确认：pcbBasicsText2 是唯一写 1 mm 的地方",
+      "fixOptions": [
+        "统一为 0.8 mm（改 pcbBasicsText2 一处）",
+        "pcbBasicsText2 注明「保守做法取 1 mm」"
+      ],
+      "recommended": "统一为 0.8 mm",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "pcbBasicsText2 丝印字高 1 mm→0.8 mm"
+    },
+    {
+      "id": "P2-10",
+      "priority": "P2",
+      "title": "LotStats 限值显示未取有效位数，与同页其它读数不一致",
+      "track": "G",
+      "lesson": "genStdf",
+      "files": [
+        {
+          "path": "src/modules/gen/LotStats.tsx",
+          "lines": [
+            54
+          ]
+        }
+      ],
+      "current": "const limitText = `${test.lo === null ? t(S.statNoLimit) : test.lo}  …  ${test.hi === null ? t(S.statNoLimit) : test.hi}`",
+      "problem": "同行的 mean / sd / cpk 都走 fmt()（4/4/2 位），limitText 直接拼原始值。限值经 STDF R4 单精度往返后不再是整数：实测 VOH 读回 lo = 2.4000000953674316 / hi = 3.5999999046325684，UI 实际显示「2.4000000953674316 … 3.5999999046325684 V」（IDD 5/15、IIL −2/2 是整数所以看不出来）。",
+      "evidence": {
+        "measuredLo": 2.4000000953674316,
+        "measuredHi": 3.5999999046325684,
+        "siblingFormatting": "mean/sd/cpk 走 fmt()，分别取 4/4/2 位",
+        "textPromise": "同课文案写「3.3 不能精确表示，读回的是 3.2999999…，显示时要取有效位数」——文案承诺的事，实现恰恰在限值这一行没做",
+        "hiddenByIntegers": [
+          "IDD 5 / 15",
+          "IIL −2 / 2"
+        ]
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "fmt(test.lo, 3) / fmt(test.hi, 3)；这同时是最好的「R4 精度」教学现场"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "LotStats limitText 走 fmt(lo,3)/fmt(hi,3)"
+    },
+    {
+      "id": "P2-11",
+      "priority": "P2",
+      "title": "PCR 的 FUNC_CNT 写成了总颗数，规范语义应为 0",
+      "track": "G",
+      "lesson": "genStdf",
+      "files": [
+        {
+          "path": "src/modules/gen/model/stdf.ts",
+          "lines": [
+            740
+          ]
+        }
+      ],
+      "current": "fields: { HEAD_NUM: 255, SITE_NUM: 255, PART_CNT: cfg.parts, RTST_CNT: 0, ABRT_CNT: 0, GOOD_CNT: passN, FUNC_CNT: cfg.parts }",
+      "problem": "STDF V4 规范里 FUNC_CNT = 通过功能测试的颗数。本程序只有 VOH / IDD / IIL 三项参数测试（全是 PTR），没有任何功能测试（FTR），FUNC_CNT 应为 0。实测写入 80 而 GOOD_CNT = 78，同一份文件里出现两个不相等的「好品」计数。",
+      "evidence": {
+        "spec": "STDF V4：PCR.FUNC_CNT = Number of parts that passed the functional test",
+        "programHas": "只有 PTR（VOH 1001 / IDD 1002 / IIL 1003），无 FTR",
+        "measured": {
+          "FUNC_CNT": 80,
+          "GOOD_CNT": 78,
+          "PART_CNT": 80
+        },
+        "sideFindings": [
+          "ptrFields 固定写 OPT_FLAG: 0，而规范要求 bit 1 reserved and must be 1",
+          "buildLot 的 PRR 固定写 PART_FLG: 0，规范 bit3 = 1 表示 part failed，与 HARD_BIN 语义不一致（页面不展示 PART_FLG，影响有限）"
+        ]
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "改成 FUNC_CNT: 0"
+        },
+        {
+          "option": "b",
+          "desc": "保留 80 但加注释说明「本程序无 FTR，此处按总颗数示意」"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "stdf.ts PCR FUNC_CNT 改为 0"
+    },
+    {
+      "id": "P2-12",
+      "priority": "P2",
+      "title": "mosPrimer 图注「真实比例差 10¹² 倍」与括号里的数字对不上",
+      "track": "T",
+      "lesson": "mosPrimer",
+      "files": [
+        {
+          "path": "src/modules/mos/data/mosPrimer.ts",
+          "symbol": "图注"
+        }
+      ],
+      "current": "「图里只画了几个载流子表示多少关系，真实比例差 10¹² 倍，见下方读数（ni 取 10¹⁰ cm⁻³，掺杂 10¹⁶ cm⁻³）」",
+      "problem": "10¹² 是硅原子密度 5×10²² 与 ni 10¹⁰ 之比；而图里画的是载流子，掺杂 10¹⁶ vs 本征 10¹⁰ 只差 10⁶ 倍。学生按括号里给的两个数自己算，只能得到 10⁶，差 6 个数量级。",
+      "evidence": {
+        "claimed": "1e12",
+        "fromBracketedNumbers": "1e16 / 1e10 = 1e6",
+        "actual1e12Source": "硅原子密度 5e22 / ni 1e10 = 5e12",
+        "gap": "6 个数量级"
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "改成「真实比例差 10⁶ 倍（掺杂 10¹⁶ vs 本征 10¹⁰）；本征载流子与硅原子密度则差 5×10¹² 倍」"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "mosPrimer 图注改 10⁶（掺杂 vs 本征），并补 5×10¹²（本征 vs 硅原子），中英文同步"
+    },
+    {
+      "id": "P2-13",
+      "priority": "P2",
+      "title": "mosReal「同步整流压降小一个数量级」略夸张",
+      "track": "T",
+      "lesson": "mosReal",
+      "files": [
+        {
+          "path": "src/modules/mos/data/mosReal.ts"
+        }
+      ],
+      "current": "「同步整流压降小一个数量级」——Vf = 0.75 V vs 沟道 10 mΩ × 10 A = 0.1 V。",
+      "problem": "压降比与损耗比都是 7.5 倍，不到一个数量级。",
+      "evidence": {
+        "vf": 0.75,
+        "channelDrop": 0.1,
+        "ratio": 7.5
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "改成「约 1/7」或「小近一个数量级」"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "mosReal「小一个数量级」改「约 1/7（接近一个数量级）」，中英文同步"
+    },
+    {
+      "id": "P2-14",
+      "priority": "P2",
+      "title": "mosRealQuiz q2 选项与解释不一致",
+      "track": "T",
+      "lesson": "mosReal",
+      "files": [
+        {
+          "path": "src/modules/mos/data/mosRealQuiz.ts",
+          "symbol": "q2"
+        }
+      ],
+      "current": "选项写「约 5000 倍（3.75 个十倍频程）」，解释写「10^3.75 ≈ 5600 倍」。",
+      "problem": "实测 10^3.75 = 5623，与 5000 差 12%。",
+      "evidence": {
+        "exact": 5623,
+        "optionSays": 5000,
+        "explainSays": 5600,
+        "deviation": "12%"
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "选项改「约 5600 倍」"
+        },
+        {
+          "option": "b",
+          "desc": "解释改「≈ 5000 多倍」"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "mosRealQuiz q2 选项 5000→5600，中英文同步"
+    },
+    {
+      "id": "P2-15",
+      "priority": "P2",
+      "title": "module03 坏芯片场景第 5/6 步仍描述 Y 输出高电平",
+      "track": "D",
+      "lesson": "ate",
+      "files": [
+        {
+          "path": "src/modules/module03/data/content.ts",
+          "symbol": "STEPS"
+        },
+        {
+          "path": "src/modules/module03/Module03Page.tsx",
+          "symbol": "curText"
+        }
+      ],
+      "current": "STEPS[4]/[5] 只有一套文案：第 5 步写「在 Y 脚输出高电平……由 VDD = 3.3 V 决定」，第 6 步写「输出在 11 ns 才变」；切换到「坏芯片：Y 卡在 0」后文案不变。",
+      "problem": "坏芯片的 Y 一直卡在 0 V，波形也停在 VOL，Comparator 读到 L 并判 FAIL；文案却仍说输出高电平、11 ns 才变，与图和判定矛盾。",
+      "evidence": {
+        "case": "stuck",
+        "yOut": 0,
+        "read": "L",
+        "expect": "H",
+        "result": "FAIL"
+      },
+      "fixOptions": [
+        {
+          "option": "a",
+          "desc": "给 STEPS 增加 badText，按 dut 切换第 5/6 步文案"
+        },
+        {
+          "option": "b",
+          "desc": "把第 5/6 步改成同时覆盖好/坏芯片的中性文案"
+        }
+      ],
+      "recommended": "a",
+      "status": "fixed",
+      "fixedIn": "2026-12-07",
+      "adoptedFix": "STEPS 增加可选 badText；Module03Page 按 dut 选文本；第 5 步坏芯片文案改为「卡在 0 V、没有输出高电平」，第 6 步改为「读到 L，和期望 H 不一致」"
+    }
+  ],
+  "glossaryGaps": {
+    "method": "脚本抽取全部 25170 条 loc() 文案，统计英文专业词频（区分大小写），与术语表 682 个 term 字段精确比对",
+    "mustAdd": [
+      {
+        "term": "pitch",
+        "freq": 148,
+        "where": "mfgSubstrate、apkBond",
+        "track": "W/K"
+      },
+      {
+        "term": "threshold",
+        "freq": 136,
+        "where": "snsDark、mosChannel",
+        "track": "T/S"
+      },
+      {
+        "term": "inductance",
+        "freq": 63,
+        "where": "mfgSocket、pcbBasics",
+        "track": "W"
+      },
+      {
+        "term": "retest",
+        "freq": 54,
+        "where": "atesim、mfgCp",
+        "track": "X/W"
+      },
+      {
+        "term": "stuck-at",
+        "freq": 48,
+        "where": "module10 scan",
+        "track": "D"
+      },
+      {
+        "term": "Rth",
+        "freq": 44,
+        "where": "apkThermal",
+        "track": "K/Q"
+      },
+      {
+        "term": "FSR",
+        "freq": 43,
+        "where": "picDevice",
+        "track": "C"
+      },
+      {
+        "term": "DRAM",
+        "freq": 42,
+        "where": "apkHbm",
+        "track": "K/M"
+      },
+      {
+        "term": "PRR",
+        "freq": 41,
+        "where": "genStdfData",
+        "track": "G"
+      },
+      {
+        "term": "skew",
+        "freq": 40,
+        "where": "pwrDpt、hsTiming",
+        "track": "H/P"
+      },
+      {
+        "term": "resin",
+        "freq": 40,
+        "where": "pcbFab、pcbMaterial",
+        "track": "PCB"
+      },
+      {
+        "term": "avalanche",
+        "freq": 38,
+        "where": "pwrUis",
+        "track": "P"
+      },
+      {
+        "term": "LED",
+        "freq": 38,
+        "where": "mosAppsGpio",
+        "track": "T"
+      },
+      {
+        "term": "LSB",
+        "freq": 35,
+        "where": "anaStatic",
+        "track": "A"
+      },
+      {
+        "term": "ambient",
+        "freq": 34,
+        "where": "relAuto",
+        "track": "Q"
+      },
+      {
+        "term": "inductor",
+        "freq": 34,
+        "where": "pwrDpt",
+        "track": "P"
+      },
+      {
+        "term": "ZL",
+        "freq": 34,
+        "where": "hsChannel",
+        "track": "H"
+      },
+      {
+        "term": "coupler",
+        "freq": 32,
+        "where": "picAlign",
+        "track": "C"
+      },
+      {
+        "term": "MATS",
+        "freq": 32,
+        "where": "marchData",
+        "track": "M"
+      },
+      {
+        "term": "overshoot",
+        "freq": 30,
+        "where": "pwrDpt、mosDynamic",
+        "track": "P/T"
+      },
+      {
+        "term": "GPU",
+        "freq": 30,
+        "where": "apkFlow",
+        "track": "K"
+      },
+      {
+        "term": "sigma",
+        "freq": 30,
+        "where": "snsPhoton、anaStats",
+        "track": "A/S"
+      },
+      {
+        "term": "eV",
+        "freq": 29,
+        "where": "relAccel",
+        "track": "Q"
+      },
+      {
+        "term": "Arrhenius",
+        "freq": 28,
+        "where": "relAccel",
+        "track": "Q"
+      },
+      {
+        "term": "pulse width",
+        "freq": 28,
+        "where": "pwrUis",
+        "track": "P"
+      },
+      {
+        "term": "MAD",
+        "freq": 27,
+        "where": "relPat",
+        "track": "Q"
+      },
+      {
+        "term": "GB",
+        "freq": 26,
+        "where": "apkHbm",
+        "track": "K"
+      },
+      {
+        "term": "EIC",
+        "freq": 25,
+        "where": "picOverview",
+        "track": "C"
+      },
+      {
+        "term": "CDS",
+        "freq": 25,
+        "where": "snsPixel",
+        "track": "S"
+      },
+      {
+        "term": "flying probe",
+        "freq": 24,
+        "where": "mfgFlying",
+        "track": "W"
+      },
+      {
+        "term": "QFN",
+        "freq": 23,
+        "where": "pcbIntro",
+        "track": "PCB"
+      },
+      {
+        "term": "quiescent",
+        "freq": 23,
+        "where": "anaLeak",
+        "track": "A"
+      },
+      {
+        "term": "QE",
+        "freq": 23,
+        "where": "snsPhoton",
+        "track": "S"
+      },
+      {
+        "term": "gate oxide",
+        "freq": 22,
+        "where": "mosChannelCards",
+        "track": "T"
+      },
+      {
+        "term": "MZI",
+        "freq": 22,
+        "where": "picDevice",
+        "track": "C"
+      },
+      {
+        "term": "ROI",
+        "freq": 21,
+        "where": "snsPtc",
+        "track": "S"
+      },
+      {
+        "term": "moisture",
+        "freq": 20,
+        "where": "prep/package",
+        "track": "B/Q"
+      },
+      {
+        "term": "OMA",
+        "freq": 94,
+        "where": "picLink",
+        "track": "C"
+      },
+      {
+        "term": "ASIC",
+        "freq": 91,
+        "where": "picFlowData",
+        "track": "C"
+      },
+      {
+        "term": "MCU",
+        "freq": 53,
+        "where": "pcbLayoutBoard",
+        "track": "PCB"
+      },
+      {
+        "term": "VREF",
+        "freq": 51,
+        "where": "fund/func",
+        "track": "D"
+      },
+      {
+        "term": "Z0",
+        "freq": 64,
+        "where": "pcbBasicsText3",
+        "track": "PCB/H"
+      },
+      {
+        "term": "Vgs",
+        "freq": 316,
+        "where": "mosSelect",
+        "track": "T"
+      },
+      {
+        "term": "Vds",
+        "freq": 262,
+        "where": "mosRegion",
+        "track": "T"
+      },
+      {
+        "term": "VDD",
+        "freq": 486,
+        "where": "fund/dcEq",
+        "track": "D"
+      },
+      {
+        "term": "GND",
+        "freq": 134,
+        "where": "mosInverter",
+        "track": "T"
+      }
+    ],
+    "shouldAdd": [
+      "four-wire(12)",
+      "junction temperature(15)",
+      "acceleration factor(11)",
+      "activation energy(3)",
+      "power cycling(5)",
+      "thermal cycling(5)",
+      "HTGB",
+      "HTRB",
+      "THB",
+      "control chart(6)",
+      "learning curve(4)",
+      "Murphy(6)",
+      "negative binomial(3)",
+      "defect density",
+      "lithography(14)",
+      "implant(6)",
+      "Rayleigh",
+      "NA(8)",
+      "EUV",
+      "DUV",
+      "via chain",
+      "aperture(18)",
+      "monotonic",
+      "ringing(15)",
+      "droop",
+      "ground bounce",
+      "CDM(6)",
+      "guard ring",
+      "body effect",
+      "DIBL(10)",
+      "subthreshold(7)",
+      "velocity saturation",
+      "mobility(13)",
+      "salicide",
+      "passivation",
+      "ALD",
+      "CVD",
+      "PVD",
+      "sputter",
+      "electroplating",
+      "seed layer",
+      "photoresist",
+      "overlay(5)",
+      "critical dimension",
+      "design rule",
+      "LVS",
+      "ERC(14)",
+      "GDS",
+      "RTL",
+      "ECO(6)",
+      "MEOL",
+      "stitching(7)",
+      "escape routing",
+      "test key",
+      "subtractive(3)",
+      "TIM",
+      "microbump",
+      "UCIe(4)",
+      "bed-of-nails(8)",
+      "OQC(3)",
+      "planarity(6)",
+      "coplanarity(3)",
+      "lead frame",
+      "CSP",
+      "molding",
+      "singulation",
+      "void(15)",
+      "delamination(3)",
+      "CSAM",
+      "flux(10)",
+      "land pattern(9)",
+      "thermal pad(5)",
+      "via-in-pad",
+      "aspect ratio(8)",
+      "phase noise(14)",
+      "return loss(10)",
+      "reflection coefficient(8)",
+      "group delay(5)",
+      "CTLE(5)",
+      "DFE(7)",
+      "equalization(5)",
+      "propagation delay(10)",
+      "TDR",
+      "PAM4",
+      "CDR",
+      "VCO(3)",
+      "phase margin",
+      "ring oscillator",
+      "Q factor(5)",
+      "insertion loss",
+      "AC coupling",
+      "LVDS",
+      "CML",
+      "skin effect",
+      "loss tangent",
+      "stub(4)",
+      "backdrill",
+      "terminator",
+      "impedance control(3)",
+      "layer stackup",
+      "IR drop(8)",
+      "CDC",
+      "metastability",
+      "synchronizer",
+      "FIFO",
+      "Smith chart",
+      "varactor",
+      "balun",
+      "mixer(3)",
+      "LNA(15)",
+      "PA",
+      "VGA",
+      "power meter(11)",
+      "spectrum analyzer",
+      "VNA",
+      "SOLT",
+      "TRL",
+      "de-embedding",
+      "ZQ",
+      "ODT",
+      "CKE",
+      "ACT(9)",
+      "RAS",
+      "CAS",
+      "DM",
+      "DBI",
+      "ELS(10)",
+      "MZM(13)",
+      "APD",
+      "VOA",
+      "CG(10)",
+      "robust sigma",
+      "slew rate",
+      "fall time",
+      "duty cycle",
+      "TTL(16)",
+      "ECL",
+      "USB(18)",
+      "I2C(11)",
+      "SPI(5)",
+      "CAN",
+      "LIN",
+      "EMI(11)",
+      "EMC",
+      "TVS",
+      "SoC(4)",
+      "FPGA",
+      "CPU(12)",
+      "SRAM(17)",
+      "NVM",
+      "Flash",
+      "EEPROM",
+      "MRAM",
+      "DDR(13)",
+      "LPDDR",
+      "GDDR",
+      "PCIe",
+      "CXL",
+      "NVLink",
+      "ICC",
+      "Ron(18)",
+      "Ids",
+      "VCC(14)",
+      "VSS(28)",
+      "Zin",
+      "Zout",
+      "Ta(7)",
+      "JA(19)",
+      "JC",
+      "JB",
+      "Rjc",
+      "Rja",
+      "LSL(16)",
+      "USL(19)",
+      "IL(10)",
+      "CMRR",
+      "UART(4)",
+      "PWM",
+      "TIA",
+      "BJT(13)",
+      "MM",
+      "DPM",
+      "DPMO",
+      "FPY",
+      "FTY",
+      "RTY",
+      "Ppk",
+      "Cpm",
+      "guard band"
+    ],
+    "aliasesToAdd": [
+      {
+        "term": "Guardband",
+        "alias": "guard band",
+        "note": "术语表已有 Guardband 词条，建议加带空格写法为别名"
+      }
+    ],
+    "knownCoverageIssue": "GlossaryPage.tsx / terms.ts 的 LESSON_ORDER 漏掉 prep（B01–B07）与 sim（X03）。学生查 Fabless/Foundry/OSAT/Wafer/Die/Yield/KGD 时找不到课程链接。"
+  },
+  "verifiedBaseline": {
+    "note": "以下数值两轮验算无误，改动时请做回归",
+    "X": "vate 栅氧漏电 1.8V/11.9kΩ=151µA、向量漏电 175µA、τ=0.5ms；atesim 合成σ IDD动态0.80/待机4.0/Fmax6.00/漏电2.06、wafer 396颗、余量σ表、Rc 37Ω/125Ω、缺陷值全部正确",
+    "A": "anaLeak 3.91ms；anaMeasure 0.6µA/0.60%；码密度 250/68=3.68；FFT 扇形损失 −36.3%",
+    "R": "rfP1db 1Vrms→13.01dBm；rfModulation 2/√10=0.6325",
+    "M": "MATS+ 5次/单元；March C− 10次/单元；64单元=640次",
+    "P": "驱动损耗 0.300W；2线 4mΩ；Idss 10.24µA；自热比值 4.043；Zth 9.06K/50K/0.4323K/W",
+    "Q": "Arrhenius 77.7/22.4；Coffin-Manson 6.444；Black 1/4；等效 8.87年；MTTF 1142年；Weibull η 63.2%；χ² 1.8326/4.6052；σ_rob 1.4826",
+    "S": "噪声 1.061/1.500mg；2^5=32；响应度 0.2662 A/W；SNR 40dB；CG 160.2µV/e-；kTC 12.71e-；量化 2.819e-；ROI 1.414%；18MB",
+    "H": "BW×tr=0.3497；UI 100/62.5ps；残留 1.24%；到位 88.9%；Q⁻¹=7.034；3/N=7.5e-5；300s；PRBS7=127",
+    "C": "失准 4.343dB；MZI FSR 5.720nm；热漂移 0.66nm；良率 0.8082；OMA_min 0.1759mW=−7.55dBm；PD 80µA；−3dBm=0.5012mW",
+    "W": "DPW 640.2/626.95；好die 579.1；Rayleigh 42.89/16.36nm；Rs 4.5324；Cpk 1.6667；通孔链 20kΩ；f=15.92GHz；N(N-1)/2=12497500；飞针 500s；盈亏平衡 6185.6；0.97^8=0.7837；面板 81颗/η=0.81；Z0 74.17Ω；逃逸 1根；七步连乘 0.9841；Poisson 0.6065/Murphy 0.6193/负二项 0.64；总良率 0.7754；D0(6)=0.2472；关键路径 38周",
+    "K": "(1000/45)²=493.8；(1000/10)²=10000；E_bit 0.16pJ；岸线 1422.2 Gbps/mm=177.8 GB/s/mm；HBM 819.2/51.2 GB/s；ceil(3200/819.2)=4；R 42.0Ω/延时 15.96ps；858mm²；exp(-0.1×8)=0.4493；耗硅 1780/977mm²；W2W 0.7497；硅Rth 3.33e-3/填充 0.2 K/W；J 2.037e7 A/m²；TSV 42.78mΩ/140.96fF；菊花链 0.45%→4.5%",
+    "round1": "OSAT 三榜单合计/占比/同比；2^64@100ns≈5.8万年；Scan 1→10条 400ms→40ms；MOS 平方律；STDF 记录流；闩锁 PNPN",
+    "PCB": {
+      "note": "10 课约 45 组数值全部通过，含一处自查纠错（见 ipcSpacing）",
+      "ipcSpacing": "SPACING_BANDS 与 IPC-2221 表 6-1 B2 列逐段完全一致：0–30V=0.10 / 31–150V=0.60 / 151–300V=1.25 / 301–500V=2.50，>500V 加 0.005 mm/V。审查中曾误判「偏大 2–10 倍」，原因是把 B1 内层值（0.05/0.10/0.20/0.25）当成了 B2 —— 核实标准后确认实现正确，不需要修改。",
+      "traceWidth": "IPC-2221 I=k·ΔT^0.44·A^0.725，k 外层 0.048/内层 0.024：1A/20°C/1oz 外层 → A=10.700 mil²、宽 7.765 mil=0.197mm（文案 0.20mm/8mil）；1A/10°C → 宽 11.826 mil=0.300mm（文案 0.30mm/12mil）；指数 1/0.725=1.3793（文案 1.38）；内层/外层面积比 2^1.3793=2.6014（文案 2.6）；1oz=1.378 mil",
+      "creepage": "clearance=gap；creepage=gap+2×槽深（槽宽 ≥1mm 才生效，污染等级 2）；250V/PD2/III 组 → 2.5mm（IEC 60664-1 表 F.4）；等级 3 槽宽约 1.5mm",
+      "stencil": "0.3×0.7×0.12=0.0252 mm³；AR=0.21/(2×1.0×0.12)=0.875（文案约 0.88，阈值 0.66）；回流后焊料约为锡膏一半；EP 窗格覆盖 50–80%",
+      "impedance": "微带（IPC-2141）与对称带状线公式正确，适用范围 0.1<w/h<2、1<Er<15；h/w/Er/t 各 +20% 的单调方向全部正确；同几何带状线 31.8Ω vs 微带 53.5Ω，文案「电容约两倍」定性正确",
+      "decap": "loopNh = 0.5 + 2×0.4 + 0.8×dist → 1.5mm=2.5nH/1.6Ω/0.13V、5mm=5.3nH/3.3Ω/0.27V、12mm=10.9nH/6.8Ω/0.55V；Quiz「差四倍以上」10.9/2.5=4.36",
+      "diffPair": "Zdiff=2·Z0·(1−0.48·e^(−0.96·s/h))，默认 w=0.3/s=0.2 → 87.4Ω（90±15% 内）；Quiz zNarrow=87Ω / zWide=102Ω，s 变大 Zdiff 变大，选项 a 正确；极限 s→∞ → 2·Z0=107Ω",
+      "thermalVia": "Rth=L/(k·A)，1.6mm/385/2.5525e-8 m² → 162.8 K/W（文案「一百多 K/W」）；9 孔并联 18.1 K/W；铜/FR-4=385/0.3=1283 倍（文案「大一千多倍」）",
+      "annularRing": "drill=0.3/pad=0.6 → RING=(0.6−0.3)/2=0.15mm；干扰项 0.30 是双边差",
+      "fabRules": "minDrill=1.6/8=0.200mm；minRing=0.05+0.075=0.125mm；minEdge=0.1+0.15=0.250mm；minDam=max(0.075,2×0.05)=0.100mm；minPadGap=0.1+2×0.05=0.200mm；minInkClear=0.15mm —— 全部自洽",
+      "etch": "侧蚀=铜厚/蚀刻因子：内层 18µm→u=6µm、外层 50µm→u=16.67µm；sMin=max(2×膜厚,1.5×铜厚)：内层 max(50,27)=50µm、外层 max(76,75)=76µm；补偿后内层 minW=50/minS=62µm、外层 minW=50/minS=109.3µm",
+      "reflow": "预热 (150−25)/90=1.39°C/s（文案 1–3）；保温 90s（文案 60–120）；SAC305 熔点 217°C；TAL(peak)=(peak−217)/1+15+(peak−217)/2 → 240→49.5s、245→57.0s、250→64.5s（均 ≥talMin=45，ok）；255/260 → hot；Quiz「228°C 熔点以上时间远不到 45s」TAL(228)=31.5s",
+      "costModel": "2层/HASL/5片/70% → nre 12.000（80.5%）；5000 片 → nre 0.012（0.4%），摊薄趋势正确（但 process 项恒定，见 P2-4）",
+      "material": "铜 400 vs FR-4 0.3 W/m·K；Tg α1 40–50 / α2 200–260 ppm/°C vs 铜 17；CTI 分组 175–249/250–399/400–599/≥600；1oz=35µm、2oz=70µm；ED 柱状晶 vs RA 扁平晶；ENIG Ni 3–6µm+Au 0.05–0.1µm；HASL 1–40µm；OSP 0.2–0.5µm；沉银 0.1–0.4µm；沉锡 0.8–1.2µm；RO4350B Dk 3.48/Df 0.0037；PTFE Dk 2.2/Df<0.001；AlN 170 W/m·K；「玻纤 1000°C 以上才熔化」；「无铅回流峰值约 245°C 高于所有 Tg」",
+      "stackup": "Sig/GND/PWR/Sig、Sig/GND/GND/Sig、Sig/GND/Sig/PWR/GND/Sig 讲法正确；「6 层 L4 电源与 L5 地贴在一起形成低阻抗平面对」；「偶数层对称压合防翘曲」",
+      "qualitative": "DRC 查不出封装错；镜像不是旋转；SOIC-8 底视镜像导致 1 脚 OUTA 落到 8 号焊盘（V+）；SOT-23 MOS 源漏对调体二极管导通；MLCC 分板微裂；QFN 散热焊盘过孔吸锡；ICT 覆盖率 60%→95%"
+    },
+    "genTrack": {
+      "method": "esbuild 编译 src/modules/gen/model/stdf.ts 与 multisite.ts 后动态 import 真跑；STDF 位定义对照 STDF V4 官方规范核实",
+      "genStdf": {
+        "records": 212,
+        "bytes": 5897,
+        "littleEndianHead": "02 00 00 0a 02 04",
+        "bigEndianHead": "00 02 00 0a 01 04",
+        "farRecLenAlways2": true,
+        "parseStdfAutoDetect": "LE→true / BE→false ✓",
+        "binDistributionIdenticalAcrossEndianness": true,
+        "wrongEndianRecLen": 512,
+        "bitDefinitionsVerified": {
+          "TEST_FLG_bit7": "Test failed（bit6 = 0 表示 pass/fail 有效）✓",
+          "OPT_FLAG_bit6": "No Low Limit ✓（实现 0x40）",
+          "OPT_FLAG_bit7": "No High Limit ✓（实现 0x80）",
+          "note": "审查中曾怀疑位定义反了，对照官方规范后确认无误"
+        },
+        "recordTypeNumbers": "FAR 0/10、MIR 1/10、MRR 1/20、PCR 1/30、HBR 1/40、SBR 1/50、PIR 5/10、PRR 5/20、PTR 15/10 全部正确；字段顺序与规范一致",
+        "statistics": "σ 用 n−1 分母（meanSd([1..5]) = 1.5811，非 1.4142）✓；Cpk 手工复核三项一致 ✓；失效数 = 限值外颗数逐项一致 ✓"
+      },
+      "genMultisite": {
+        "defaults": {
+          "indexS": 1.5,
+          "parS": 0.8,
+          "serS": 0.35,
+          "retest": 0,
+          "cBase": 150,
+          "cPerSite": 8,
+          "chTotal": 512,
+          "chPerDut": 32
+        },
+        "n1": {
+          "uph": 1358.5,
+          "eta": "100%",
+          "cotCents": 11.631
+        },
+        "n11best": {
+          "uph": 6439,
+          "eta": "43.1%",
+          "cotCents": 3.696
+        },
+        "n16": {
+          "uph": 7291,
+          "eta": "33.5%",
+          "cotCents": 3.813
+        },
+        "channelLimit": 16,
+        "cotOptimumBeforeLimit": "N=11 < 16 ✓ 与文案一致",
+        "quizSerZeroEta16": "100.0% ✓",
+        "quizRetest01UphRatio": 0.9091,
+        "taskReachability": "穷举 256 组滑杆极值：m1 best 恒在 1..16（默认 11）✓；m2 limit 恒 ≥1 且目标 ≤16 ✓；m3 滑杆 min=0 ✓；m4 实测 seed=77/parts=80/defectRate=0.03 下四个 Site 注入 −90 mV 全部可判别（目标差 −80.7~−98.9 mV，其它 Site 最大 |差| ≤8.5 mV，信噪比 >9 倍），注入前后总良率都是 97.50%、各 Site 失效数完全不变（0,0,0,2）✓"
+      }
+    },
+    "tTrackRemaining9": {
+      "method": "esbuild 编译 src/modules/mos/model.ts 后动态 import 真跑；全轨共用同一模型取数，故各课数字前后一致",
+      "mosInverter": {
+        "VM": 1.65,
+        "VIL": 1.3843,
+        "VIH": 1.9158,
+        "VOH": 3.0627,
+        "VOL": 0.2372,
+        "NML": 1.1471,
+        "NMH": 1.1469,
+        "bothSaturationWindow": "[1.6378, 1.6622] 宽 24.4 mV ✓ 文案「只有几十毫伏宽」准确",
+        "shootThroughPeak": "0.9621 mA @ Vin=1.6500，与解析值逐位一致",
+        "iddAtRails": "IDD(0) = IDD(3.3) = 0 ✓",
+        "fourPhaseJudgement": "逐点复核全部正确"
+      },
+      "mosSwitch": {
+        "nmosPass1": "停在 2.6 V ✓",
+        "pmosPass0": "停在 0.7 V ✓",
+        "rOnAt3v3": 192.31,
+        "quizQ3": "P = 25 × 0.02 = 0.50 W ✓"
+      },
+      "mosDynamic": {
+        "Cgs": "800 pF",
+        "Cgd": "250 pF",
+        "Ciss": "1050 pF",
+        "Coss": "550 pF",
+        "Crss": "250 pF",
+        "plateau": "4.00 ns；Rg 翻倍 → 8.00 ns ✓",
+        "plateauChargeSelfConsistent": "Cgd·ΔVds = 3.00 nC = Qgd、dVds/dt = −3.00 V/ns、Vds 12→0 需 4.00 ns 三者咬合",
+        "quizQ4": "½·12·5·50ns = 1.500 µJ × 100 kHz = 0.150 W ✓",
+        "quizQ5": "τ = 2.00 ns、tPD = 0.69τ = 1.380 ns（精确 ln2·τ = 1.386）✓、10%–90% 边沿 2.2τ（ln9 = 2.197）✓",
+        "ronScaling": "192.3 / 96.2 / 48.1 Ω（×1/×2/×4 管宽）✓"
+      },
+      "mosReal": {
+        "subthresholdSlope": "n=1: 59.5 / n=1.4: 83.3 / n=1.7: 101.2 mV/dec ✓",
+        "decades": "0.7 V / 0.0834 = 8.39 ✓「8 个以上」",
+        "temperature": "Vth −2 mV/°C × 100 °C = −0.2 V ✓；迁移率 (398/298)^1.5 = 1.543 ✓「约 1.5 倍」",
+        "ioffTemp": "25→125 °C 升 8535 倍 ✓",
+        "ioff25": "0.40 fA ✓「fA 到 pA」",
+        "nodeLeak": "180nm 相对 500nm 漏电 5623 倍 = 3.75 个数量级 ✓",
+        "dibl": "0.1 V / 0.085 = 1.18 个十倍频程 ✓",
+        "oxideBreakdown": "10 MV/cm × 5 nm = 5 V / 100 nm = 100 V ✓",
+        "parallelSharing": "A=100 °C 14.00 mΩ / B=25 °C 10.00 mΩ，总 20 A → I_A = 8.33 A、I_B = 11.67 A ✓「A 比 B 热，A 的电流反而小」",
+        "latchup": "β1·β2 > 1、发射结 0.6 V、PNP(p+源/n阱/p衬底) + NPN(n+源/p衬底/n阱) ✓"
+      },
+      "mosSelect": {
+        "gateDriveTime": "6 nC / 5 mA = 1.20 µs ✓",
+        "currentRange": "250 µA → 2 A = 8000 倍 ✓",
+        "rdsOnGateDrive": "10 V 24 mΩ / 2.5 V 38 mΩ = 1.58 倍 ✓",
+        "rThetaJA": "SOT-23 250 / DPAK 50 / TO-220 62 °C/W ✓",
+        "thermalSelfConsistent": "SOT-23 2 A → Tj 51.9 °C；TO-220 2 A → 31.1 °C ✓",
+        "vdsDerating": "12 V → ≥20–30 V、24 V → ≥40 V ✓"
+      },
+      "mosApps": {
+        "rpd": "100 kΩ → 33.0 µA ✓",
+        "freewheelClamp": "+5 V + Vf = 5.7 V ✓；无二极管 v = L·di/dt（0.1 H / 50 mA / 50 ns → 100 kV）✓",
+        "hBridgeCoast": "−(12 + 2×0.7) = −13.4 V ✓",
+        "shootThrough": "12 V / (2×10 mΩ) = 600 A ✓（文案「上百安培」略保守）",
+        "i2cRise": "2.2·R·C ✓",
+        "pmosReverseProtection": "10 A × 10 mΩ = 100 mV ✓"
+      },
+      "mosPrimer": {
+        "intrinsic": "ni = 1e10、硅原子 5e22 → 5e12 倍 ✓「一万亿个原子里才有一个键断开」",
+        "nTypeMinority": "p = ni²/n = 1e4 ✓",
+        "pnJunction": "VT·ln10 = 59.52 mV ✓「每 60 mV ×10」",
+        "diodeCurrent": "V = 0.5 V → 2.51 µA ✓「微安以下」",
+        "rc": "τ = 10 ms、1τ = 63.21%、5τ = 99.33%、放电 1τ = 36.79%、5τ = 0.674% ✓"
+      },
+      "praise": "全轨共用 model.ts（各课曲线/读数/Quiz 同源取数）；「为什么说四个阶段」主动交代教材分歧（A–E 五段 vs 四段）并给出实测依据（24.4 mV）；mosInverter 讲清「VIL/VIH 取斜率 −1 的两点」的理由并对比 LVTTL 手册保证值；mosGates 配「自己搭门」编辑器（NAND2/NOR2/AOI21，上拉按对偶自动生成 + 真值表逐行比对）；mosRealSub 把 S 拆成 n·(kT/q)·ln10 并说明「再陡要靠改变导通机理」；mosSelect 热设计明确「Tj 和 Rds(on) 互相影响，已解成自洽值」",
+      "issuesFound": "仅 3 处口径/表述小瑕疵（P2-12 / P2-13 / P2-14），无实质知识错误"
+    },
+    "fTrackRemaining5": {
+      "fIntro": "PMU 例1 5 V/250 Ω = 20.0 mA（Fail GT 25 mA→Pass）✓；坏品 10 Ω 无钳位 500 mA ✓、有钳位 30 mA → DUT 电压 0.300 V ✓ 且 30 mA > 25 mA Fail 限仍 Fail ✓（演示「钳位必须设在 Fail 限之外」）；例2 10 mA × 500 Ω = 5.00 V ✓、开路 6 V 钳位 6 > 5.25 Fail ✓、无钳位 10 mA × 5 kΩ = 50 V ✓；二极管桥 4VT = 103.4 mV ✓；成本 $0.15×5% = $0.0075、$350×5% = $17.5 ✓；Kelvin/量程/glitch/F1-F2(FET) vs K1-K2-K3(继电器) 全部正确",
+      "fFunc": "VDD 5 V ±10% → 4.50/5.50 ✓、±5% → 4.75/5.25 ✓（Quiz 把正确值拆进两个各错一数的选项 5.52/4.57，答案「以上都不对」，解释写明原因，属有意设计）；周期 10 MHz → 100.0 ns、66 MHz → 15.15 ns ✓；NRZ 5 拍全 1 = 1 边沿、RZ = 10 边沿 ✓；Walking-Z 判据自洽（正常 0.65 V 落在 VOL 0.2 与 VOH 1.5 之间 → Z；开路拉 3 V > H；短路 < 0.2 → L）✓；Quiz 高阻中间电平（VOL 0.4/VOH 2.4）→ 2.0 V ✓；30 位计数器 2³⁰ = 1.07e9 @100 MHz 需 10.74 s ✓「秒级」；XOR 传输门版 8 只 vs NAND 版 16 只 ✓「省一半」；2:1 MUX 6 只 ✓",
+      "fVector": "字符集 0/1/L/H/Z/X ✓；棋盘格 5h = 0101、Ah = 1010，偶数地址写 5 奇数地址写 A ✓；Print on Strobe vs Print on Change ✓；「4 MHz 和 8 MHz 可以、4 MHz 和 7 MHz 不行」✓；混合格式例与「全部 NRZ 时不丢变化」互相对照 ✓；Simulation for Test 守则 12 条每条配反例",
+      "fCreate": "管脚映射冲突案例（O1 和 D1 都写 CH10 → 改 CH14 后 O0–O3 = CH13–CH16 连续）✓；OE 误标「输出」→ 自动分进 DOUT 组被比较而非驱动 → 改「输入」回 CTRL 组 ✓；空座跑开短路所有脚撞 −3 V 钳位判 Fail = 期望结果 ✓，Quiz「放宽限值到 −3.5 V 让它 Pass」标为错误且理由到位；负载板测试顺序（全脚漏电 → VDD/地 → 继电器 → 外部元件 → 快速诊断 RVS 0.8/2.0 V DC + 驱动/比较自环）✓",
+      "fQualify": "11 项余量全部与文案一致（VDD min 10.0%、VOL 7.0%、Period 4.8%、tPD 5.60%、IDD 32.0%、VOH 60.4%、VIL 40.0%、VIH 22.5%、VDD max 10.9%）；Quiz「整体拉偏 5%」数值完全自洽（Period 50×0.95 = 47.5 < 47.6 失效点 → Fail；tPD 25×0.95 = 23.75 > 23.6 失效点 → Fail；其余 ≥20% 不 Fail）；危险判定 m − pull < RISK_PCT，VDD min 恰好 10.0% 在 pull=0 时不判 risk，与文案「比规格低 10%」（未标危险）一致 ✓ 边界处理正确；Shmoo 判据、分 Bin 验证（漏电 Fail 落进 Bin 1 是唯一配错项，教学有意）、温度等级、文档包八项 ✓",
+      "issuesFound": "0 条知识错误"
+    },
+    "faq": {
+      "structure": "BASE_FAQ_GROUPS 手写 45 题（52 个 id 含分组 id）+ 13 个转发文件从各轨 knowledge.ts 的 faqs flatMap",
+      "referenceCheck": "112 处 {@课程ID}（去重 25）、86 处 lessons（去重 31）全部有效；52 个 id 无重复、格式全部合规",
+      "numericVerified": "Q9 VIH 同名不同义（Driver 3.0 V vs 规格 min 2.0 V）✓；Q10 Strobe（驱动沿 5 ns + tPD 6 ns = 11 ns，Strobe 15 ns 留 4 ns 余量）✓；Q14（tPD 8 ns + 余量 2 ns = 10 ns → 100 MHz）✓；Q17（5 V ±5% → VOH 在 4.75 测、漏电在 5.25 测）✓；Q18（VOL@8 mA 正常 40 Ω → 0.32 V Pass / 偏弱 70 Ω → 0.56 V Fail；VOH@4 mA 正常 100 Ω → 2.60 V Pass / 偏弱 200 Ω → 2.20 V Fail；空载两颗都读 0 V / 3.00 V 分不出来）✓；Q19 开短路三区间互不重叠（[-3,-1.5] 开路 / (-1.5,-0.2) 正常 / (-0.2,0] 短路，正常 −0.65 V 落在中间）✓；Q21 电源脚开短路（VDD 脚打 −100 µA 读 −0.6 V、VSS 脚方向相反打 +100 µA 读 +0.6 V、其它同名 VDD 脚必须悬空逐脚测）✓；Q23 并联测漏电（放宽到 N×10 µA 会淹没 35 µA 坏脚；带上拉脚约 100 µA 不能并联）✓；Q25 Kelvin（200 mA × 0.5 Ω = 0.10 V，PMU 出口升到 5.2 V、DUT 正好 5.0 V）✓；Q26（1 nA × 0.5 Ω ≈ 0，Sense 断线 → 输出推到钳位）✓；Q28 Range/Limit/Clamp 大小关系 Limit < Clamp ≤ Range（例 IIH 10 µA / 钳位 100 µA / 量程 100 µA）✓；Q29（2⁶⁴ / 1e7 / 3.1536e7 = 58494 年 ✓「约 5.8 万年」；20 输入 + 10 触发器 = 2³⁰）✓；Q31-33 Scan（SE=1 移位 / SE=0 捕获；SI 依次送 Q4、Q3、Q2、Q1 最远的先送；Flush 1 / Flush 0 / Shift 测试）✓",
+      "praise": "Q11 窗口 Strobe 讲清硬件锁存 vs 多点采样的区别与三种漏检原因；Q12 开漏/开源讲全；Q22 解释「同一只管脚为什么有时画两只二极管、有时画两只电阻」；Q27 解释「程序里没管它」本身就是让它悬空的方式并指出这违反守则",
+      "issuesFound": "FAQ 本身无知识错误，但构成 P1-3「测试流程顺序」矛盾的第四处"
+    },
+    "regressionDoNotChange": [
+      {
+        "path": "src/modules/pcb/core.ts",
+        "symbol": "SPACING_BANDS",
+        "note": "与 IPC-2221 B2 列逐段一致，不需要改。审查中曾误判为「偏大 2–10 倍」，原因是把 B1 内层值当成了 B2 列——已核实代码正确"
+      },
+      {
+        "path": "src/modules/mos/data/mosGatesTg.ts",
+        "note": "把 Vin 视为源极、OUT 跟随，属标准简化；正文与 Quiz 口径一致，无错误"
+      }
+    ]
+  },
+  "nextRound": [],
+  "status": "all-fixed",
+  "reviewRounds": 4,
+  "issueCount": {
+    "P0": 3,
+    "P1": 7,
+    "P2": 15
+  },
+  "fixedAt": "2026-12-07",
+  "fixSummary": {
+    "issuesFixed": 25,
+    "byPriority": {
+      "P0": 3,
+      "P1": 7,
+      "P2": 15
+    },
+    "glossaryTermsAdded": 235,
+    "glossaryFiles": [
+      "src/glossary/termsGaps.ts",
+      "src/glossary/termsGapsExtra.ts"
+    ],
+    "verification": [
+      "npm run typecheck — 通过",
+      "npm run check:i18n — 通过",
+      "npm run build — 通过",
+      "check-gen / check-pic / check-power / check-qual / check-sns / check-vate — 全部通过",
+      "P2-15 补充修复后 npm run typecheck 与 npm run check:i18n — 通过"
+    ],
+    "note": "P0-1 默认参数下 4/5 颗均 fit、6 颗才拼接，After 文案已据此细化；P1-2 采用几何重写（方案 a）；P1-3 采用「粗功能归入功能项」的统一口径；P3 的 LESSON_ORDER 漏项在现有代码中已自然修复（prep 与 bench 轨均已在列表内）；用户后续反馈 P2-15：module03 坏芯片场景第 5/6 步文案未随 Y stuck-at-0 切换，已用 badText 修复"
+  }
+}

@@ -60,8 +60,8 @@ const BASE_FAQ_GROUPS: FaqGroup[] = [
         id: 'opens-first',
         q: loc('为什么开短路总排在测试流程最前面？', 'Why are opens/shorts always first in the flow?'),
         a: loc(
-          '管脚没接好，后面每一项结果都不可信：Fail 了分不清是芯片坏还是接触不良。所以先确认每根脚都接上了，再上电测 IDD、功能、DC、AC。{@program} 的流程是 开短路 → 上电 / IDD → 功能 → DC → AC，任何一项 Fail 即停，分到这一项对应的 Bin。',
-          'If a pin is not connected, no later result can be trusted: a failure could be the chip or the contact. So first confirm every pin is connected, then power up and test IDD, function, DC and AC. The flow in {@program} is opens/shorts → power-up / IDD → functional → DC → AC; the first failure stops the flow and sorts the part into that test’s bin.',
+          '管脚没接好，后面每一项结果都不可信：Fail 了分不清是芯片坏还是接触不良。所以先确认每根脚都接上了，再上电测 IDD，然后功能（先粗功能预检、再全速功能）、DC、AC。{@program} 的流程是 开短路 → 上电 / IDD → 功能（含粗功能预检）→ DC → AC，任何一项 Fail 即停，分到这一项对应的 Bin。',
+          'If a pin is not connected, no later result can be trusted: a failure could be the chip or the contact. So first confirm every pin is connected, then power up and test IDD, then function (gross-function screen followed by full-speed functional), DC and AC. The flow in {@program} is opens/shorts → power-up / IDD → functional (including the gross-function screen) → DC → AC; the first failure stops the flow and sorts the part into that test’s bin.',
         ),
         lessons: ['program', 'fOpens'],
       },

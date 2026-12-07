@@ -48,7 +48,7 @@ export const S = {
   legNre: loc('一次性费用 ÷ 数量', 'One-off ÷ quantity'),
   legMat: loc('板材与面积', 'Material and area'),
   legProc: loc('工序', 'Process'),
-  costCap: loc('示意模型：20 cm² 的板，单价 = 一次性费用 ÷ 数量 + 材料 ÷ 利用率 + 工序。', 'Illustrative model: a 20 cm² board; unit price = one-off ÷ quantity + material ÷ utilisation + process.'),
+  costCap: loc('示意模型：20 cm² 的板，单价 = 一次性费用 ÷ 数量 + 材料 ÷ 利用率 + 按片工序费 + 固定工序费 ÷ 数量。', 'Illustrative model: a 20 cm² board; unit price = one-off ÷ quantity + material ÷ utilisation + per-unit process + fixed process ÷ quantity.'),
   panelTitle: loc('拼板、工艺边与定位标记', 'Panels, rails and fiducials'),
   panelNote: loc('点图里的部件，或右边的名字。', 'Click a part in the drawing or a name on the right.'),
   panelCap: loc('示意：三块板拼成一张，上下是工艺边；左两块用 V-Cut，右边一块用邮票孔。', 'Illustration: three boards in one panel with rails top and bottom; the left two are split by V-cut, the right one by mouse bites.'),

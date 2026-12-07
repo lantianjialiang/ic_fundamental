@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-07-knowledge-fixes',
+    date: '2026-12-07',
+    title: loc('知识内容校对与术语补充', 'Knowledge review fixes and glossary additions'),
+    body: loc(
+      '按全站知识内容审查结果修正 25 处问题：中介层练习与虚拟 ATE 场景改为可达且与实测一致，存储器漏检 PPM 改用严格分母；统一测试流程、Bin 数、IOH 符号、D 轨示例规格和 IDDQ 限值写法；重算圆片 Touchdown 几何与 PCB 成本、热导、线距等口径，修正 STDF 计数和显示精度。术语表补录 235 条常用词；D03「Channel 的一拍」在坏芯片场景下改为说明 Y 卡在 0、读到 L。',
+      'Twenty-five knowledge-content issues from a full-site review are fixed: the interposer exercise and virtual ATE scenarios are now reachable and match measured results, and memory escape PPM uses the strict denominator. Test flow, Bin count, IOH sign, the D-track example device and the IDDQ limit notation are now consistent. Wafer touchdown geometry, PCB cost, thermal and spacing figures, STDF counts and display precision are corrected. The glossary gains 235 common terms, and the D03 channel cycle now explains Y stuck at 0 and a read of L for the bad-chip case.',
+    ),
+    lessons: ['apkInterposer', 'sim', 'memCoverage', 'apkFlow', 'mfgCp', 'ate', 'fDc', 'dc', 'latch', 'pcbSupply', 'genStdf', 'mosReal'],
+  },
+  {
     id: '2026-12-01-onboarding',
     date: '2026-12-01',
     title: loc('入门路线、本地进度与全站浅色适配', 'Starter path, local progress and light-theme cleanup'),

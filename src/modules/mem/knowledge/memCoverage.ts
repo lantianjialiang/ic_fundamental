@@ -19,8 +19,8 @@ export const MEM_COVERAGE_KNOWLEDGE: AnaKnowledge = {
       term: 'Test escape',
       name: loc('测试逃逸（PPM）', 'Test escape (PPM)'),
       def: loc(
-        '有缺陷却通过了测试、被当作好品出货的器件。常用每百万颗（PPM）计。用覆盖率 c、缺陷密度 λ 估算：PPM = (1 − e^(−λ(1−c))) × 10⁶。覆盖率越高，逃逸越少。见 {@memCoverage}。',
-        'Devices with defects that pass the test and ship as good parts, usually counted in parts per million (PPM). With coverage c and defect density λ: PPM = (1 − e^(−λ(1−c))) × 10⁶. Higher coverage means fewer escapes. See {@memCoverage}.',
+        '有缺陷却通过了测试、被当作好品出货的器件。常用每百万颗（PPM）计。用覆盖率 c、缺陷密度 λ 估算：PPM = [(1 − e^(−λ(1−c))) / e^(−λc)] × 10⁶，分母是通过测试的器件数。覆盖率越高，逃逸越少。见 {@memCoverage}。',
+        'Devices with defects that pass the test and ship as good parts, usually counted in parts per million (PPM). With coverage c and defect density λ: PPM = [(1 − e^(−λ(1−c))) / e^(−λc)] × 10⁶, where the denominator counts passing devices. Higher coverage means fewer escapes. See {@memCoverage}.',
       ),
       lessons: ['memCoverage'],
     },

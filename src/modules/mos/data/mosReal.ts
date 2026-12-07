@@ -58,7 +58,7 @@ export const DIODE_MODES: Array<{ id: DiodeMode; label: LText; title: LText; tex
   {
     id: 'sync',
     label: loc('低边导通（同步整流）', 'Low side on (synchronous)'),
-    title: loc('沟道接管：压降小一个数量级', 'The channel takes over: a tenth of the drop'),
+    title: loc('沟道接管：压降约 1/7（接近一个数量级）', 'The channel takes over: about one seventh of the drop, close to an order of magnitude'),
     text: loc(
       '死区过后低边栅极拉高，沟道导通。沟道正反向都能导电，同一电流改走沟道，压降 = I × Rds(on)，例如 10 mΩ × 10 A 只有 0.1 V，比二极管的 0.7 V 以上小得多，损耗 = I² × Rds(on) 也小得多。这就是同步整流比二极管整流效率高的原因；体二极管只负责死区这一小段。',
       'After the dead time the low-side gate goes high and the channel conducts. A channel conducts in both directions, so the same current now takes the channel, with a drop of I × Rds(on), for example 10 mΩ × 10 A is only 0.1 V, far below the diode’s 0.7 V or more, and a loss of I² × Rds(on), also much smaller. That is why synchronous rectification beats diode rectification; the body diode only covers the short dead time.',

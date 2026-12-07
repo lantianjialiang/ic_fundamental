@@ -35,9 +35,9 @@ export const TESTS: TestItem[] = [
     id: 'idd',
     name: loc('上电 / IDD', 'Power-up / IDD'),
     short: 'IDD',
-    cond: loc('按顺序上电，VDD = 5.0 V', 'Power up in sequence, VDD = 5.0 V'),
+    cond: loc('按顺序上电，VDD = 3.3 V', 'Power up in sequence, VDD = 3.3 V'),
     vec: loc('一小段预置向量', 'A short preconditioning pattern'),
-    limit: loc('IDD ≤ 10 mA', 'IDD ≤ 10 mA'),
+    limit: loc('IDD ≤ 20 mA', 'IDD ≤ 20 mA'),
     bin: 5,
     why: loc(
       '电源电流先粗查一遍：电源对地短路的芯片，在这里就停下。',
@@ -61,7 +61,7 @@ export const TESTS: TestItem[] = [
     id: 'dc',
     name: loc('DC 参数', 'DC parametrics'),
     short: 'DC',
-    cond: loc('VOH 在 VDD min、IOH = −1 mA；漏电在 VDD max', 'VOH at VDD min with IOH = −1 mA; leakage at VDD max'),
+    cond: loc('VOH 在 VDD min、IOH = −8 mA；漏电在 VDD max', 'VOH at VDD min with IOH = −8 mA; leakage at VDD max'),
     vec: loc('把输出设成 1 或 0 的向量', 'Vectors that set outputs to 1 or 0'),
     limit: loc('VOH ≥ 2.4 V，|IIL|、|IIH| ≤ 1 µA', 'VOH ≥ 2.4 V, |IIL| and |IIH| ≤ 1 µA'),
     bin: 3,
@@ -76,7 +76,7 @@ export const TESTS: TestItem[] = [
     short: 'AC',
     cond: loc('规格频率，规格时序', 'Spec frequency and timing'),
     vec: loc('走关键路径的向量', 'Vectors that exercise critical paths'),
-    limit: loc('tPD ≤ 10 ns', 'tPD ≤ 10 ns'),
+    limit: loc('tPD ≤ 8 ns', 'tPD ≤ 8 ns'),
     bin: 2,
     why: loc(
       '来不来得及。Setup / Hold / tPD 详见 {@timing}。',
@@ -272,8 +272,8 @@ export const L = {
 
 export const TAKEAWAY: LText[] = [
   loc(
-    '测试程序是一张 Flow：开短路 → 上电 / IDD → 功能 → DC → AC，任何一项 Fail 即停，分到这一项的 Bin。',
-    'A test program is a flow: opens/shorts → power-up / IDD → functional → DC → AC. It stops at the first failure and bins the chip by that item.',
+    '测试程序是一张 Flow：开短路 → 上电 / IDD → 功能（先粗功能预检、再全速功能）→ DC → AC，任何一项 Fail 即停，分到这一项的 Bin。',
+    'A test program is a flow: opens/shorts → power-up / IDD → functional (gross-function screen, then full-speed functional) → DC → AC. It stops at the first failure and bins the chip by that item.',
   ),
   loc('每个 Test Item = 条件 + 向量 + 极限 + Fail Bin。', 'Each test item = conditions + vectors + limits + fail bin.'),
   loc(

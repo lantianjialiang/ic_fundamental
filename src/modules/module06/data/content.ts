@@ -43,7 +43,7 @@ export const MODES: Record<
   Mode,
   { limit: number; specMa: number; ron: Record<Drive, number> }
 > = {
-  voh: { limit: 2.4, specMa: 4, ron: { good: 100, weak: 200 } },
+  voh: { limit: 2.4, specMa: 8, ron: { good: 50, weak: 100 } },
   vol: { limit: 0.4, specMa: 8, ron: { good: 40, weak: 70 } },
 }
 
@@ -109,7 +109,7 @@ export const QUIZ: QuizQuestion[] = [
   },
   {
     id: 'q3',
-    prompt: loc('上拉 R_on = 100 Ω，VDD = 3.0 V，IOH = 4 mA。VOH 是多少？', 'Pull-up R_on = 100 Ω, VDD = 3.0 V, IOH = 4 mA. What is VOH?'),
+    prompt: loc('上拉 R_on = 50 Ω，VDD = 3.0 V，IOH = 8 mA。VOH 是多少？', 'Pull-up R_on = 50 Ω, VDD = 3.0 V, IOH = 8 mA. What is VOH?'),
     options: [
       { id: 'a', text: loc('3.00 V', '3.00 V') },
       { id: 'b', text: loc('2.60 V', '2.60 V') },
@@ -117,7 +117,7 @@ export const QUIZ: QuizQuestion[] = [
       { id: 'd', text: loc('2.40 V', '2.40 V') },
     ],
     answer: 'b',
-    explain: loc('压降 4 mA × 100 Ω = 0.4 V，VOH = 3.0 − 0.4 = 2.6 V，不低于 2.4 V，Pass。3.00 V 是空载读数。', 'Drop = 4 mA × 100 Ω = 0.4 V, so VOH = 3.0 − 0.4 = 2.6 V, not below 2.4 V: Pass. 3.00 V would be the unloaded reading.'),
+    explain: loc('压降 8 mA × 50 Ω = 0.4 V，VOH = 3.0 − 0.4 = 2.6 V，不低于 2.4 V，Pass。弱管 100 Ω 时压降 0.8 V → VOH = 2.2 V Fail；3.00 V 是空载读数。', 'Drop = 8 mA × 50 Ω = 0.4 V, so VOH = 3.0 − 0.4 = 2.6 V, not below 2.4 V: Pass. A weak 100 Ω pull-up drops 0.8 V → VOH = 2.2 V Fail; 3.00 V would be the unloaded reading.'),
   },
   {
     id: 'q4',

@@ -737,7 +737,7 @@ export function buildLot(cfg: LotConfig): RecordInput[] {
 
   records.push({
     name: 'PCR',
-    fields: { HEAD_NUM: 255, SITE_NUM: 255, PART_CNT: cfg.parts, RTST_CNT: 0, ABRT_CNT: 0, GOOD_CNT: passN, FUNC_CNT: cfg.parts },
+    fields: { HEAD_NUM: 255, SITE_NUM: 255, PART_CNT: cfg.parts, RTST_CNT: 0, ABRT_CNT: 0, GOOD_CNT: passN, FUNC_CNT: 0 },
   })
   for (const bin of [...hardCount.keys()].sort((a, b) => a - b)) {
     records.push({

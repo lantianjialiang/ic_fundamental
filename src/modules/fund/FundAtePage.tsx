@@ -130,7 +130,7 @@ const S = {
     '点“测下一颗”，芯片测完会飞进对应的 Bin。切换 Bin 方案看看同一批芯片怎么归类。',
     'Click "Test next"; after test each chip flies into its bin. Switch bin schemes to see how the same lot is sorted.',
   ),
-  minBins: loc('最少 3 个 Bin', 'Minimum 3 bins'),
+  minBins: loc('最少 2 个 Bin', 'Minimum 2 bins'),
   fullBins: loc('细分 Bin', 'Detailed bins'),
   next: loc('测下一颗', 'Test next'),
   auto: loc('连续测', 'Auto run'),

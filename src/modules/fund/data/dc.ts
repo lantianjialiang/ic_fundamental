@@ -30,7 +30,7 @@ export const WORDS: Card[] = [
     text: loc('测完把芯片分到不同的“箱子”。', 'After test, chips are sorted into different "bins".'),
     explain: [
       loc('分 Bin 的目的：把测完的芯片按结果分类——良品（可能还分速度等级）和各类失败品，分别放好、分别计数。', 'The purpose of binning: sort tested chips by result - good parts (possibly by speed grade) and each kind of failure - stored and counted separately.'),
-      loc('硬 Bin（Hard bin）是物理的：测试程序在测试结束时给分选机一个 Bin 信号，分选机据此把芯片放进对应的料盒或料管。数量受分选机限制，至少 2 个（好 / 坏）。', 'A hard bin is physical: at the end of test the program sends the handler a bin signal, and the handler puts the chip in the matching tray or tube. The count is limited by the handler, with at least 2 (good / bad).'),
+      loc('硬 Bin（Hard bin）是物理的：测试程序在测试结束时给分选机一个 Bin 信号，分选机据此把芯片放进对应的料盒或料管。数量受分选机限制，物理下限是 2 个（好 / 坏）；产线常再加一个复测 Bin。', 'A hard bin is physical: at the end of test the program sends the handler a bin signal, and the handler puts the chip in the matching tray or tube. The count is limited by the handler; the physical minimum is 2 (good / bad), and lines often add a retest bin.'),
       loc('软 Bin（Soft bin）是软件计数器：具体哪一项失败，数量基本不受限制。多个软 Bin 可以归到同一个硬 Bin，例如 VOH、VOL 失败都进“DC 失败”料盒。', 'A soft bin is a software counter for exactly which test failed, with practically no limit on count. Several soft bins can map to one hard bin, e.g. VOH and VOL failures both go to the "DC fail" tray.'),
     ],
   },
@@ -38,9 +38,9 @@ export const WORDS: Card[] = [
     id: 'flow',
     title: loc('测试流程', 'Test flow'),
     sub: loc('Program flow', 'Program flow'),
-    text: loc('开短路 → 粗功能 → DC → 功能 → AC。', 'Opens/shorts → gross functional → DC → functional → AC.'),
+    text: loc('开短路 → 上电 / IDD → 功能（粗功能预检 → 全速功能）→ DC → AC。', 'Opens/shorts → power-up / IDD → functional (gross-function screen → full-speed functional) → DC → AC.'),
     explain: [
-      loc('粗功能（Gross functional）放在 DC 前：DC 测试要靠功能向量做预处理，如果芯片连基本功能都不对，DC 量到的也没意义。', 'Gross functional goes before DC: DC tests rely on functional vectors for preconditioning, so if the chip cannot even do basic functions, DC readings are meaningless.'),
+      loc('功能项内部先跑粗功能预检（Gross functional）：用宽松条件确认逻辑活着、向量能跑通，再跑全速功能。DC 测试要靠功能向量做预处理，所以整个功能项排在 DC 前——芯片连基本功能都不对时，DC 量到的也没意义。', 'The functional item starts with a gross-function screen: loose conditions confirm the logic is alive and the vectors run, then full-speed functional runs. DC tests rely on functional vectors for preconditioning, so the whole functional item precedes DC—if the chip cannot do basic functions, DC readings are meaningless.'),
       loc('量产时会按失败率重排：最常失败、又最快的项提前，坏片越早停下，平均测试时间越短。但有依赖关系的项不能乱排。', 'In production the flow is reordered by failure rate: the most frequently failing and fastest tests move up, so bad parts stop earlier and average test time drops. But dependent tests cannot be reordered freely.'),
       loc('流程对量产程序最重要：量产最看重吞吐量（每小时测多少颗）。规划流程时还要考虑要收集多少数据、要不要分速度等级（不止一个良品 Bin），并把 Pass / Fail 分支和 Bin 一起画进流程图。', 'Flow matters most for production programs, where throughput (parts per hour) is king. When planning the flow, also consider how much data to collect and whether to speed-grade (more than one good bin), and draw the Pass / Fail branches and bins into the flowchart.'),
     ],

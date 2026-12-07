@@ -75,7 +75,7 @@ export function MfgHwPage({ moduleId, onModuleChange }: { moduleId: ModuleId; on
   const bw = seriesLBandwidthGHz(lNh, z0)
   const per = perInsertionCost(price, life)
   const reuse = unitCost(0, volumeK * 1000, 0.4)
-  const fresh = unitCost(nreNew * 1000, volumeK * 1000, 0.15)
+  const fresh = unitCost(nreNew * 1000, volumeK * 1000, 0.4)
   const siteHit = useSticky(channels === 512 && pins === 64)
   const bwHit = useSticky(lNh === 1 && z0 === 50)
   const perHit = useSticky(price === 500 && life === 200000)
@@ -191,14 +191,14 @@ export function MfgHwPage({ moduleId, onModuleChange }: { moduleId: ModuleId; on
             <Formula
               rule="C = F / Q + v"
               value={`${reuse.toFixed(3)} / ${fresh.toFixed(3)}`}
-              note={loc("复用固定费为零、可变成本 0.40；新板需摊销 NRE，但示例可变成本降到 0.15。", "Reuse has zero new fixed cost and a variable cost of 0.40. A new board amortizes NRE and has a variable cost of 0.15 in this example.")}
+              note={loc("复用固定费为零、可变成本 0.40；新板每颗的可变成本同样是 0.40，多出来的只是要摊销的 NRE。", "Reuse has zero new fixed cost and a variable cost of 0.40. A new board has the same 0.40 variable cost per unit; the only extra term is the NRE to amortize.")}
             >
               <ScaleBars max={Math.max(reuse, fresh)} items={[
                 { title: loc('复用', 'Reuse'), value: reuse },
                 { title: loc('新制', 'New board'), value: fresh },
               ]} />
             </Formula>
-            <After show={costHit.hit} text={loc('复用单颗固定在可变成本 0.4。新板单颗 = NRE ÷ 产量 + 0.15。NRE 调到 2 万、产量够大之后，摊销降下来，新板才比复用便宜。产量不够时，新板更贵。', 'Reuse stays at the variable cost, 0.4. A new board is NRE ÷ volume + 0.15. After NRE is 20,000 and volume is high enough, amortization falls and the new board becomes cheaper. At low volume the new board costs more.')} />
+            <After show={costHit.hit} text={loc('复用单颗就是可变成本 0.4。新板单颗 = NRE ÷ 产量 + 0.4，两者的可变成本相同，差别只在要不要摊销 NRE。NRE 调到 2 万、产量够大之后，摊销降下来，新板才比复用便宜。', 'Reuse is just the variable cost, 0.4. A new board is NRE ÷ volume + 0.4: both share the same variable cost and differ only in NRE amortization. After NRE is 20,000 and volume is high enough, amortization falls and the new board becomes cheaper.')} />
           </Drill>
         </div>
       }

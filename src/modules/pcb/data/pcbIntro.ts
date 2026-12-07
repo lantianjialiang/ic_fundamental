@@ -89,8 +89,8 @@ export const ROLES: Array<{ id: RoleId; title: LText; sub: LText; text: LText }>
     title: loc('散热', 'Heat'),
     sub: loc('铜皮和过孔导热', 'Copper and vias carry heat'),
     text: loc(
-      '铜的导热率约 400 W/m·K，FR-4 只有约 0.3 W/m·K。所以芯片底部散热焊盘下面打一排散热过孔，把热量通过铜孔壁传到内层大面积地铜上散开，比靠板材导热快得多。',
-      'Copper conducts heat at about 400 W/m·K, FR-4 at only about 0.3 W/m·K. So a row of thermal vias under the chip’s exposed pad carries heat down the copper barrels into large inner ground copper, far faster than through the laminate.',
+      '铜的导热率约 385 W/m·K，FR-4 只有约 0.3 W/m·K。所以芯片底部散热焊盘下面打一排散热过孔，把热量通过铜孔壁传到内层大面积地铜上散开，比靠板材导热快得多。',
+      'Copper conducts heat at about 385 W/m·K, FR-4 at only about 0.3 W/m·K. So a row of thermal vias under the chip’s exposed pad carries heat down the copper barrels into large inner ground copper, far faster than through the laminate.',
     ),
   },
   {
@@ -146,8 +146,8 @@ export const SCENE_PARTS: Array<{ id: ScenePartId; role: RoleId; title: LText; t
     role: 'heat',
     title: loc('散热过孔', 'Thermal vias'),
     text: loc(
-      'QFN 底部散热焊盘下的过孔孔壁是铜。铜导热约 400 W/m·K，FR-4 只有约 0.3，所以热走孔壁进 L2 大地铜，比穿过板材快得多。不打这些孔，封装会烫。',
-      'Vias under the QFN exposed pad have copper barrels. Copper conducts heat at about 400 W/m·K, FR-4 at only about 0.3, so heat goes down the barrels into the large L2 ground pour, far faster than through the laminate. Without them the package runs hot.',
+      'QFN 底部散热焊盘下的过孔孔壁是铜。铜导热约 385 W/m·K，FR-4 只有约 0.3，所以热走孔壁进 L2 大地铜，比穿过板材快得多。不打这些孔，封装会烫。',
+      'Vias under the QFN exposed pad have copper barrels. Copper conducts heat at about 385 W/m·K, FR-4 at only about 0.3, so heat goes down the barrels into the large L2 ground pour, far faster than through the laminate. Without them the package runs hot.',
     ),
   },
   {
@@ -223,8 +223,8 @@ export const BUILD: Array<{ id: BuildId; role: RoleId; title: LText; text: LText
     role: 'heat',
     title: loc('热量走铜，不走板材', 'Heat travels in copper, not laminate'),
     text: loc(
-      '铜导热约 400 W/m·K，FR-4 只有约 0.3。芯片底部散热焊盘下的过孔把热经铜孔壁送到 L2 大面积地铜上散开。不打这些孔，热只能慢慢穿过板材，封装会烫、可靠性下降。所以散热过孔是热的捷径，不是多余的孔。',
-      'Copper conducts heat at about 400 W/m·K, FR-4 at only about 0.3. Thermal vias under the exposed pad take heat down the copper barrels into the large L2 ground pour. Without them heat must creep through the laminate, the package runs hot and reliability drops. The vias are a heat shortcut, not extra holes.',
+      '铜导热约 385 W/m·K，FR-4 只有约 0.3。芯片底部散热焊盘下的过孔把热经铜孔壁送到 L2 大面积地铜上散开。不打这些孔，热只能慢慢穿过板材，封装会烫、可靠性下降。所以散热过孔是热的捷径，不是多余的孔。',
+      'Copper conducts heat at about 385 W/m·K, FR-4 at only about 0.3. Thermal vias under the exposed pad take heat down the copper barrels into the large L2 ground pour. Without them heat must creep through the laminate, the package runs hot and reliability drops. The vias are a heat shortcut, not extra holes.',
     ),
   },
   {
@@ -430,7 +430,7 @@ export const QUIZ: QuizQuestion[] = [
       { id: 'c', text: loc('减轻板子重量', 'To make the board lighter') },
     ],
     answer: 'b',
-    explain: loc('铜导热约 400 W/m·K，FR-4 只有约 0.3，过孔孔壁是热的捷径。', 'Copper conducts about 400 W/m·K and FR-4 only about 0.3, so the barrels are the heat’s shortcut.'),
+    explain: loc('铜导热约 385 W/m·K，FR-4 只有约 0.3，过孔孔壁是热的捷径。', 'Copper conducts about 385 W/m·K and FR-4 only about 0.3, so the barrels are the heat’s shortcut.'),
   },
   {
     id: 'q2',

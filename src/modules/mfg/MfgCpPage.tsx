@@ -32,7 +32,7 @@ const QUIZ = [
     { id: 'a', text: loc('是', 'Yes') },
     { id: 'b', text: loc('不是：圆形晶圆边缘会有不完整 touchdown，还有共享资源', 'No: a round wafer has partial touchdowns, plus shared resources') },
     { id: 'c', text: loc('只取决于 Handler', 'It depends only on the handler') },
-  ], answer: 'b', explain: loc('效率 = die 数 / (touchdown×site 数) < 1。', 'Efficiency = dies / (touchdowns × sites) < 1.') },
+  ], answer: 'b', explain: loc('效率 = die 数 / (touchdown×site 数) ≤ 1：边缘凑不齐整组时，凑不齐的 die 要单颗补测，分母的槽位就填不满。300 mm 晶圆、10×10 mm die 下，1×1 效率 100%，2×2 约 78%，4×2 约 56%。', 'Efficiency = dies / (touchdowns × sites) ≤ 1: when the edge cannot fill a group, those dies need single-site touchdowns and the slot capacity is not fully used. For a 300 mm wafer with 10×10 mm dies, 1×1 is 100%, 2×2 about 78%, 4×2 about 56%.') },
   { id: 'q3', prompt: loc('CP 良率低一定是工艺问题吗？', 'Is low CP yield always a process problem?'), options: [
     { id: 'a', text: loc('是', 'Yes') },
     { id: 'b', text: loc('不一定，也可能是探针接触或程序', 'Not always; probe contact or the program can do it') },
@@ -145,9 +145,9 @@ export function MfgCpPage({ moduleId, onModuleChange }: { moduleId: ModuleId; on
               value={`⌈${dies} / (${pattern.rows} × ${pattern.cols})⌉ = ${plan.touchdowns}`}
               note={loc("即使最后只剩一颗，也要额外落针一次。空余 site 数量是总槽位减去实际 die 数。", "Even one leftover die needs one more touchdown. Unused sites equal total slots minus actual dies.")}
             />
-            <Formula rule="η = N_die / (N_touch × r × c)" value={`${dies} / ${plan.touchdowns * pattern.rows * pattern.cols} = ${(100 * plan.efficiency).toFixed(1)}%`}
-              note={loc(`分母是所有落针能覆盖的槽位，本次最后一组空 ${plan.partial} 个。`, `The denominator is the total site capacity across all landings. The last group has ${plan.partial} unused positions.`)} />
-            <After show={patternHit.hit} text={loc('2×2 一次扎 4 颗，触点次数下降，最后一组可能有空余 site。即使每组排满，换片时间也不会随并测数缩短。', '2×2 lands on 4 dies at once, so touchdowns fall, and the final group can have unused sites. Loading time remains even when every group is full.')} />
+            <Formula rule="η = N_die / (N_touch × r × c)" value={`${dies} / (${plan.touchdowns} × ${pattern.rows * pattern.cols}) = ${(100 * plan.efficiency).toFixed(1)}%`}
+              note={loc(`圆片上只有 ${plan.slotsInWafer} 个整组能四角落在圆内；超出部分的 ${plan.leftoverDies} 颗只能单颗补测，所以分母留出 ${plan.partial} 个空槽。`, `Only ${plan.slotsInWafer} full groups fit inside the wafer; the remaining ${plan.leftoverDies} dies need single-site touchdowns, leaving ${plan.partial} unused slots in the denominator.`)} />
+            <After show={patternHit.hit} text={loc('2×2 一次扎 4 颗，触点次数下降；但圆边只有整组落在圆内才算，凑不齐的 die 要单颗补测，所以效率不会到 100%。换片时间也不会随并测数缩短。', '2×2 lands on 4 dies at once and touchdowns fall, but only groups fully inside the wafer count; leftover edge dies need single-site touches, so efficiency stays below 100%. Loading time does not shrink with parallelism either.')} />
           </Drill>
           <Drill n={2} title={taskTime}>
             <div className="knobs">

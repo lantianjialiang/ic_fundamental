@@ -77,7 +77,7 @@ export function MfgFlyingPage({ moduleId, onModuleChange }: { moduleId: ModuleId
   const [nre, setNre] = useState(30000)
   const strat = STRATS.find((item) => item.id === stratId) ?? STRATS[0]
   const defect = DEFECTS.find((item) => item.id === defId) ?? DEFECTS[0]
-  const pairs = stratId === 'all' ? allPairsIsolation(nets) : nets * 4
+  const pairs = stratId === 'all' ? allPairsIsolation(nets) : nets * 2
   const time = flyingProbeTimeS(points, move, probes)
   const flyUnit = time * 0.01
   const be = fixtureBreakEven(nre, flyUnit, 0.15)
@@ -145,11 +145,11 @@ export function MfgFlyingPage({ moduleId, onModuleChange }: { moduleId: ModuleId
             <Formula
               rule="N_all = N(N − 1) / 2"
               value={stratId === "all" ? `${nets} × ${nets - 1} / 2 = ${pairs.toLocaleString()}` : `4 × ${nets} = ${pairs.toLocaleString()}`}
-              note={loc("全对先为每个网络配 N−1 个对手，然后除 2 避免 A–B 和 B–A 重复。相邻模式用每网约 4 个唯一候选对作教学近似。", "For all pairs, each net has N−1 partners. Divide by two because A–B and B–A are the same pair. Neighbor mode estimates four unique candidate pairs per net.")}
+              note={loc("全对先为每个网络配 N−1 个对手，然后除 2 避免 A–B 和 B–A 重复。相邻模式设每网 4 个邻居，但 A–B 与 B–A 是同一对，去重后约 2N 对。", "For all pairs, each net has N−1 partners. Divide by two because A–B and B–A are the same pair. Neighbor mode gives each net about four neighbors, but A–B and B–A are the same pair, so about 2N unique pairs remain.")}
             >
               <ScaleBars max={allPairsIsolation(nets)} items={[
                 { title: loc('全对绝缘', 'All pairs'), value: allPairsIsolation(nets), display: allPairsIsolation(nets).toLocaleString() },
-                { title: loc('相邻候选', 'Nearby candidates'), value: nets * 4, display: (nets * 4).toLocaleString() },
+                { title: loc('相邻候选', 'Nearby candidates'), value: nets * 2, display: (nets * 2).toLocaleString() },
               ]} />
             </Formula>
             <After show={pairHit.hit} text={loc('5000×4999/2 = 12,497,500 对。全对在工程上测不完，所以量产常改测相邻网络。', '5000×4999/2 = 12,497,500 pairs. All-pairs cannot be finished in production, so volume test usually switches to neighboring nets.')} />

@@ -123,7 +123,7 @@ export const RULE_ROWS: Array<{ step: LText; rule: LText; value: string; why: LT
     step: loc('蚀刻', 'Etch'),
     rule: loc('最小线宽 / 线距（外层）', 'Min trace / space (outer)'),
     value: `${etchCheck('outer', 100, 100, false).minW.toFixed(0)} / ${etchCheck('outer', 100, 100, false).minS.toFixed(0)} µm`,
-    why: loc(`外层铜厚 ${ETCH.copper.outer} µm，侧蚀更大，缝要 ≥ 1.5 × 铜厚`, `Outer copper is ${ETCH.copper.outer} µm: more undercut, and the gap must be ≥ 1.5 × copper`),
+    why: loc(`外层铜厚 ${ETCH.copper.outer} µm，侧蚀更大：缝要 ≥ max(2 × 干膜厚, 1.5 × 铜厚)，干膜分辨率与药水交换两个因素取大值`, `Outer copper is ${ETCH.copper.outer} µm: more undercut. The gap must be ≥ max(2 × film thickness, 1.5 × copper)—take the larger of film resolution and chemistry exchange`),
   },
   {
     step: loc('钻孔', 'Drill'),

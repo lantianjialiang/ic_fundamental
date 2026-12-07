@@ -92,7 +92,7 @@ export const PARAMS: Array<{ sym: string; def: LText; typ: LText | string; text:
   { sym: 'VILOVR', def: loc('抬高后的负输入电压', 'Raised negative input voltage'), typ: 'GND − 0.5 V', text: loc('比地还低 0.5 V，让对地保护二极管导通，从衬底抽电流。', '0.5 V below ground, turning on the protection diode to ground to pull current from the substrate.') },
   { sym: 'TRIGIH', def: loc('最大正向注入电流：灌进管脚而不闩锁', 'Max positive trigger current: forced into a pin without latch-up'), typ: '> 20 mA', text: loc('用 PMU 往输入或输出脚灌电流。芯片必须扛住这么大而不闩锁。', 'The PMU forces current into an input or output pin. The device must withstand this much without latching up.') },
   { sym: 'TRIGIL', def: loc('最大负向注入电流：从管脚抽出而不闩锁', 'Max negative trigger current: pulled from a pin without latch-up'), typ: '> 20 mA', text: loc('用 PMU 从管脚往外抽电流。', 'The PMU pulls current out of the pin.') },
-  { sym: 'IDDQ', def: loc('最大静态 IDD', 'Maximum static IDD'), typ: loc('静态 IDD 规格', 'Static IDD spec'), text: loc('第一次测 IDD 的上限。超过它，说明芯片本来就不正常，测试中止。', 'The limit for the first IDD measurement. Exceeding it means the device is abnormal to begin with, and the test aborts.') },
+  { sym: 'IDDQ_LIMIT', def: loc('最大静态 IDD（规格上限）', 'Maximum static IDD (spec limit)'), typ: loc('静态 IDD 规格', 'Static IDD spec'), text: loc('第一次测 IDD 的上限。超过它，说明芯片本来就不正常，测试中止。', 'The limit for the first IDD measurement. Exceeding it means the device is abnormal to begin with, and the test aborts.') },
   { sym: 'IDD1', def: loc('实测的静态 IDD', 'Measured static IDD'), typ: '—', text: loc('触发前测到的 IDD，存进程序变量，作为触发后比较的基准。', 'IDD measured before triggering, stored in a program variable as the reference for comparison after triggering.') },
   { sym: 'IDDT', def: loc('触发后 IDD 允许的最大变化', 'Maximum allowed IDD change after trigger'), typ: '< 5% × IDD1', text: loc('触发后 IDD 必须落在 IDD1 ± IDDT 之内，否则判闩锁。', 'After triggering, IDD must stay within IDD1 ± IDDT; otherwise it is judged latch-up.') },
 ]
@@ -117,7 +117,7 @@ export type Chip = 'good' | 'latch' | 'leaky'
 
 export const VDDMAX = 5.25
 export const VDDOVR = 7.0
-export const IDDQ_UA = 50
+export const IDDQ_LIMIT_UA = 50
 export const IDDT_PCT = 5
 export const TRIG_MA = 20
 
@@ -129,7 +129,7 @@ export const STEP_TITLES: LText[] = [
   loc('加 VDDMAX', 'Apply VDDMAX'),
   loc('预置到已知状态', 'Precondition'),
   loc('测 IDD，存为 IDD1', 'Measure IDD, store as IDD1'),
-  loc('和 IDDQ 比', 'Compare with IDDQ'),
+  loc('和 IDDQ_LIMIT 比', 'Compare with IDDQ_LIMIT'),
   loc('施加触发', 'Apply trigger'),
   loc('撤掉触发，不掉电', 'Remove trigger, keep power'),
   loc('再预置一次', 'Precondition again'),
@@ -163,7 +163,7 @@ export function stepDetail(i: number, mode: TestMode, pol: Pol): LText {
     case 2:
       return loc('用 DC 测量系统测流进 VDD 的电流，存进程序变量 IDD1。', 'Measure the current into VDD with the DC measurement system and store it in program variable IDD1.')
     case 3:
-      return loc('IDD1 > IDDQ 就输出“初始静态 IDD 失效”和 VDD、IDD 值，掉电，中止测试。', 'If IDD1 > IDDQ, output "initial static IDD failure" with the VDD and IDD values, power down, and abort the test.')
+      return loc('IDD1 > IDDQ_LIMIT 就输出“初始静态 IDD 失效”和 VDD、IDD 值，掉电，中止测试。', 'If IDD1 > IDDQ_LIMIT, output "initial static IDD failure" with the VDD and IDD values, power down, and abort the test.')
     case 4:
       if (mode === 'vbo') return loc('VDD 升到 VDDOVR = 7.0 V，VIH = VIHOVR，VIL = VILOVR；跑 Pattern 2，每个输入轮流翻高翻低，其余脚处在相反状态。', 'Raise VDD to VDDOVR = 7.0 V, VIH = VIHOVR, VIL = VILOVR; run Pattern 2, toggling each input high and low in turn with the other pins in the opposite state.')
       return pol === 'hi'
@@ -201,7 +201,7 @@ export function simulate(mode: TestMode, chip: Chip, dropPower: boolean): SimRes
   const pts: SimPoint[] = [{ vdd: 0, idd: 0 }]
   const on = { vdd: VDDMAX, idd: idd0 }
   pts.push(on, on, on, on)
-  if (idd0 > IDDQ_UA) {
+  if (idd0 > IDDQ_LIMIT_UA) {
     for (let i = 5; i <= 11; i += 1) pts.push({ vdd: 0, idd: 0 })
     return { points: pts, idd1: idd0, idd2: 0, abortAt: 4, verdict: 'abort' }
   }
@@ -226,7 +226,7 @@ export function fmtIdd(ua: number) {
 export const VERDICT_TEXT: Record<SimResult['verdict'], LText> = {
   pass: loc('PASS：触发后 IDD 回到原值，芯片没有闩锁。', 'PASS: IDD returns to its original value after the trigger; the device did not latch up.'),
   latch: loc('FAIL：触发后 IDD 冲到电源限流值 300 mA，撤掉触发也不回落——芯片闩锁了。', 'FAIL: after the trigger, IDD jumps to the 300 mA supply current limit and stays there after the trigger is removed. The device latched up.'),
-  abort: loc('中止：初始静态 IDD 就超过 IDDQ，芯片本身有问题，不做闩锁测试，掉电。', 'Aborted: the initial static IDD already exceeds IDDQ. The device itself is faulty, so no latch-up test is done; power down.'),
+  abort: loc('中止：初始静态 IDD 就超过 IDDQ_LIMIT，芯片本身有问题，不做闩锁测试，掉电。', 'Aborted: the initial static IDD already exceeds IDDQ_LIMIT. The device itself is faulty, so no latch-up test is done; power down.'),
 }
 
 export const DROP_WARN = loc('错误做法：撤掉触发时掉了电。闩锁靠掉电解除，这样第二次 IDD 测量就看不到闩锁，会把会闩锁的芯片判成 PASS。两次 IDD 测量之间 VDD 绝不能低于 VDDMAX。', 'Wrong method: power was dropped when removing the trigger. Powering down releases latch-up, so the second IDD measurement cannot see it, and a device that latches up is judged PASS. VDD must never drop below VDDMAX between the two IDD measurements.')
@@ -315,11 +315,11 @@ export const QUIZ: QuizQuestion[] = [
   },
   {
     id: 'q5',
-    prompt: loc('第一次测得的 IDD1 已经大于 IDDQ，程序应该？', 'The first measurement IDD1 is already above IDDQ. What should the program do?'),
+    prompt: loc('第一次测得的 IDD1 已经大于 IDDQ_LIMIT，程序应该？', 'The first measurement IDD1 is already above IDDQ_LIMIT. What should the program do?'),
     options: [
       { id: 'a', text: loc('输出初始静态 IDD 失效和 VDD、IDD 值，掉电，中止测试', 'Output an initial static IDD failure with the VDD and IDD values, power down, and abort') },
       { id: 'b', text: loc('继续施加触发，看会不会更大', 'Apply the trigger anyway and see if it gets larger') },
-      { id: 'c', text: loc('把 IDDQ 放宽后继续', 'Widen IDDQ and continue') },
+      { id: 'c', text: loc('把 IDDQ_LIMIT 放宽后继续', 'Widen IDDQ_LIMIT and continue') },
     ],
     answer: 'a',
     explain: loc('基准都不正常，后面“和 IDD1 比”就没有意义了；芯片本身已经有问题。', 'If the reference itself is abnormal, "compare with IDD1" means nothing; the device already has a problem.'),

@@ -103,8 +103,8 @@ export const LATTICE_LABEL = {
   nConc: loc('电子浓度 n', 'Electron density n'),
   pConc: loc('空穴浓度 p', 'Hole density p'),
   cap: loc(
-    '示意图：二维画法，真实硅是三维金刚石结构。图里只画了几个载流子表示多少关系，真实比例差 10¹² 倍，见下方读数（ni 取 10¹⁰ cm⁻³，掺杂 10¹⁶ cm⁻³）。',
-    'Illustration: drawn in 2-D; real silicon is a 3-D diamond lattice. Only a few carriers are drawn to show which kind dominates; the real ratio is about 10¹², see the readout (ni = 10¹⁰ cm⁻³, doping 10¹⁶ cm⁻³).',
+    '示意图：二维画法，真实硅是三维金刚石结构。图里只画了几个载流子表示多少关系，真实比例差 10⁶ 倍（掺杂 10¹⁶ vs 本征 10¹⁰）；本征载流子与硅原子密度则差 5×10¹² 倍，见下方读数（ni 取 10¹⁰ cm⁻³，掺杂 10¹⁶ cm⁻³）。',
+    'Illustration: drawn in 2-D; real silicon is a 3-D diamond lattice. Only a few carriers are drawn to show which kind dominates; the real ratio is about 10⁶ (doping 10¹⁶ vs intrinsic 10¹⁰); intrinsic carriers versus silicon atom density differ by about 5×10¹². See the readout (ni = 10¹⁰ cm⁻³, doping 10¹⁶ cm⁻³).',
   ),
 }
 

@@ -7,7 +7,8 @@
  * 耗时：耗时 = 每单元操作数 × 单元数 ÷ 测试频率。这里换算到 1 Mbit、100 MHz 的器件，单位 ms。
  * 良率（泊松模型，教学简化）：每颗器件的缺陷数 K ~ Poisson(λ)，每个缺陷被算法抓到的概率为 c（覆盖率）。
  *        真实良率 = e^(−λ)（与测试无关）；测试良率 = e^(−λc)（测试判 PASS 的比例）；
- *        出货不良 = (1 − e^(−λ(1−c))) × 10⁶（PPM，每百万颗通过测试的器件里实际有缺陷的数量）。
+ *        出货不良 = [(1 − e^(−λ(1−c))) / e^(−λc)] × 10⁶（PPM，每百万颗通过测试的器件里实际有缺陷的数量）。
+ *        分子是每颗投入器件漏检的期望，分母 e^(−λc) 是通过测试的比例，两者相除才是「通过品中的不良率」。
  * 注意：覆盖率高只说明“能抓到多少注入的故障”；良率还取决于缺陷密度 λ 和修复能力（见 MEM-09）。
  */
 import { seededRandom } from '../ana/core/rng'
@@ -177,9 +178,10 @@ export function testYield(lambda: number, coverage: number): number {
   return Math.exp(-lambda * coverage)
 }
 
-/** 出货不良（PPM）：(1 − e^(−λ(1−c))) × 10⁶ */
+/** 出货不良（PPM）：[(1 − e^(−λ(1−c))) / e^(−λc)] × 10⁶，分母是「通过测试」的器件 */
 export function escapePpm(lambda: number, coverage: number): number {
-  return (1 - Math.exp(-lambda * (1 - coverage))) * 1e6
+  const passing = Math.exp(-lambda * coverage)
+  return ((1 - Math.exp(-lambda * (1 - coverage))) / passing) * 1e6
 }
 
 export type CoverageResult = AlgResult & {

@@ -13,6 +13,8 @@ import { RF_EXTRA_LESSONS, RF_TERMS } from './termsRf'
 import { MOS_TERMS } from './termsMos'
 import { PCB_TERMS } from './termsPcb'
 import { PREP_EXTRA_LESSONS, PREP_TERMS } from './termsPrep'
+import { GAP_TERMS } from './termsGaps'
+import { GAP_TERMS_EXTRA } from './termsGapsExtra'
 
 /**
  * 术语表数据：从 D、F 两条轨道各课的术语卡、参数表和正文里汇总。
@@ -685,8 +687,8 @@ const BASE_TERMS: GlossaryTerm[] = [
     term: 'IDDQ',
     name: loc('静态电源电流', 'Quiescent supply current'),
     def: loc(
-      '芯片静止、不翻转时的电源电流。正常只有微安级，偏大说明有漏电或缺陷；闩锁测试也用它作基准。',
-      'The supply current while the chip is static. Normally only microamps; a high value points to leakage or defects. Latch-up testing uses it as a reference.',
+      '芯片静止、不翻转时的电源电流。正常只有微安级，偏大说明有漏电或缺陷；闩锁测试也用它作基准。在闩锁测试里 IDDQ 也常被用来指静态 IDD 的规格上限，本站 {@fLatch} 把这个限值写作 IDDQ_LIMIT，避免和电流本身混淆。',
+      'The supply current while the chip is static. Normally only microamps; a high value points to leakage or defects. Latch-up testing uses it as a reference: IDDQ is also commonly used for the spec limit on static IDD, so this site calls that limit IDDQ_LIMIT in {@fLatch} to keep it distinct from the current itself.',
     ),
     lessons: ['pmu', 'vate', 'fDc', 'fLatch'],
   },
@@ -809,8 +811,8 @@ const BASE_TERMS: GlossaryTerm[] = [
     term: 'R_on',
     name: loc('导通电阻', 'On-resistance'),
     def: loc(
-      '把输出管看成一个电阻：VOH = VDD − IOH × R_on，VOL = IOL × R_on。R_on 偏大就是驱动不够。',
-      'Treat the output transistor as a resistor: VOH = VDD − IOH × R_on, VOL = IOL × R_on. A high R_on means weak drive.',
+      '把输出管看成一个电阻：VOH = VDD − |IOH| × R_on，VOL = IOL × R_on。R_on 偏大就是驱动不够。本站 F 轨按「电流流出芯片为负」记 IOH（如 −5.2 mA），公式里取绝对值。',
+      'Treat the output transistor as a resistor: VOH = VDD − |IOH| × R_on, VOL = IOL × R_on. A high R_on means weak drive. This site records IOH as negative when current leaves the chip (e.g. −5.2 mA), so the formula takes its absolute value.',
     ),
     lessons: ['dc', 'fDc'],
   },
@@ -1139,8 +1141,8 @@ const BASE_TERMS: GlossaryTerm[] = [
     term: 'Test Flow',
     name: loc('测试流程', 'Test flow'),
     def: loc(
-      '程序里测试项的顺序，典型是开短路 → 上电 / IDD → 功能 → DC → AC。量产中任何一项 Fail 即停，按这一项分 Bin。',
-      'The order of test items, typically opens / shorts → power-up / IDD → functional → DC → AC. In production the flow stops at the first failure and bins by that item.',
+      '程序里测试项的顺序，典型是开短路 → 上电 / IDD → 功能（先粗功能预检、再全速功能）→ DC → AC。量产中任何一项 Fail 即停，按这一项分 Bin。',
+      'The order of test items, typically opens / shorts → power-up / IDD → functional (gross-function screen, then full-speed functional) → DC → AC. In production the flow stops at the first failure and bins by that item.',
     ),
     lessons: ['program', 'fDc', 'fProgram'],
   },
@@ -2150,6 +2152,6 @@ function withExtraLessons(term: GlossaryTerm): GlossaryTerm {
   return { ...term, lessons: [...new Set([...term.lessons, ...more])] }
 }
 
-export const TERMS: GlossaryTerm[] = [...BASE_TERMS, ...PREP_TERMS, ...MOS_TERMS, ...PCB_TERMS, ...ANA_TERMS, ...HS_TERMS, ...RF_TERMS, ...MEM_TERMS, ...QUAL_TERMS, ...PWR_TERMS, ...SNS_TERMS, ...PIC_TERMS, ...MFG_TERMS, ...APK_TERMS].map(
+export const TERMS: GlossaryTerm[] = [...BASE_TERMS, ...PREP_TERMS, ...MOS_TERMS, ...PCB_TERMS, ...ANA_TERMS, ...HS_TERMS, ...RF_TERMS, ...MEM_TERMS, ...QUAL_TERMS, ...PWR_TERMS, ...SNS_TERMS, ...PIC_TERMS, ...MFG_TERMS, ...APK_TERMS, ...GAP_TERMS, ...GAP_TERMS_EXTRA].map(
   withExtraLessons,
 )

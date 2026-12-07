@@ -1,7 +1,7 @@
 import { useLocale } from '../../i18n/LocaleContext'
 import { loc } from '../../i18n/locale'
 import {
-  IDDQ_UA,
+  IDDQ_LIMIT_UA,
   IH_MA,
   ILIM_MA,
   RON,
@@ -323,9 +323,9 @@ export function LatchSeqFig({ points, step }: { points: SimPoint[]; step: number
             {m.label}
           </text>
         ))}
-        <line x1={SQ.x0} y1={syd(IDDQ_UA)} x2={SQ.x1} y2={syd(IDDQ_UA)} stroke="var(--gold)" strokeDasharray="3 4" opacity="0.8" />
-        <text x={SQ.x1 + 2} y={syd(IDDQ_UA) - 3} textAnchor="end" fill="var(--gold)" fontSize="10">
-          {`IDDQ ${IDDQ_UA} µA`}
+        <line x1={SQ.x0} y1={syd(IDDQ_LIMIT_UA)} x2={SQ.x1} y2={syd(IDDQ_LIMIT_UA)} stroke="var(--gold)" strokeDasharray="3 4" opacity="0.8" />
+        <text x={SQ.x1 + 2} y={syd(IDDQ_LIMIT_UA) - 3} textAnchor="end" fill="var(--gold)" fontSize="10">
+          {`IDDQ_LIMIT ${IDDQ_LIMIT_UA} µA`}
         </text>
         <line x1={SQ.x0} y1={syd(ILIM_MA * 1000)} x2={SQ.x1} y2={syd(ILIM_MA * 1000)} stroke="var(--red)" strokeDasharray="3 4" opacity="0.8" />
         <text x={SQ.x1 + 2} y={syd(ILIM_MA * 1000) - 3} textAnchor="end" fill="var(--red)" fontSize="10">

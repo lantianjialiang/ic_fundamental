@@ -23,6 +23,7 @@ export function Module03Page({ moduleId, onModuleChange }: Module03PageProps) {
   const [note, setNote] = useState<Note>({ kicker: ui.m03.kickerPe, title: PE[0].title, text: PE[0].text })
 
   const cur = STEPS[player.step]
+  const curText = dut === 'stuck' && cur.badText ? cur.badText : cur.text
   const last = player.step === STEPS.length - 1
 
   return (
@@ -48,7 +49,7 @@ export function Module03Page({ moduleId, onModuleChange }: Module03PageProps) {
         <ChannelFig step={player.step} dut={dut} focus={pe} />
         <div className="m03-step">
           <b>{`${player.step + 1} / ${STEPS.length} · ${t(cur.label)}`}</b>
-          <span>{t(cur.text)}</span>
+          <span>{t(curText)}</span>
           {last ? (
             <span className={dut === 'good' ? 'm03-ok' : 'm03-bad'}>{t(dut === 'good' ? ui.m03.passNote : ui.m03.failNote)}</span>
           ) : null}

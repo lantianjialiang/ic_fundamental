@@ -768,7 +768,7 @@ export function randomCat(): BinCat {
 export const HANDLER_TOTAL = 30
 
 export const BIN_TEXT: Record<BinMode, LText> = {
-  min: loc('分选机至少要 3 个 Bin：未测、好品、坏品。', 'A handler needs at least 3 bins: untested, good and reject.'),
+  min: loc('分选机物理上至少 2 个 Bin：好品、坏品。常见配置再加第 3 个做复测（retest）。', 'A handler physically needs at least 2 bins: good and reject. A common third bin holds retest parts.'),
   full: loc(
     'Bin 多了更方便：坏品按 DC / AC / 功能分开，便于分析失效原因；好品按速度分档（100 / 166 / 200 MHz），快的能卖更高价。',
     'More bins are more useful: rejects split by DC / AC / functional make failure analysis easier, and good parts sorted by speed (100 / 166 / 200 MHz) let the fast ones sell for more.',
@@ -875,15 +875,15 @@ export const QUIZ: QuizQuestion[] = [
     id: 'q5',
     prompt: loc('分选机最少需要几个 Bin？', 'What is the minimum number of bins a handler needs?'),
     options: [
-      { id: 'a', text: loc('3 个：未测、好品、坏品', '3: untested, good, reject') },
-      { id: 'b', text: loc('2 个：好品、坏品', '2: good, reject') },
+      { id: 'a', text: loc('2 个：好品、坏品', '2: good, reject') },
+      { id: 'b', text: loc('3 个：未测、好品、坏品', '3: untested, good, reject') },
       { id: 'c', text: loc('6 个：按速度和失效类型分', '6: by speed and failure type') },
       { id: 'd', text: loc('1 个', '1') },
     ],
     answer: 'a',
     explain: loc(
-      '未测芯片要有地方放，测完要分好坏，所以至少 3 个。按 DC / AC / 功能或速度档细分是“有了更好”，数量受机器物理尺寸限制。',
-      'Untested chips need a place, and tested ones must be split into good and bad, so at least 3. Finer sorting by DC / AC / functional or speed grade is "nice to have", limited by the physical size of the machine.',
+      '分选机按测完的结果分料，物理下限是 2 个：好品、坏品。未测的芯片还在供料器里，不占 Bin。产线常加第 3 个放复测件；按 DC / AC / 功能或速度档细分是“有了更好”，数量受机器物理尺寸限制。',
+      'The handler sorts by measured result, so the physical minimum is 2 bins: good and reject. Untested parts stay in the feeder and do not occupy a bin. Lines often add a third bin for retest; finer sorting by DC / AC / functional or speed grade is "nice to have", limited by the physical size of the machine.',
     ),
   },
   {

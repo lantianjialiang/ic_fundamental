@@ -18,7 +18,7 @@ export const QUIZ: QuizQuestion[] = [
     prompt: loc('工艺缩放把 Vth 从 0.7 V 降到 0.4 V，S 不变、约 80 mV/decade。Vgs = 0 时的 Ioff 大约变成多少倍？', 'Scaling lowers Vth from 0.7 V to 0.4 V with S unchanged at about 80 mV/decade. About how many times larger does Ioff at Vgs = 0 become?'),
     options: [
       { id: 'a', text: loc('约 2 倍', 'About 2 times') },
-      { id: 'b', text: loc('约 5000 倍（3.75 个十倍频程）', 'About 5000 times (3.75 decades)') },
+      { id: 'b', text: loc('约 5600 倍（3.75 个十倍频程）', 'About 5600 times (3.75 decades)') },
       { id: 'c', text: loc('不变，关断电流只由 Vgs 决定', 'Unchanged; off current depends only on Vgs') },
     ],
     answer: 'b',

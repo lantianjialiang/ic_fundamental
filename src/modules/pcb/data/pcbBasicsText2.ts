@@ -62,8 +62,8 @@ export const MARKS: Array<{ id: MarkId; title: LText; text: LText }> = [
     id: 'silk',
     title: loc('丝印', 'Silkscreen'),
     text: loc(
-      '丝印是印在阻焊上的白色字符和轮廓：位号、元件外框、1 脚、版本号、板名。丝印不能压在焊盘上（油墨沾在铜上会焊不上），文字线宽一般不小于 0.15 mm、高度不小于 1 mm，否则印出来糊成一团。位号方向尽量统一，装好元件后仍要看得见。',
-      'Silkscreen is white text and outline printed over the solder mask: designators, part outlines, pin 1, revision and board name. It must not touch pads (ink on copper blocks soldering). Keep strokes at least about 0.15 mm and text at least about 1 mm high, or it prints as a blur. Keep designator orientation consistent and visible after the parts are placed.',
+      '丝印是印在阻焊上的白色字符和轮廓：位号、元件外框、1 脚、版本号、板名。丝印不能压在焊盘上（油墨沾在铜上会焊不上），文字线宽一般不小于 0.15 mm、高度不小于 0.8 mm，否则印出来糊成一团。位号方向尽量统一，装好元件后仍要看得见。',
+      'Silkscreen is white text and outline printed over the solder mask: designators, part outlines, pin 1, revision and board name. It must not touch pads (ink on copper blocks soldering). Keep strokes at least about 0.15 mm and text at least about 0.8 mm high, or it prints as a blur. Keep designator orientation consistent and visible after the parts are placed.',
     ),
   },
   {

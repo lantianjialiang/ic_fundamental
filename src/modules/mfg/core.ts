@@ -146,11 +146,43 @@ export function flowYieldCost(nodes: FlowNode[]) {
   return { yield: yieldAll, inputCost, costPerGood: yieldAll > 0 ? inputCost / yieldAll : Infinity, scrapCost: scrap, testCost: test }
 }
 
+/**
+ * 一次落针要覆盖一组完整的 site。圆片上只有四角都落在圆内的组才算有效，
+ * 因此同样 die 数下组越大，边缘能凑齐的组越少（groupedDies < dies）。
+ * 边缘凑不齐的 die 只能单颗补测，各多一次落针。
+ */
+function groupSlotsInWafer(cols: number, rows: number, waferMm: number, dieMm: number) {
+  const gw = cols * dieMm
+  const gh = rows * dieMm
+  const r = waferMm / 2
+  const span = Math.ceil((2 * r) / Math.min(gw, gh)) + 2
+  let slots = 0
+  for (let i = -span; i <= span; i += 1) {
+    for (let j = -span; j <= span; j += 1) {
+      const cx = i * gw
+      const cy = j * gh
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]]
+      if (corners.every(([sx, sy]) => {
+        const x = cx + (sx * gw) / 2
+        const y = cy + (sy * gh) / 2
+        return x * x + y * y <= r * r
+      })) slots += 1
+    }
+  }
+  return slots
+}
+
 export function planTouchdowns(dies: number, cols: number, rows: number) {
   const n = cols * rows
-  const touchdowns = Math.ceil(dies / n)
-  const partial = touchdowns * n - dies
-  return { touchdowns, partial, efficiency: dies / (touchdowns * n) }
+  const slotsInWafer = groupSlotsInWafer(cols, rows, TEACH.waferMm, TEACH.dieMm)
+  const groupedDies = Math.min(dies, slotsInWafer * n)
+  const groupedTd = Math.ceil(groupedDies / n)
+  const leftoverDies = dies - groupedDies
+  // 边缘凑不成整组的 die 单颗补测；1×1 时没有 leftover
+  const touchdowns = groupedTd + leftoverDies
+  const capacity = touchdowns * n
+  const partial = capacity - dies
+  return { touchdowns, partial, efficiency: dies / capacity, groupedDies, leftoverDies, slotsInWafer }
 }
 
 export function waferTestTime(touchdowns: number, tTouchdownS: number, tLoadS: number): number {

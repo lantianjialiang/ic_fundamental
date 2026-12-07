@@ -76,10 +76,10 @@ export function ApkInterposerPage({ moduleId, onModuleChange }: { moduleId: Modu
   const { t } = useLocale()
   const [kindId, setKindId] = useState<InterposerKind>(KINDS[0].id)
   const [route, setRoute] = useState<InterposerRoute>('die')
-  const [gpuW, setGpuW] = useState(20)
+  const [gpuW, setGpuW] = useState(10)
   const [hbmN, setHbmN] = useState(2)
-  const [space, setSpace] = useState(2)
-  const [margin, setMargin] = useState(2)
+  const [space, setSpace] = useState(0.5)
+  const [margin, setMargin] = useState(0.5)
   const [lenMm, setLenMm] = useState(3)
   const [order, setOrder] = useState(START)
   const kind = KINDS.find((item) => item.id === kindId) ?? KINDS[0]
@@ -166,10 +166,10 @@ export function ApkInterposerPage({ moduleId, onModuleChange }: { moduleId: Modu
         <div className="mfg-lab">
           <Drill n={1} title={taskStitch}>
             <div className="knobs">
-              <Knob label={loc('GPU 边长', 'GPU edge')} value={gpuW} unit="mm" min={15} max={30} step={5} onChange={setGpuW} />
+              <Knob label={loc('GPU 边长', 'GPU edge')} value={gpuW} unit="mm" min={10} max={30} step={0.5} onChange={setGpuW} />
               <Knob label={loc('HBM 个数', 'HBM count')} value={hbmN} unit="" min={1} max={6} step={1} onChange={setHbmN} />
-              <Knob label={loc('间距', 'Spacing')} value={space} unit="mm" min={1} max={4} step={1} onChange={setSpace} />
-              <Knob label={loc('边缘', 'Margin')} value={margin} unit="mm" min={1} max={4} step={1} onChange={setMargin} />
+              <Knob label={loc('间距', 'Spacing')} value={space} unit="mm" min={0.5} max={4} step={0.5} onChange={setSpace} />
+              <Knob label={loc('边缘', 'Margin')} value={margin} unit="mm" min={0.5} max={4} step={0.5} onChange={setMargin} />
             </div>
             <Readout items={[
               { label: loc('你算出的面积', 'Area you got'), value: `${plan.area.toFixed(0)} mm²` },
@@ -183,7 +183,7 @@ export function ApkInterposerPage({ moduleId, onModuleChange }: { moduleId: Modu
               { label: loc('你算出的面积', 'Area you got'), value: `${plan.area.toFixed(0)} mm²` },
               { label: loc('是否超过一次曝光', 'Past one exposure'), value: t(plan.needsStitching ? loc('超过', 'yes') : loc('没有', 'no')) },
             ]} />
-            <After show={fitHit.hit} text={loc('4 颗 HBM 还能留在 858 mm² 里面。再往上加，面积越过一次曝光，就要拼接。所以“尽量多”是刚好不拼接的那个数，不是旋钮的最大值。', 'Four HBM stacks still fit inside 858 mm². Add more and the area crosses one exposure, so it must be stitched. “As many as possible” is the largest count that still does not stitch, not the top of the knob.')} />
+            <After show={fitHit.hit} text={loc('在这组参数下，4 颗、5 颗 HBM 都能留在 858 mm² 里面（都是 817 mm²），加到 6 颗才越过一次曝光、需要拼接。所以“尽量多”是刚好不拼接的那个数，不是旋钮的最大值。', 'With these settings, both four and five HBM stacks fit inside 858 mm² (817 mm² either way); six stacks cross one exposure and need stitching. “As many as possible” is the largest count that still does not stitch, not the top of the knob.')} />
           </Drill>
           <Drill n={3} title={taskRc}>
             <Knob label={loc('走线长度', 'Trace length')} value={lenMm} unit="mm" min={2} max={8} step={1} onChange={setLenMm} />

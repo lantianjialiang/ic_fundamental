@@ -342,8 +342,8 @@ export const S = {
       name: loc('② 限值过严', '② Limits set too tight'),
       tag: 'Tight limits',
       brief: loc(
-        '工程部为了「确保质量」把 VOH 下限从 2.4V 提到 2.85V、IDD 上限从 15mA 收到 12.6mA、Fmax 下限提到 110MHz。之后良率从 97% 掉到 60% 多，但失效 die 复测仍能通过，客户端也无异常。',
-        'To “be sure of quality”, engineering raised the VOH floor from 2.4 V to 2.85 V, tightened IDD from 15 mA to 12.6 mA and raised the Fmax floor to 110 MHz. Yield fell from 97% to the low 60s, yet failing dice still pass on retest and customers report nothing wrong.',
+        '工程部为了「确保质量」把 VOH 下限从 2.4V 提到 2.85V、IDD 上限从 15mA 收到 12.6mA、Fmax 下限提到 110MHz。良率从约 91% 掉到约 40%；复测也救不回来（只从 40% 回到约 50%，靠的是读数噪声的边缘波动），客户端也无异常。',
+        'To “be sure of quality”, engineering raised the VOH floor from 2.4 V to 2.85 V, tightened IDD from 15 mA to 12.6 mA and raised the Fmax floor to 110 MHz. Yield fell from about 91% to about 40%; retesting does not rescue it (only about 40% to 50%, from noise on borderline readings), and customers report nothing wrong.',
       ),
       task: loc('解释良率骤降的原因，并选出正确处置。', 'Explain the yield collapse and pick the right action.'),
       describe: loc(
@@ -355,16 +355,16 @@ export const S = {
         'Compare the measured distribution with your limits: how many σ from the centre to the nearest limit? What is the overkill rate?',
       ),
       explanation: loc(
-        '标称 VOH 2.9V、σ 0.05V，下限抬到 2.85V 只剩 1σ 余量，约 16% 的好品被判 Bin 4；IDD 上限 12.6mA 正好压在中位数附近，约一半好品被判 Bin 5。过杀率飙升而漏检率极低，是典型的「限值过严」。正确处置：按 datasheet/测试规范恢复 2.4V、15mA、100MHz，如需留余量应使用 guardband（按 Cpk 目标收紧到 1.33 对应的位置），而不是拍脑袋改限值。',
-        'VOH is nominally 2.9 V with σ = 0.05 V, so a 2.85 V floor leaves only 1σ and about 16% of good parts fail as Bin 4. The 12.6 mA IDD ceiling lands right on the median, so roughly half of good parts fail as Bin 5. Overkill explodes while underkill stays near zero—limits that are too tight. Restore 2.4 V, 15 mA and 100 MHz per the datasheet and test spec; if you need margin, use a guardband derived from a Cpk target (e.g. 1.33) rather than guessing.',
+        'VOH 的真实均值约 2.87V、σ 约 0.05V，下限抬到 2.85V 只比均值低 0.3σ，约 38% 的好品被判 Bin 4；IDD 均值约 12.0mA、σ 约 0.8mA，上限 12.6mA 在均值上方 0.75σ，约 23% 的好品 IDD 超限（流片统计里 Bin 5 占约 14%，因为 VOH 先测、不少 die 已在 Bin 4 停下）。限值卡在分布内部，过杀率飙升而漏检率极低，是典型的「限值过严」——这类失效复测也过不了，因为读数本来就在规格内。正确处置：按 datasheet/测试规范恢复 2.4V、15mA、100MHz，如需留余量应使用 guardband（按 Cpk 目标收紧到 1.33 对应的位置），而不是拍脑袋改限值。',
+        'Measured VOH mean is about 2.87 V with σ about 0.05 V, so a 2.85 V floor sits only 0.3σ below the mean and about 38% of good parts fail as Bin 4. IDD mean is about 12.0 mA with σ about 0.8 mA, so the 12.6 mA ceiling is 0.75σ above the mean and about 23% of good parts exceed it (Bin 5 ends up around 14% because VOH is tested first and many dice already stopped at Bin 4). The limits sit inside the distribution: overkill explodes while underkill stays near zero—limits that are too tight. These failures do not pass on retest, because the readings are inside spec. Restore 2.4 V, 15 mA and 100 MHz per the datasheet and test spec; if you need margin, use a guardband derived from a Cpk target (e.g. 1.33) rather than guessing.',
       ),
     },
     'limit-loose': {
       name: loc('③ 限值过松', '③ Limits set too loose'),
       tag: 'Loose limits',
       brief: loc(
-        '为了冲良率，有人把 VOH 下限放到 2.0V、VOL 上限放到 0.65V、IDD 上限放到 18mA、Fmax 下限放到 88MHz。良率一下到 99.9%，但客户陆续反馈上板后时序和功耗异常。',
-        'To chase yield someone relaxed VOH to 2.0 V, VOL to 0.65 V, IDD to 18 mA and Fmax to 88 MHz. Yield jumped to 99.9%, but customers started reporting timing and power problems on the board.',
+        '为了冲良率，有人把 VOH 下限放到 2.0V、VOL 上限放到 0.65V、IDD 上限放到 18mA、Fmax 下限放到 88MHz。良率升到约 93%（基线约 91%，提升有限），但客户陆续反馈上板后时序和功耗异常。',
+        'To chase yield someone relaxed VOH to 2.0 V, VOL to 0.65 V, IDD to 18 mA and Fmax to 88 MHz. Yield rose only to about 93% (baseline about 91%), yet customers started reporting timing and power problems on the board.',
       ),
       task: loc('判断为什么「良率很高」反而是问题，并选出正确处置。', 'Explain why the high yield is itself the problem, and pick the right action.'),
       describe: loc(
@@ -405,13 +405,13 @@ export const S = {
       name: loc('⑤ 探针逐渐脏污', '⑤ Probe contamination build-up'),
       tag: 'Probe drift',
       brief: loc(
-        '连续跑一整片 wafer，前面几百颗良率正常，越往后 Bin 4 越多，整批良率比上一批低 4 个点。清洁探针后立刻恢复正常。',
-        'Running a full wafer: the first few hundred dice are fine, then Bin 4 climbs, and lot yield ends 4 points below the previous lot. Cleaning the probe fixes it immediately.',
+        '连续跑一整片 wafer，前面几百颗良率正常，越往后 Bin 4 越多，整批良率只剩约 21%（比正常批低约 70 个点）。清洁探针后立刻恢复正常。',
+        'Running a full wafer: the first few hundred dice are fine, then Bin 4 climbs, and lot yield ends near 21%—about 70 points below a normal lot. Cleaning the probe fixes it immediately.',
       ),
       task: loc('判断这种「随测试序号变差」的现象根因，并选出长期对策。', 'Diagnose the “worse as it runs” pattern and pick the long-term fix.'),
       describe: loc(
-        '接触电阻从 6Ω 线性漂移到 156Ω（整个 lot）',
-        'Contact resistance drifts linearly from 6 Ω to 156 Ω across the lot',
+        '接触电阻从 6Ω 起随测试进度线性漂移，末颗达到 156Ω',
+        'Contact resistance starts at 6 Ω and drifts linearly with test progress, reaching 156 Ω on the last die',
       ),
       hint: loc(
         '看良率随测试序号/wafer 的趋势线，以及 VOH/VOL 的失效是否随时间累积。注意接触电阻是随落针次数增长的。',

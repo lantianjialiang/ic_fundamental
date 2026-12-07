@@ -51,7 +51,7 @@ export function LotStats({ summary, testNum, onPickTest }: Props) {
   const hx = (v: number) => 40 + ((v - hist.from) / (hist.to - hist.from)) * 420
   const binW = 420 / HIST_BINS
   const barW = BW / Math.max(1, summary.hardBins.length)
-  const limitText = `${test.lo === null ? t(S.statNoLimit) : test.lo}  …  ${test.hi === null ? t(S.statNoLimit) : test.hi}`
+  const limitText = `${test.lo === null ? t(S.statNoLimit) : fmt(test.lo, 3)}  …  ${test.hi === null ? t(S.statNoLimit) : fmt(test.hi, 3)}`
 
   return (
     <div className="gen-stats">

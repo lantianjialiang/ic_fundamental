@@ -105,7 +105,7 @@ export function MemCoveragePage({ moduleId, onModuleChange }: Props) {
                 <text x="68" y="77">{t(loc('投入', 'Inputs'))}</text><text x="68" y="97">1,000</text>
                 <text x="233" y="43">{t(loc('检出', 'Detected'))}</text><text x="233" y="63">{(1000 * (1 - result.testYield)).toFixed(2)}</text>
                 <text x="233" y="112">{t(loc('通过', 'Passed'))}</text><text x="233" y="132">{(1000 * result.testYield).toFixed(2)}</text>
-                <text x="351" y="112">{t(loc('其中漏检', 'With escapes'))}</text><text x="351" y="132">{(result.testYield * result.ppm / 1000).toFixed(2)}</text>
+                <text x="351" y="112">{t(loc('其中漏检', 'With escapes'))}</text><text x="351" y="132">{(result.ppm / 1000).toFixed(2)}</text>
               </g>
             </svg>
             <figcaption>{t(loc('覆盖率是检出的故障类型占注入故障类型的比例。将它当成每个 Poisson 缺陷独立被检出的概率 c 后，通过率以投入为分母，漏检 PPM 以通过品为分母。',
@@ -113,7 +113,7 @@ export function MemCoveragePage({ moduleId, onModuleChange }: Props) {
             <Readout items={[
               { label: loc('投入中通过的比例', 'Passing fraction of all inputs'), value: `e^(−λc) ≈ e^(−${result.lambda} × ${result.coverage.toFixed(3)}) ≈ ${(100 * result.testYield).toFixed(2)}%` },
               { label: loc('每百万通过品中的漏检', 'Escapes per million passing devices'),
-                value: `[1 − e^(−${result.lambda} × (1 − ${result.coverage.toFixed(3)}))] × 10⁶ ≈ ${Math.round(result.ppm)} ppm` },
+                value: `[1 − e^(−${result.lambda} × (1 − ${result.coverage.toFixed(3)}))] / e^(−${result.lambda} × ${result.coverage.toFixed(3)}) × 10⁶ ≈ ${Math.round(result.ppm)} ppm` },
             ]} />
           </figure>
         </div>

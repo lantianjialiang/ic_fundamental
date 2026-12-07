@@ -19,15 +19,15 @@ const INSERTS = [
 
 const QUIZ = [
   { id: 'q1', prompt: loc('无 KGD 时 8 层 0.9 × 基底 0.95 × 键合 0.97？', 'No KGD: 8×0.9 × base 0.95 × bond 0.97?'), options: [
-    { id: 'a', text: loc('约 0.397', 'About 0.397') },
+    { id: 'a', text: loc('约 0.321', 'About 0.321') },
     { id: 'b', text: loc('0.90', '0.90') },
     { id: 'c', text: loc('0.97', '0.97') },
-  ], answer: 'a', explain: loc('0.9^8×0.95×0.97≈0.3967。', '0.9^8×0.95×0.97≈0.3967.') },
+  ], answer: 'a', explain: loc('0.9^8×0.95×0.97^8≈0.3205：8 层之间有 8 次键合，与 apkStack 同口径。', '0.9^8×0.95×0.97^8≈0.3205: eight layers mean eight bonds, matching apkStack.') },
   { id: 'q2', prompt: loc('DRAM KGD c=0.99 后的堆栈良率？', 'Stack yield after DRAM KGD at c=0.99?'), options: [
     { id: 'a', text: loc('仍约 0.40', 'Still about 0.40') },
-    { id: 'b', text: loc('约 0.913', 'About 0.913') },
+    { id: 'b', text: loc('约 0.738', 'About 0.738') },
     { id: 'c', text: loc('1.00', '1.00') },
-  ], answer: 'b', explain: loc('knownGoodProb(0.9,0.99)^8×0.95×0.97≈0.9133。', 'knownGoodProb(0.9,0.99)^8×0.95×0.97≈0.9133.') },
+  ], answer: 'b', explain: loc('knownGoodProb(0.9,0.99)^8×0.95×0.97^8≈0.7380。', 'knownGoodProb(0.9,0.99)^8×0.95×0.97^8≈0.7380.') },
   { id: 'q3', prompt: loc('每一步都测最安全吗？', 'Is testing at every step the safest cheap option?'), options: [
     { id: 'a', text: loc('是，永远最便宜', 'Yes; always cheapest') },
     { id: 'b', text: loc('不是：测试成本会堆起来，要和报废比', 'No: test cost stacks up and must be compared with scrap') },
@@ -70,8 +70,8 @@ export function ApkFlowPage({ moduleId, onModuleChange }: { moduleId: ModuleId; 
   const [cov, setCov] = useState(0.9)
   const [testCost, setTestCost] = useState(8)
   const ins = INSERTS.find((item) => item.id === insId) ?? INSERTS[0]
-  const yBare = 0.9 ** 8 * 0.95 * 0.97
-  const yKgd = knownGoodProb(0.9, cov) ** 8 * 0.95 * 0.97
+  const yBare = 0.9 ** 8 * 0.95 * 0.97 ** 8
+  const yKgd = knownGoodProb(0.9, cov) ** 8 * 0.95 * 0.97 ** 8
   const stackY = kgdOn ? yKgd : yBare
   const nodes = [
     { name: 'dram', yield: kgdOn ? knownGoodProb(0.9, cov) : 0.9, stepCost: 20, testCost: kgdOn ? testCost : 0 },
@@ -137,7 +137,7 @@ export function ApkFlowPage({ moduleId, onModuleChange }: { moduleId: ModuleId; 
             <ApkInsertFig stage={insId} />
             <figcaption>{t(ins.text)}</figcaption>
           </figure>
-          <p>{t(loc('不做裸片分选时，8 层 DRAM 按 0.9 连乘，再乘基底 0.95 和键合 0.97。层数在指数上，所以掉得很快。', 'Without die sort, eight DRAM layers multiply 0.9, then the base 0.95 and the bond 0.97. The layer count is an exponent, so the yield falls fast.'))}</p>
+          <p>{t(loc('不做裸片分选时，8 层 DRAM 按 0.9 连乘，再乘基底 0.95；8 层之间有 8 次键合，每次 0.97，也要连乘。层数在指数上，所以掉得很快。', 'Without die sort, eight DRAM layers multiply 0.9 and the base 0.95; eight bonds at 0.97 each multiply in too. The layer count is an exponent, so the yield falls fast.'))}</p>
           <p>{t(loc('裸片分选之后，每一层用 P(好|通过) 代替 0.9。覆盖率越高，漏进堆栈的坏片越少。堆栈测试（KGS）是贴上贵的 GPU 之前，经基底 die 再确认一次。', 'After die sort, each layer uses P(good|pass) instead of 0.9. Higher coverage lets fewer bad dies into the stack. The stack test (KGS) checks once more through the base die, before the expensive GPU is attached.'))}</p>
           <p>{t(loc('每多插一次测试，测试成本就叠上去；每少插一次，坏片就带着后面已经做过的 GPU 和中介层报废。两边要一起看。', 'Every extra test adds test cost. Every test you skip lets a bad die scrap the GPU and interposer already built behind it. Both sides have to be read together.'))}</p>
         </div>
@@ -150,7 +150,7 @@ export function ApkFlowPage({ moduleId, onModuleChange }: { moduleId: ModuleId; 
               {t(loc('启用裸片分选', 'Enable die sort'))}
             </label>
             <Readout items={[{ label: loc('你看到的堆栈良率', 'Stack yield you are reading'), value: (kgdOn ? yKgd : yBare).toFixed(4) }]} />
-            <After show={bareHit.hit} text={loc('关掉分选后，0.9 的 8 次方 × 0.95 × 0.97 ≈ 0.397。八层各自 90%，乘完只剩四成左右。', 'With sort off, 0.9 to the 8th × 0.95 × 0.97 ≈ 0.397. Eight layers at 90% each leave only about four tenths.')} />
+            <After show={bareHit.hit} text={loc('关掉分选后，0.9 的 8 次方 × 0.95 × 0.97 的 8 次方 ≈ 0.321。八层各自 90%，再算上 8 次键合，乘完只剩三成出头。', 'With sort off, 0.9 to the 8th × 0.95 × 0.97 to the 8th ≈ 0.321. Eight layers at 90% each plus eight bonds leave only about three tenths.')} />
           </Drill>
           <Drill n={2} title={taskKgd}>
             <Knob label={loc('覆盖率', 'Coverage')} value={cov} unit="" min={0.9} max={0.99} step={0.01} onChange={setCov} />
@@ -159,7 +159,7 @@ export function ApkFlowPage({ moduleId, onModuleChange }: { moduleId: ModuleId; 
               {t(loc('启用裸片分选', 'Enable die sort'))}
             </label>
             <Readout items={[{ label: loc('分选后的堆栈良率', 'Stack yield after sort'), value: yKgd.toFixed(4) }]} />
-            <After show={kgdHit.hit} text={loc('覆盖率 0.99 时，单层“通过且是好的”约 0.9989，8 次方之后再乘 0.95 和 0.97，堆栈约 0.913。和没分选的 0.397 比，差在那些没被放进来的坏片。', 'At coverage 0.99, one layer’s “passed and good” is about 0.9989. To the 8th power, times 0.95 and 0.97, the stack is about 0.913. Against 0.397 with no sort, the gap is the bad dies that were not placed.')} />
+            <After show={kgdHit.hit} text={loc('覆盖率 0.99 时，单层“通过且是好的”约 0.9989，8 次方之后再乘 0.95 和 0.97 的 8 次方，堆栈约 0.738。和没分选的 0.321 比，差在那些没被放进来的坏片。', 'At coverage 0.99, one layer’s “passed and good” is about 0.9989. To the 8th power, times 0.95 and 0.97 to the 8th, the stack is about 0.738. Against 0.321 with no sort, the gap is the bad dies that were not placed.')} />
           </Drill>
           <Drill n={3} title={taskKgs}>
             <label>
@@ -200,7 +200,7 @@ export function ApkFlowPage({ moduleId, onModuleChange }: { moduleId: ModuleId; 
       ]}
       takeaway={[
         loc('晚发现会报废 GPU 和中介层；KGD/KGS 把缺陷挡在贴装之前。', 'A late find scraps the GPU and interposer; KGD/KGS stop the defect before attach.'),
-        loc('0.9^8×0.95×0.97≈0.397；加上 c=0.99 的 KGD 后约 0.913。', '0.9^8×0.95×0.97≈0.397; with KGD at c=0.99 it is about 0.913.'),
+        loc('0.9^8×0.95×0.97^8≈0.321；加上 c=0.99 的 KGD 后约 0.738。键合次数按 apkStack 的 n−1 次口径。', '0.9^8×0.95×0.97^8≈0.321; with KGD at c=0.99 it is about 0.738. Bond count follows apkStack’s n−1 rule.'),
       ]}
       quiz={QUIZ}
     />
