@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocale } from '../i18n/LocaleContext'
 import { ui } from '../i18n/ui'
 import { MODULE_IDS, type ModuleId } from '../modules/catalog'
@@ -19,6 +19,12 @@ type LabShellProps = {
   children: ReactNode
 }
 
+/**
+ * 顶栏收起状态。每课是独立组件，切课会重新挂载，所以状态放在模块作用域里：
+ * 一次访问期间沿用用户的选择，整页刷新后回到默认的「收起」。
+ */
+let headerCollapsed = true
+
 export function LabShell({
   moduleId,
   onModuleChange,
@@ -34,6 +40,13 @@ export function LabShell({
   const activeRef = useRef<HTMLButtonElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const progress = useProgress()
+  // 顶栏默认收起，把高度让给正文；用户展开后切课保持展开，不再自动收起
+  const [collapsed, setCollapsed] = useState(headerCollapsed)
+  const toggleHeader = () => {
+    const next = !collapsed
+    headerCollapsed = next
+    setCollapsed(next)
+  }
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -76,7 +89,14 @@ export function LabShell({
 
   return (
     <div ref={rootRef} className={`lab${scroll ? ' lab--scroll' : ''}`}>
-      <LabHeader title={`${lessonCode(moduleId)} · ${title}`} goal={goal} nav={nav} />
+      <LabHeader
+        title={`${lessonCode(moduleId)} · ${title}`}
+        goal={goal}
+        nav={nav}
+        collapsible
+        collapsed={collapsed}
+        onToggle={toggleHeader}
+      />
       {children}
       {footer}
       <Copyright page={`${lessonCode(moduleId)} · ${title}`} />

@@ -11,6 +11,7 @@ The main line follows the textbook *The Fundamentals of Digital Semiconductor Te
 ## What you can do
 
 - **Learn by track**: Pick a track on the home page, then open individual lessons. Tracks that are live are ready to study; tracks not yet built show their syllabus first.
+- **Compact lesson header**: Inside a lesson the header folds into one slim bar with the lesson code and title, leaving the height to the content. “展开 / Show” on the right restores the title, goal, theme and language switches and the lesson list; the choice is kept while you switch lessons, and a page reload starts folded again.
 - **Interactive visuals**: PMU clamping, Shmoo, Scan flush/shift, latch-up flow, vector pipeline, debug mini-games, and 3D DUT ↔ ATE connections (FT / CP).
 - **In-lesson quizzes**: Review questions at the end of each lesson; you get immediate right/wrong feedback and explanations.
 - **中文 / English**: Switch in the header; default is Chinese, with full English copy. Choice is stored in `localStorage` under `ic-lab-locale`.

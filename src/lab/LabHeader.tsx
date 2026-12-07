@@ -9,13 +9,61 @@ type LabHeaderProps = {
   nav?: ReactNode
   /** 首页：显示大号站点图标和名称 */
   brand?: boolean
+  /** 课程页：顶栏可收起，收起后只留一条窄条，正文让出空间 */
+  collapsible?: boolean
+  collapsed?: boolean
+  onToggle?: () => void
 }
 
 const LOGO = `${import.meta.env.BASE_URL}favicon.svg`
 
-export function LabHeader({ title, goal, nav, brand }: LabHeaderProps) {
+function Chevron({ up }: { up?: boolean }) {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 10 10"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ transform: up ? 'rotate(180deg)' : undefined }}
+    >
+      <path d="M2 3.5 5 6.5 8 3.5" />
+    </svg>
+  )
+}
+
+export function LabHeader({ title, goal, nav, brand, collapsible, collapsed, onToggle }: LabHeaderProps) {
   const { locale, setLocale, t } = useLocale()
   const { theme, setTheme } = useTheme()
+
+  // 收起态：一行窄条，只留「在哪一课」和展开入口
+  if (collapsible && collapsed) {
+    return (
+      <header className="lab__header lab__header--collapsed">
+        <a className="lab__eyebrow" href="#/">
+          <img src={LOGO} alt="" width="16" height="16" />
+          {t(ui.labName)}
+        </a>
+        <span className="lab__compact-title" title={title}>
+          {title}
+        </span>
+        <button
+          type="button"
+          className="lab__header-toggle"
+          onClick={onToggle}
+          aria-expanded={false}
+          title={t(ui.headerShowHint)}
+        >
+          {t(ui.headerShow)}
+          <Chevron />
+        </button>
+      </header>
+    )
+  }
 
   return (
     <header className={`lab__header${brand ? ' lab__header--home' : ''}`}>
@@ -64,6 +112,18 @@ export function LabHeader({ title, goal, nav, brand }: LabHeaderProps) {
               {t(ui.langEn)}
             </button>
           </div>
+          {collapsible ? (
+            <button
+              type="button"
+              className="lab__header-toggle"
+              onClick={onToggle}
+              aria-expanded
+              title={t(ui.headerHideHint)}
+            >
+              {t(ui.headerHide)}
+              <Chevron up />
+            </button>
+          ) : null}
         </div>
       </div>
       {brand ? <p className="lab__tagline">{t(ui.labTagline)}</p> : <h1>{title}</h1>}

@@ -10,6 +10,10 @@ export const ui = {
   themeAria: loc('配色', 'Theme'),
   langAria: loc('语言', 'Language'),
   navAria: loc('课程目录', 'Lessons'),
+  headerShow: loc('展开', 'Show'),
+  headerHide: loc('收起', 'Hide'),
+  headerShowHint: loc('展开顶栏与课程目录', 'Show header and lesson list'),
+  headerHideHint: loc('收起顶栏，把空间让给正文', 'Hide header to give the page more room'),
   loading: loc('加载中…', 'Loading…'),
   copyright: loc('© 2026 lantianjialiang · MIT License', '© 2026 lantianjialiang · MIT License'),
   aiDisclaimer: loc(

@@ -172,6 +172,53 @@ body {
   background: var(--panel);
 }
 
+/* 课程页收起态：一行窄条，只留当前课程和展开按钮 */
+.lab__header--collapsed {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 28px;
+  min-height: 42px;
+}
+
+.lab__header--collapsed .lab__eyebrow {
+  margin-right: 0;
+  flex: none;
+}
+
+.lab__compact-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab__header-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lab__header-toggle:hover {
+  color: var(--text);
+  border-color: var(--line-2);
+  background: var(--card);
+}
+
 .lab__head-row {
   display: flex;
   flex-wrap: wrap;
@@ -945,6 +992,12 @@ body {
     padding-top: 8px;
   }
 
+  .lab__header--collapsed {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    min-height: 40px;
+  }
+
   .lab__header h1 {
     font-size: 18px;
   }
@@ -1027,6 +1080,16 @@ body {
 
   .lab__header h1 {
     font-size: 17px;
+  }
+
+  /* 窄屏收起态优先保证课程标题可读，站点名让位 */
+  .lab__header--collapsed .lab__eyebrow {
+    display: none;
+  }
+
+  .lab__header-toggle {
+    min-height: 30px;
+    padding: 4px 12px;
   }
 
   .sim-tabs {

@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-07-compact-header',
+    date: '2026-12-07',
+    title: loc('课程页顶栏默认收起', 'Compact lesson header'),
+    body: loc(
+      '进入课程后，顶栏收成一条窄条，只留「在哪一课」和展开按钮，正文多出一百多像素高度。点右上角「展开」恢复标题、简介、配色 / 语言开关和课程目录；展开后换课不会自动收起，刷新页面才回到收起态。首页和工具、术语表等页面不变。',
+      'Inside a lesson the header now folds into a single slim bar showing only the lesson name and a Show button, giving the page about a hundred extra pixels. Choose Show to bring back the title, goal, theme and language switches and the lesson list; once shown it stays open as you switch lessons, and only a page reload folds it again. The home, tools and glossary pages are unchanged.',
+    ),
+    lessons: [],
+  },
+  {
     id: '2026-12-07-knowledge-fixes',
     date: '2026-12-07',
     title: loc('知识内容校对与术语补充', 'Knowledge review fixes and glossary additions'),
