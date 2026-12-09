@@ -1,6 +1,7 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { useLocale } from '../i18n/LocaleContext'
 import { ui } from '../i18n/ui'
+import { loc } from '../i18n/locale'
 import { countDone, useProgress } from '../lab/progress'
 import { TRACKS, type TrackId, type TrackPageKind, lessonCode } from '../tracks/catalog'
 import { AppChrome } from './AppChrome'
@@ -51,6 +52,52 @@ const STEPS: Array<{ text: typeof ui.progress.step1; href: string }> = [
   { text: ui.progress.step3, href: '#/fund/fBasics' },
   { text: ui.progress.step4, href: '#/bench/vate' },
 ]
+
+const GAME_LEVELS = ['spec', 'bench', 'pattern', 'levels', 'current', 'delay', 'margin', 'flow'] as const
+const GAME_STORAGE = `ic-monk-ate-v2-${import.meta.env.DEV ? 'practice' : 'course'}`
+
+function readGameDone() {
+  try {
+    const raw = window.localStorage.getItem(GAME_STORAGE)
+    if (!raw) return 0
+    const data = JSON.parse(raw) as { items?: Record<string, { solved?: boolean } | undefined> }
+    return GAME_LEVELS.filter(
+      (level) => data.items?.[`${level}:0`]?.solved && data.items?.[`${level}:1`]?.solved,
+    ).length
+  } catch {
+    return 0
+  }
+}
+
+function GameCard() {
+  const { t } = useLocale()
+  const [done] = useState(readGameDone)
+  return (
+    <a className="home__card home__card--core home__card--hands-on" href="#/fundamental-game">
+      <span className="home__card-top">
+        <span className="home__card-title">
+          <span className="home__prefix">A</span>
+          <strong>{t(loc('ATE 实战闯关', 'ATE hands-on challenge'))}</strong>
+        </span>
+        <span className="home__badge is-ready">{t(ui.progress.trackTagHandsOn)}</span>
+      </span>
+      <p>
+        {t(loc(
+          '跟着一颗 74LS163A 从规格书走到分箱：PE、Function HW、DC、AC 与结业奖状。8 关 16 张工单。',
+          'Follow one 74LS163A from datasheet to binning: PE, Function HW, DC, AC and an award. 8 stages, 16 work orders.',
+        ))}
+      </p>
+      <span className="home__card-foot">
+        {done > 0
+          ? t(loc('已完成 {done}/8 关', 'Completed {done}/8 stages')).replace('{done}', String(done))
+          : t(loc('8 关 · 16 张工单', '8 stages · 16 work orders'))}
+      </span>
+      <span className="home__progress" aria-hidden="true">
+        <span style={{ width: `${(done / GAME_LEVELS.length) * 100}%` }} />
+      </span>
+    </a>
+  )
+}
 
 export function HomePage() {
   const { t } = useLocale()
@@ -126,6 +173,7 @@ export function HomePage() {
                 </a>
               )
             })}
+            {group.kind === 'core' ? <GameCard /> : null}
           </div>
         </section>
       ))}

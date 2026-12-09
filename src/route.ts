@@ -3,6 +3,7 @@ import { TRACKS, type TrackId, trackOfLesson } from './tracks/catalog'
 
 export type Screen =
   | { kind: 'home' }
+  | { kind: 'fundamental-game'; level?: string }
   | { kind: 'track'; track: TrackId }
   | { kind: 'lesson'; track: TrackId; moduleId: ModuleId }
   | { kind: 'tools'; toolId?: string }
@@ -25,6 +26,7 @@ const isEntryId = (value: string | undefined): value is string => !!value && /^[
 export function parseHash(hash: string): Screen {
   const [trackPart, lessonPart] = hash.replace(/^#\/?/, '').split('/')
   if (trackPart === 'tools') return isEntryId(lessonPart) ? { kind: 'tools', toolId: lessonPart } : { kind: 'tools' }
+  if (trackPart === 'fundamental-game') return { kind: 'fundamental-game', level: lessonPart || undefined }
   if (trackPart === 'glossary') return isEntryId(lessonPart) ? { kind: 'glossary', termId: lessonPart } : { kind: 'glossary' }
   if (trackPart === 'faq') return isEntryId(lessonPart) ? { kind: 'faq', faqId: lessonPart } : { kind: 'faq' }
   if (trackPart === 'changelog') return isEntryId(lessonPart) ? { kind: 'changelog', entryId: lessonPart } : { kind: 'changelog' }
@@ -36,6 +38,7 @@ export function parseHash(hash: string): Screen {
 
 export function screenHash(screen: Screen): string {
   if (screen.kind === 'home') return '#/'
+  if (screen.kind === 'fundamental-game') return screen.level ? `#/fundamental-game/${screen.level}` : '#/fundamental-game'
   if (screen.kind === 'tools') return screen.toolId ? `#/tools/${screen.toolId}` : '#/tools'
   if (screen.kind === 'glossary') return screen.termId ? `#/glossary/${screen.termId}` : '#/glossary'
   if (screen.kind === 'faq') return screen.faqId ? `#/faq/${screen.faqId}` : '#/faq'

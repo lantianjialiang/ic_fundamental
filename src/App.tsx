@@ -30,6 +30,7 @@ const ToolsPage = page<ToolsPageProps>(() => import('./tools/ToolsPage'), 'Tools
 const GlossaryPage = page<GlossaryPageProps>(() => import('./glossary/GlossaryPage'), 'GlossaryPage')
 const FaqPage = page<FaqPageProps>(() => import('./faq/FaqPage'), 'FaqPage')
 const ChangelogPage = page<ChangelogPageProps>(() => import('./changelog/ChangelogPage'), 'ChangelogPage')
+const FundamentalGame = page<{ level?: string; onHome: () => void }>(() => import('./fundamental-game/GamePage'), 'GamePage')
 const LESSONS: Record<Exclude<ModuleId, 'intro'>, ComponentType<LessonProps>> = {
   pIndustry: page(() => import('./modules/prep/PrepIndustryPage'), 'PrepIndustryPage'),
   pHistory: page(() => import('./modules/prep/PrepHistoryPage'), 'PrepHistoryPage'),
@@ -253,7 +254,9 @@ function AppScreen({ screen, setScreenState }: { screen: Screen; setScreenState:
       ? `lesson:${screen.moduleId}`
       : screen.kind === 'track'
         ? `track:${screen.track}`
-        : screen.kind
+        : screen.kind === 'fundamental-game'
+          ? 'fundamental-game:' + (screen.level ?? '')
+          : screen.kind
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [scrollKey])
@@ -289,6 +292,12 @@ function AppScreen({ screen, setScreenState }: { screen: Screen; setScreenState:
 
   if (screen.kind === 'home') {
     return <HomePage />
+  }
+
+  if (screen.kind === 'fundamental-game') {
+    return <Suspense fallback={<Loading />}>
+      <FundamentalGame level={screen.level} onHome={() => setScreen({ kind: 'home' })} />
+    </Suspense>
   }
 
   if (screen.kind === 'tools') {

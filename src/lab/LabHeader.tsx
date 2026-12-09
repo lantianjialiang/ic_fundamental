@@ -13,6 +13,8 @@ type LabHeaderProps = {
   collapsible?: boolean
   collapsed?: boolean
   onToggle?: () => void
+  /** 收起态窄条里，标题右侧的附加信息（如进度） */
+  compact?: ReactNode
 }
 
 const LOGO = `${import.meta.env.BASE_URL}favicon.svg`
@@ -36,7 +38,7 @@ function Chevron({ up }: { up?: boolean }) {
   )
 }
 
-export function LabHeader({ title, goal, nav, brand, collapsible, collapsed, onToggle }: LabHeaderProps) {
+export function LabHeader({ title, goal, nav, brand, collapsible, collapsed, onToggle, compact }: LabHeaderProps) {
   const { locale, setLocale, t } = useLocale()
   const { theme, setTheme } = useTheme()
 
@@ -51,6 +53,7 @@ export function LabHeader({ title, goal, nav, brand, collapsible, collapsed, onT
         <span className="lab__compact-title" title={title}>
           {title}
         </span>
+        {compact}
         <button
           type="button"
           className="lab__header-toggle"
