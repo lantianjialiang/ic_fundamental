@@ -32,6 +32,8 @@ import {
   type Progress,
 } from './model'
 import { BenchPanel, BusRow, DataRows, GaugeView, ShmooView, Waveform } from './visuals'
+import { Primer } from './primer'
+import { EXPLAIN, type TaskExplain } from './explain'
 import './game.css'
 
 const practice = import.meta.env.DEV
@@ -339,6 +341,8 @@ function StageView({
           </Alert>
         )}
 
+        <Primer level={level} />
+
         <div className="fg-works">
           {tasks.map((task, index) => (
             <WorkOrder
@@ -391,6 +395,7 @@ function WorkOrder({
   const { t } = useLocale()
   const key = itemKey(level, index)
   const item = progress.items[key] ?? emptyItem()
+  const explain = EXPLAIN[key]
   const [run, setRun] = useState<Run | null>(() => (item.solved ? task.run(item.draft) : null))
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -481,7 +486,7 @@ function WorkOrder({
             )}
             {!solved && (
               <span className="fg-actions__hint">
-                {t(loc('运行不扣分；判定与解析在工单完成后给出。', 'Running is free; the verdict and reasoning appear after the work order is complete.'))}
+                {t(loc('运行不扣分；没通过时会指出哪一类条件没成立，完整解析在通过后给出。', 'Running is free. When it does not pass you get a pointer to which kind of condition is unmet; the full reasoning appears once the work order is complete.'))}
               </span>
             )}
             {solved && (
@@ -493,6 +498,8 @@ function WorkOrder({
             )}
           </div>
         </form>
+
+        {run && !solved ? <Diagnosis task={task} draft={item.draft} explain={explain} /> : null}
 
         {progress.explain && (
           <div className="fg-explain-block">
@@ -526,7 +533,7 @@ function WorkOrder({
               </div>
             )}
 
-            {open && canSee && <Explanation task={task} />}
+            {open && canSee && <Explanation task={task} explain={explain} />}
           </div>
         )}
       </div>
@@ -563,7 +570,47 @@ function WorkOrder({
   )
 }
 
-function Explanation({ task }: { task: Task }) {
+function Diagnosis({
+  task,
+  draft,
+  explain,
+}: {
+  task: Task
+  draft: Record<string, string>
+  explain?: TaskExplain
+}) {
+  const { t } = useLocale()
+  if (!explain) return null
+  const rows = task.fields
+    .filter((field) => (draft[field.id] ?? '') !== (task.answer[field.id] ?? ''))
+    .map((field) => ({ field, text: explain.fields[field.id]?.nudge }))
+    .filter((row): row is { field: Task['fields'][number]; text: NonNullable<TaskExplain['fields'][string]>['nudge'] } => Boolean(row.text))
+  if (rows.length === 0) return null
+
+  return (
+    <section className="fg-diag" aria-label={t(loc('未通过的条件', 'Unmet conditions'))}>
+      <h4>{t(loc('还差这几项条件', 'These conditions are not met yet'))}</h4>
+      <ul>
+        {rows.map((row) => (
+          <li key={row.field.id}>
+            <b>{t(row.field.label)}</b>
+            <span>{t(row.text)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="fg-diag__hint">
+        {t(
+          loc(
+            '这里只告诉你哪一类条件没成立、为什么必须成立，不给答案；完整解析在工单通过后给出。',
+            'This only says which kind of condition is unmet and why it must hold; it never gives the answer. The full reasoning appears once the work order passes.',
+          ),
+        )}
+      </p>
+    </section>
+  )
+}
+
+function Explanation({ task, explain }: { task: Task; explain?: TaskExplain }) {
   const { t } = useLocale()
   return (
     <section className="fg-explain">
@@ -577,6 +624,28 @@ function Explanation({ task }: { task: Task }) {
           </div>
         ))}
       </dl>
+      {explain ? (
+        <>
+          <h5>{t(loc('每个空为什么这么选', 'Why each answer is what it is'))}</h5>
+          <ul className="fg-why">
+            {task.fields.map((field) => {
+              const note = explain.fields[field.id]
+              return note ? (
+                <li key={field.id}>
+                  <b>{t(field.label)}</b>
+                  <span>{t(note.why)}</span>
+                </li>
+              ) : null
+            })}
+          </ul>
+          <h5>{t(loc('常见错法', 'Common mistakes'))}</h5>
+          <ul className="fg-pitfalls">
+            {explain.pitfalls.map((item) => (
+              <li key={item.zh}>{t(item)}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <p className="fg-source">{task.source}</p>
     </section>
   )

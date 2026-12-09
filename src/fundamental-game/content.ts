@@ -205,8 +205,8 @@ const specLesson: Lesson = {
       code: `W1-0${variant + 5}`,
       title: loc('把规格行翻译成程序对象', 'Map a spec row to a program object'),
       scene: loc(
-        `工单要求把 ${row.sym} 这一行写进测试程序。先确认它来自哪张表，再决定放进 Levels、Limits 还是 Timing。`,
-        `The ticket asks you to put the ${row.sym} row into the test program. Identify its table, then decide whether it belongs in levels, limits or timing.`,
+        `工单要求把 ${row.sym} 这一行写进测试程序。先确认它出自规格书的哪张表（这是出处），再决定写进程序的 Levels、Limits 还是 Timing（这是程序对象）。出处和程序对象是两个不同问题：时间参数出自「开关特性」表，但写进程序归 Timing。`,
+        `The ticket asks you to put the ${row.sym} row into the test program. First name the datasheet table it comes from (its source), then decide whether it goes into Levels, Limits or Timing (the program object). Source table and program object are two different questions: a time parameter comes from the Switching Characteristics table but is written into the Timing object.`,
       ),
       spec: {
         title: loc('规格行', 'Spec row'),
@@ -221,10 +221,10 @@ const specLesson: Lesson = {
         ),
       },
       fields: [
-        field('table', loc('这张表是', 'Source table'), [
+        field('table', loc('出自规格书的哪张表', 'Which datasheet table'), [
           opt('rec', loc('推荐工作条件', 'Recommended operating conditions')),
           opt('elec', loc('电特性', 'Electrical characteristics')),
-          opt('switch', loc('开关特性', 'Switching characteristics')),
+          opt('switch', loc('开关特性（交流参数）', 'Switching characteristics (AC)')),
         ]),
         field('object', loc('程序对象', 'Program object'), [
           opt('levels', loc('驱动电平 Levels', 'Driver levels')),
@@ -250,7 +250,7 @@ const specLesson: Lesson = {
           : row.sym === 'VOH'
             ? loc('VOH 是输出高电平下限，必须带规定负载才成立。', 'VOH is the output-high floor and only holds with the specified load.')
             : row.sym === 'tPLH'
-              ? loc('tPLH 是开关特性里的传播延时上限，属于 Timing / AC 判定。', 'tPLH is a switching-characteristics delay limit, so it belongs to timing / AC screening.')
+              ? loc('tPLH 虽然是时间量，但「出自哪张表」问的是规格书的章节：SN74LS163A 把 tPLH / tPHL / tSU / tH 这些交流参数统一收在「Switching Characteristics（开关特性）」表里，所以出处选开关特性；「时间」描述的是参数类型，对应到程序里才是 Timing 对象。两栏问的不是一回事。', 'tPLH is a time quantity, but "which table" asks about the datasheet section: the SN74LS163A groups AC parameters such as tPLH / tPHL / tSU / tH under "Switching Characteristics", so the source is switching characteristics. "Time" describes the parameter type, which maps to the Timing object in the program. The two fields ask different things.')
               : loc('IIL 是输入低电平漏电，带符号的下限，不是正电流上限。', 'IIL is input leakage with a signed lower limit, not a positive current ceiling.'),
         loc(
           ' VCC 工作范围始终先取 4.75–5.25 V，再看具体测项的条件列。',

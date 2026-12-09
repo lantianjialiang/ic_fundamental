@@ -104,8 +104,10 @@
 
 .fg-ring {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 150px;
   height: 150px;
   flex: 0 0 auto;
@@ -1593,4 +1595,440 @@ a.fg-card:hover {
   .fg-ring__value {
     transition: none;
   }
+}
+
+/* ---------- 闯关前讲解区 ---------- */
+
+.fg-primer {
+  margin: 0 0 22px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+}
+
+.fg-primer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.fg-primer__head h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.fg-primer__lead {
+  max-width: 74ch;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.fg-primer__head .fg-btn {
+  flex: 0 0 auto;
+}
+
+.fg-primer__body {
+  margin-top: 14px;
+}
+
+.fg-prim h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.fg-prim h3:first-child {
+  margin-top: 0;
+}
+
+.fg-prim__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fg-prim__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.fg-prim__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fg-prim__table caption {
+  margin-bottom: 6px;
+  color: var(--dim);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.fg-prim__table th,
+.fg-prim__table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.fg-prim__table thead th {
+  border-bottom-color: var(--line);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.fg-prim__table--tight th,
+.fg-prim__table--tight td {
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.fg-prim__table--tight td:first-child,
+.fg-prim__table--tight th:first-child {
+  text-align: left;
+}
+
+.fg-prim__table td.is-on {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.fg-prim__num,
+.fg-prim__mono {
+  font-family: var(--mono);
+  color: var(--text-2);
+}
+
+.fg-prim__switches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fg-switchbtn {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fg-switchbtn b {
+  font: 600 12px var(--mono);
+  color: var(--text);
+}
+
+.fg-switchbtn span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.fg-switchbtn small {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.fg-switchbtn.is-on {
+  border-color: var(--gold-line);
+  background: var(--gold-bg);
+}
+
+.fg-switchbtn.is-on span {
+  color: var(--gold);
+}
+
+.fg-prim__notes {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.fg-prim__notes li {
+  padding: 8px 10px;
+  border-left: 3px solid var(--line-2);
+  border-radius: 0 8px 8px 0;
+  background: var(--well);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.fg-prim__notes li.is-bad {
+  border-left-color: var(--red);
+  color: var(--red-2);
+}
+
+.fg-prim__notes li.is-warn {
+  border-left-color: var(--gold);
+}
+
+.fg-prim__notes li.is-ok {
+  border-left-color: var(--green);
+}
+
+.fg-prim__facts {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.fg-prim__facts > div {
+  display: grid;
+  grid-template-columns: minmax(80px, auto) minmax(0, 1fr);
+  gap: 12px;
+  font-size: 12px;
+}
+
+.fg-prim__facts dt {
+  color: var(--muted);
+}
+
+.fg-prim__facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.fg-prim__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fg-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fg-step b {
+  font: 600 10.5px var(--mono);
+  color: var(--muted);
+}
+
+.fg-step.is-active {
+  border-color: var(--blue);
+  background: var(--blue-bg);
+  color: var(--text);
+}
+
+.fg-prim__stepnote {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-2);
+}
+
+.fg-prim__stepnote p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+/* 链路图里的方框与箭头 */
+
+.fg-blk {
+  cursor: pointer;
+}
+
+.fg-blk rect {
+  fill: var(--fig-box);
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  transition: stroke 0.12s ease, fill 0.12s ease;
+}
+
+.fg-blk:hover rect {
+  stroke: var(--gold-line);
+}
+
+.fg-blk.is-on rect {
+  fill: var(--gold-bg);
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.fg-blk text {
+  fill: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.fg-blk text.is-dim {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.fg-arrow path {
+  fill: none;
+  stroke: var(--blue-line);
+  stroke-width: 1.6;
+}
+
+.fg-arrow text.is-label {
+  fill: var(--sky);
+  font-size: 10.5px;
+}
+
+@media (max-width: 1080px) {
+  .fg-prim__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fg-primer__head {
+    flex-direction: column;
+  }
+}
+
+.fg-prim__fig {
+  max-width: 880px;
+  margin: 0 0 16px;
+}
+
+.fg-prim__fig .term-fig__svg {
+  background: var(--well);
+}
+
+.fg-arrow polygon {
+  fill: var(--blue-line);
+}
+
+.fg-arrow text.is-label {
+  paint-order: stroke;
+  stroke: var(--well);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* ---------- 未通过时的方向性诊断 ---------- */
+
+.fg-diag {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+  background: var(--gold-bg);
+}
+
+.fg-diag h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.fg-diag ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fg-diag li {
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.fg-diag li b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fg-diag li span {
+  color: var(--text-2);
+}
+
+.fg-diag__hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+/* ---------- 解析里的逐字段理由与常见错法 ---------- */
+
+.fg-explain h5 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.fg-why {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fg-why li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  background: var(--well);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.fg-why li b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fg-why li span {
+  color: var(--text-2);
+}
+
+.fg-pitfalls {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-2);
 }

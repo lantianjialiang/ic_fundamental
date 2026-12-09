@@ -16,6 +16,46 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-09-spec-table-clarify',
+    date: '2026-12-09',
+    title: loc('核对全部答案，澄清"出处表"与"程序对象"', 'Audited every answer and clarified source table vs program object'),
+    body: loc(
+      '逐题核对了八关全部 64 道题的标准答案：所有答案都在选项内、都能通过判分、四个变体无矛盾，数值与 DM74LS163A 规格表一致。针对 W1-07 的疑问，把字段名「这张表是」改成「出自规格书的哪张表」，选项注明「开关特性（交流参数）」，并在场景和解析里讲清两栏的区别：tPLH 是时间量，但 SN74LS163A 把 tPLH / tPHL / tSU / tH 都收在「Switching Characteristics（开关特性）」表里，所以出处选开关特性；写进程序才归 Timing 对象。出处和程序对象是两个不同问题。',
+      'Audited all 64 questions across eight stages: every answer is among the options, passes scoring, stays consistent across four variants, and matches the DM74LS163A tables. For W1-07, the field "Source table" now reads "Which datasheet table", the option is labelled "Switching characteristics (AC)", and the scene and explanation spell out the distinction: tPLH is a time quantity, but the SN74LS163A groups tPLH / tPHL / tSU / tH under Switching Characteristics, so the source is that table while the program object is Timing. Source table and program object are two different questions.',
+    ),
+    lessons: [],
+  },
+  {
+    id: '2026-12-09-score-ring-layout',
+    date: '2026-12-09',
+    title: loc('修正首页成绩环的文字排版', 'Fixed the score ring text layout on the home page'),
+    body: loc(
+      '首页圆形成绩环里的「8/8」和「140/160 分」原先被 grid 隐式行上下拉开，分数贴着底环。改成 flex 纵向紧凑居中，两行文字一起落在圆环中心。',
+      'On the home page the "8/8" and "140/160 pts" inside the score ring were pushed apart by implicit grid rows, leaving the score hugging the bottom of the ring. They now use a tight flex column centred together inside the ring.',
+    ),
+    lessons: [],
+  },
+  {
+    id: '2026-12-09-timing-figure',
+    date: '2026-12-09',
+    title: loc('时序图改成规格书画法', 'Timing figure redrawn the datasheet way'),
+    body: loc(
+      '「波形与时序」里的时序图改按 SN74LS163A 规格书 Figure 1 / Figure 2 的画法重画：波形带斜边并在过 Vref 处打刻度，tSU、tH、tPLH、tPHL 每个量都用一对箭头夹住自己的起点和终点，两端落在竖直虚线上，标注写清数值和中文名。延时改回规格书定义，从 CLK 边沿算到 QA 边沿，不再从数据脚算；数值也换成规格书的 tPLH 24 ns、tPHL 27 ns，与闯关题一致。',
+      'The timing figure in "Waveforms and timing" is redrawn the way Figures 1 and 2 of the SN74LS163A datasheet do it: sloped edges with a tick where the waveform crosses Vref, and tSU, tH, tPLH and tPHL each held by a pair of arrows whose two ends sit on vertical dashed lines, labelled with the value and the name. Delay now follows the datasheet definition, measured from the CLK edge to the QA edge rather than from a data pin, and the values are the datasheet ones, tPLH 24 ns and tPHL 27 ns, matching the quiz.',
+    ),
+    lessons: [],
+  },
+  {
+    id: '2026-12-09-game-briefing',
+    date: '2026-12-09',
+    title: loc('闯关课新增讲解区与逐项解析', 'Game course gains a briefing area and per-answer reasoning'),
+    body: loc(
+      '八关顶部新增「先讲清楚，再闯关」讲解区，按关卡自动挑最相关的模块：PE 卡电路（教材图重绘，F1 / F2 / K1 / K2 / K3 可点，含七个场景和「自己拨开关」模式）、Function HW 链路图（方框可点，另有 1–6 步数据流）、器件引脚与功能表、波形与时序术语（NRZ / RZ / DNRZ 等格式和 Strobe、tPD、setup / hold）。每张工单新增「每个空为什么这么选」和「常见错法」；没通过时会指出哪一类条件没成立、为什么必须成立，但不给答案，随机变体的防作弊不受影响。',
+      'A "briefing first" area now sits at the top of all eight stages and picks the most relevant modules per stage: the PE card circuit (redrawn from the textbook, with clickable F1 / F2 / K1 / K2 / K3, seven scenarios and a manual switch mode), the Function HW chain (clickable blocks plus a six-step data flow), device pins and the function table, and waveform and timing terms (NRZ / RZ / DNRZ formats, strobe, tPD, setup / hold). Every work order now explains why each answer is what it is and lists the common mistakes; when a run does not pass you get a pointer to which kind of condition is unmet and why it must hold, without the answer, so the randomised variants stay cheat-resistant.',
+    ),
+    lessons: [],
+  },
+  {
     id: '2026-12-07-compact-header',
     date: '2026-12-07',
     title: loc('课程页顶栏默认收起', 'Compact lesson header'),
