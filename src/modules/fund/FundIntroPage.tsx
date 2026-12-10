@@ -1015,7 +1015,7 @@ export function FundIntroPage({ moduleId, onModuleChange }: Props) {
       {/* 9. 守则 */}
       <Section title={t(S.rulesTitle)} note={t(S.rulesNote)}>
         <p>{t(RULES_LEAD)}</p>
-        <table className="dtable">
+        <table className="dtable intro-rules">
           <thead>
             <tr>
               <th>{t(S.colCase)}</th>

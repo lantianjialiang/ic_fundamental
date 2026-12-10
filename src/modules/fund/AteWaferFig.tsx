@@ -175,12 +175,12 @@ export function WaferFig({
 /* ---------- 分选机分 Bin ---------- */
 
 const HL = {
-  input: loc('未测 Bin', 'Untested bin'),
+  input: loc('未测料仓（供料器）', 'Input hopper (feeder)'),
   site: loc('测试位', 'Test site'),
   contactor: 'contactor',
   cap: loc(
-    '分选机从未测 Bin 取一颗芯片送到测试位，测试机判完结果告诉分选机，芯片被放进对应的 Bin。',
-    'The handler takes a chip from the untested bin to the test site; the tester judges it and tells the handler, and the chip is placed in the matching bin.',
+    '分选机从供料器取一颗芯片送到测试位，测试机判完结果告诉分选机，芯片被放进对应的 Bin。未测芯片还在供料器里，不占 Bin。',
+    'The handler takes a chip from the feeder to the test site; the tester judges it and tells the handler, and the chip is placed in the matching bin. Untested chips stay in the feeder and do not occupy a bin.',
   ),
 }
 

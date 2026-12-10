@@ -83,3 +83,22 @@
   line-height: 1.6;
   color: var(--text-2);
 }
+
+/* 守则表：某行展开解析后不应把“你的判断”列挤窄，导致两个按钮换行 */
+.intro-rules {
+  table-layout: fixed;
+}
+
+.intro-rules th:last-child,
+.intro-rules td:last-child {
+  width: 170px;
+}
+
+.intro-rules .kind {
+  flex-wrap: nowrap;
+}
+
+.intro-rules .kind__btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}

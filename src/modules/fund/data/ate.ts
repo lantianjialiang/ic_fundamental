@@ -792,8 +792,8 @@ export const TAKEAWAY: LText[] = [
     'Testers fall into four classes: memory, analog, mixed-signal and digital. Match performance to the device; just enough keeps test cost under control.',
   ),
   loc(
-    '负载板要阻抗匹配、等长；探针台全封闭防光防污染；分选机至少 3 个 Bin。',
-    'Load boards need impedance and length matching; probers are fully enclosed against light and contamination; a handler needs at least 3 bins.',
+    '负载板要阻抗匹配、等长；探针台全封闭防光防污染；分选机至少 2 个 Bin（好品、坏品），常见再加第 3 个放复测件。',
+    'Load boards need impedance and length matching; probers are fully enclosed against light and contamination; a handler needs at least 2 bins (good and reject), often with a third for retest.',
   ),
   loc(
     'Fab 工艺主线与封装形态预习见 {@pSilicon}、{@pPackage}；DUT 怎么接到 ATE 的 3D 细节见 {@connection}。',
