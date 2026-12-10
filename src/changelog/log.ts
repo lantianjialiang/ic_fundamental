@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-10-rule-buttons-bin-count',
+    date: '2026-12-10',
+    title: loc('守则表按钮排版与分选机 Bin 口径统一', 'Rule-table layout and handler bin wording unified'),
+    body: loc(
+      'F03「动手：测试工程守则」里，点第一条守则后展开的解析会把第一列撑宽，导致所有行的「可以 / 违规」按钮竖排；现在固定判断列宽度并禁止按钮换行，点击后始终横排。F02 总结原写「分选机至少 3 个 Bin」，与正文模拟器和第 5 题冲突；统一为物理下限 2 个（好品、坏品），常见第 3 个放复测件。示意图里的「未测 Bin」也改为「未测料仓（供料器）」，明确未测芯片不占 Bin。',
+      'In F03 "Try it: test engineering rules", expanding the first explanation widened the first column and stacked the OK / Violation buttons in every row; the decision column now has a fixed width and buttons never wrap. The F02 takeaway said "a handler needs at least 3 bins", contradicting the simulator and question 5; it now states the physical minimum of 2 bins (good and reject), with a common third for retest. The figure label "Untested bin" is now "Input hopper (feeder)", making it explicit that untested chips do not occupy a bin.',
+    ),
+    lessons: ['fIntro', 'fAte'],
+  },
+  {
     id: '2026-12-09-spec-table-clarify',
     date: '2026-12-09',
     title: loc('核对全部答案，澄清"出处表"与"程序对象"', 'Audited every answer and clarified source table vs program object'),
