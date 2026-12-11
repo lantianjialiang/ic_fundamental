@@ -1,5 +1,6 @@
 import { useLocale } from '../../i18n/LocaleContext'
 import { loc } from '../../i18n/locale'
+import { useReducedMotion } from '../module01/hooks/useReducedMotion'
 import {
   IOH_MA,
   IOL_MA,
@@ -30,9 +31,11 @@ const L = {
   readX: loc('中间：三态或坏', 'Between: Z or bad'),
   switching: loc('切换中：先断开，再闭合', 'Switching: break, then make'),
   conflict: loc('I/O 冲突！', 'I/O conflict!'),
+  intoDut: loc('IOL 灌进 DUT →', 'IOL into the DUT →'),
+  outOfDut: loc('← IOH 从 DUT 抽出', '← IOH pulled out of the DUT'),
   cap: loc(
-    '一个测试通道（按教材 Figure 3-5 重画）。金色是 IOL 和驱动信号走的路，蓝色是 IOH 走的路。F1 / F2 是高速 FET 开关，由同一根 I/O 切换信号控制，F2 前有反相器，所以总是一开一关；K1 / K2 / K3 是继电器。电流负载是四只二极管组成的桥，D1–D4 哪只导通由 DUT 电压和 VREF 谁高决定。',
-    'One test channel (redrawn from textbook Figure 3-5). Gold is the path of IOL and the drive signal; blue is the path of IOH. F1 / F2 are high-speed FET switches driven by one I/O switch signal, with an inverter in front of F2, so one is always on and the other off. K1 / K2 / K3 are relays. The current load is a bridge of four diodes; which of D1–D4 conducts depends on whether the DUT voltage is above or below VREF.',
+    '一个测试通道（按教材 Figure 3-5 重画）。金色是 IOL 和驱动信号走的路，蓝色是 IOH 走的路。F1 / F2 是高速 FET 开关，由同一根 I/O 切换信号控制，F2 前有反相器，所以总是一开一关；K1 / K2 / K3 是继电器。电流负载是四只二极管组成的桥，D1–D4 哪只导通由 DUT 电压和 VREF 谁高决定。输出状态下的小圆点是电流：点越快越大，电流越大；金点往 DUT 走是 IOL 灌进 DUT，蓝点往负载走是 IOH 从 DUT 抽出。',
+    'One test channel (redrawn from textbook Figure 3-5). Gold is the path of IOL and the drive signal; blue is the path of IOH. F1 / F2 are high-speed FET switches driven by one I/O switch signal, with an inverter in front of F2, so one is always on and the other off. K1 / K2 / K3 are relays. The current load is a bridge of four diodes; which of D1–D4 conducts depends on whether the DUT voltage is above or below VREF. In output mode the dots are current: faster and larger means more current; gold dots heading to the DUT are IOL pushed into it, blue dots heading to the load are IOH pulled out of it.',
   ),
   codeTitle: loc('把二极管桥写成程序', 'The diode bridge as a program'),
 }
@@ -131,6 +134,79 @@ function ISrc({ cx, cy, color }: { cx: number; cy: number; color: string }) {
 
 const fmtI = (ma: number) => (Math.abs(ma) < 0.005 ? '0.00 mA' : `${ma > 0 ? '+' : '−'}${Math.abs(ma).toFixed(2)} mA`)
 
+type Pt = [number, number]
+const pathD = (pts: Pt[]) => pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')
+const pathLen = (pts: Pt[]) => pts.slice(1).reduce((s, [x, y], i) => s + Math.hypot(x - pts[i][0], y - pts[i][1]), 0)
+function pointAt(pts: Pt[], f: number): Pt {
+  const len = pathLen(pts)
+  let left = f * len
+  for (let i = 1; i < pts.length; i += 1) {
+    const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+    if (left <= seg || i === pts.length - 1) {
+      const k = seg === 0 ? 0 : Math.min(1, left / seg)
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]
+    }
+    left -= seg
+  }
+  return pts[pts.length - 1]
+}
+
+/** 电流负载的四条支路（方向即电流方向） */
+const IOL_TO_DUT: Pt[] = [
+  [220, 130],
+  [220, 176],
+  [254, 210],
+  [430, 210],
+  [430, 60],
+  [690, 60],
+]
+const IOL_TO_VREF: Pt[] = [
+  [220, 130],
+  [220, 176],
+  [186, 210],
+  [158, 210],
+]
+const VREF_TO_IOH: Pt[] = [
+  [158, 210],
+  [186, 210],
+  [220, 244],
+  [220, 290],
+]
+const DUT_TO_IOH: Pt[] = [
+  [690, 60],
+  [430, 60],
+  [430, 210],
+  [254, 210],
+  [220, 244],
+  [220, 290],
+]
+
+/** 沿支路流动的小圆点：电流越大，走得越快、长得越大 */
+function Flow({ pts, ma, color, reduced }: { pts: Pt[]; ma: number; color: string; reduced: boolean }) {
+  if (ma < 0.02) return null
+  const len = pathLen(pts)
+  const n = Math.max(2, Math.round(len / 44))
+  const speed = 30 + 14 * Math.min(ma, 8)
+  const dur = Math.max(0.3, Math.round((len / speed) * 10) / 10)
+  const r = 2 + Math.min(ma, 8) * 0.14
+  const d = pathD(pts)
+  return (
+    <g fill={color}>
+      {Array.from({ length: n }, (_, i) => {
+        if (reduced) {
+          const p = pointAt(pts, (i + 0.5) / n)
+          return <circle key={i} cx={p[0]} cy={p[1]} r={r} />
+        }
+        return (
+          <circle key={i} r={r}>
+            <animateMotion dur={`${dur}s`} begin={`${(-(i * dur) / n).toFixed(2)}s`} repeatCount="indefinite" path={d} calcMode="linear" />
+          </circle>
+        )
+      })}
+    </g>
+  )
+}
+
 export function PinElecFig({
   mode,
   sw,
@@ -149,6 +225,7 @@ export function PinElecFig({
   conflict: boolean
 }) {
   const { t } = useLocale()
+  const reduced = useReducedMotion()
   const c = (on: boolean) => (on ? HOT : IDLE)
   const drivePath = sw.f1 && sw.k1
   const cmpPath = sw.k1 && mode === 'compare' && !switching
@@ -337,6 +414,21 @@ export function PinElecFig({
         <text x="679" y="481" textAnchor="middle" fill="var(--muted)" fontSize="10">
           {t(L.optional)}
         </text>
+
+        {/* ---------- 电流负载的电流流向（仅输出状态） ---------- */}
+        {loadPath ? (
+          <g>
+            <Flow pts={IOL_TO_DUT} ma={br.d1} color={HOT} reduced={reduced} />
+            <Flow pts={IOL_TO_VREF} ma={br.d2} color={HOT} reduced={reduced} />
+            <Flow pts={VREF_TO_IOH} ma={br.d3} color={IOH_C} reduced={reduced} />
+            <Flow pts={DUT_TO_IOH} ma={br.d4} color={IOH_C} reduced={reduced} />
+            {Math.abs(br.iDut) > 0.02 ? (
+              <text x="560" y="84" textAnchor="middle" fill={br.iDut > 0 ? HOT : IOH_C} fontSize="11">
+                {t(br.iDut > 0 ? L.intoDut : L.outOfDut)}
+              </text>
+            ) : null}
+          </g>
+        ) : null}
 
         {switching ? (
           <text x="16" y="476" fill={HOT} fontSize="13">

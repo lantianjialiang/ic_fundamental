@@ -969,6 +969,77 @@ export const LOAD_CODE: Array<{ code: string; cm?: LText; on?: LoadBranch; fill?
   { code: '}' },
 ]
 
+/* ---------- 8b. DUT 输出级 vs 电流负载：一场拉锯 ---------- */
+
+/** DUT 输出级的供电：管子全开、管脚空载时管脚能到的最高电压 */
+export const TUG_VDD = 3.3
+/** 输出管导通电阻（Ω）可调范围与默认值：越小 = 管子开得越足 */
+export const TUG_RON_MIN = 10
+export const TUG_RON_MAX = 300
+export const TUG_RON_DEF = 50
+/** 负载电流（mA）可调范围，以及 1 / 0 两侧的默认值 */
+export const TUG_I_MIN = 0.1
+export const TUG_I_MAX = 8
+export const TUG_IOH_DEF = 4
+export const TUG_IOL_DEF = 8
+
+export type TugLevel = 1 | 0
+
+/** 导通电阻上的压降（V）：I × Ron */
+export const tugDrop = (ma: number, ohm: number) => (ma / 1000) * ohm
+
+/** 管脚电压：输出 1 时被 IOH 拉低到 VDD − IOH·Ron；输出 0 时被 IOL 抬高到 IOL·Ron */
+export function tugPin(level: TugLevel, ma: number, ohm: number) {
+  return level === 1 ? TUG_VDD - tugDrop(ma, ohm) : tugDrop(ma, ohm)
+}
+
+/** 白白烧在输出管上的功率（mW）：I²·Ron */
+export const tugPower = (ma: number, ohm: number) => (ma / 1000) ** 2 * ohm * 1000
+
+/** 判定：1 要守住 VOH，0 要压住 VOL */
+export function tugOk(level: TugLevel, v: number) {
+  return level === 1 ? v >= VOH_LV : v <= VOL_LV
+}
+
+export const TUG_TEXT: LText[] = [
+  loc(
+    '上面把 DUT 的输出当成一个可以直接设电压的理想源。真实的输出级不是这样：它是一对 MOS 管，上拉管把管脚往 VDD 拉，下拉管把管脚往地拉，导通时各自带一个导通电阻 Ron。',
+    'Above, the DUT output was treated as an ideal source whose voltage you can set directly. A real output stage is not like that: it is a pair of MOS transistors, a pull-up that pulls the pin towards VDD and a pull-down that pulls it towards ground, each with an on-resistance Ron while conducting.',
+  ),
+  loc(
+    '输出 1 时，电流负载从管脚往外抽 IOH。这股电流只能从上拉管里流出来，于是在 Ron 上先压掉 IOH×Ron，剩下的才是管脚电压。负载抽得越狠，管脚电压掉得越多——这就是 DUT 想守住 VDD、负载往下拽的拉锯。',
+    'With the output at 1, the current load pulls IOH out of the pin. That current can only come through the pull-up transistor, so IOH×Ron is dropped across Ron first and only the rest reaches the pin. The harder the load pulls, the more the pin voltage sags — that is the tug of war between the DUT holding VDD and the load dragging it down.',
+  ),
+  loc(
+    'DUT 的“努力”只有一招：把上拉管开得更足，让 Ron 更小。管子就这么大，撑不住时管脚电压跌破 VOH，比较器读不到 1，这颗就算不过——规格书里“VOH @ IOH”考的就是这件事。',
+    'The DUT has only one move: turn the pull-up on harder so that Ron gets smaller. The transistor is only so big; when it can no longer hold, the pin voltage drops below VOH, the comparator no longer reads 1 and the part fails — that is exactly what "VOH @ IOH" in the datasheet checks.',
+  ),
+  loc(
+    '输出 0 是同一个道理反过来：IOL 灌进管脚，必须从下拉管流到地，管脚电压被抬起来，超过 VOL 就判失败（VOL @ IOL）。',
+    'Output 0 is the same story mirrored: IOL is pushed into the pin and has to flow to ground through the pull-down, which lifts the pin voltage; once it exceeds VOL the part fails (VOL @ IOL).',
+  ),
+]
+
+/** 结论文案模板：{i} 电流 mA、{d} 压降 V、{v} 管脚电压 V、{lim} 限值 V */
+export const TUG_MSG = {
+  hiOk: loc(
+    '负载从管脚抽走 {i} mA，在 Ron 上压掉 {d} V，管脚还剩 {v} V，高于 VOH {lim} V：DUT 撑住了，比较器读成 1。',
+    'The load pulls {i} mA out of the pin and drops {d} V across Ron, leaving {v} V on the pin, above VOH {lim} V: the DUT holds and the comparator reads 1.',
+  ),
+  hiBad: loc(
+    '负载从管脚抽走 {i} mA，在 Ron 上压掉 {d} V，管脚只剩 {v} V，跌破 VOH {lim} V：DUT 撑不住了，比较器读不出 1——这就是 VOH @ IOH 不合格。',
+    'The load pulls {i} mA out of the pin and drops {d} V across Ron, leaving only {v} V on the pin, below VOH {lim} V: the DUT cannot hold and the comparator no longer reads 1 — a VOH @ IOH failure.',
+  ),
+  loOk: loc(
+    '负载往管脚灌进 {i} mA，在 Ron 上抬起 {d} V，管脚停在 {v} V，没超过 VOL {lim} V：DUT 吸得住，比较器读成 0。',
+    'The load pushes {i} mA into the pin and raises it {d} V across Ron, so the pin sits at {v} V, not above VOL {lim} V: the DUT sinks it and the comparator reads 0.',
+  ),
+  loBad: loc(
+    '负载往管脚灌进 {i} mA，在 Ron 上抬起 {d} V，管脚被抬到 {v} V，超过 VOL {lim} V：DUT 吸不住了，比较器读不出 0——这就是 VOL @ IOL 不合格。',
+    'The load pushes {i} mA into the pin and raises it {d} V across Ron, lifting the pin to {v} V, above VOL {lim} V: the DUT cannot sink it and the comparator no longer reads 0 — a VOL @ IOL failure.',
+  ),
+}
+
 export const CONFLICT_TEXT = loc(
   'I/O 冲突（总线争用，bus contention）：DUT 和驱动器同时往同一个通道上驱动电压。一边推高一边拉低，大电流对冲，读数没有意义，还可能损坏器件。双向脚切换读写时最容易出这种事。',
   'I/O conflict (bus contention): the DUT and the driver drive voltage onto the same channel at the same time. One pushes high while the other pulls low, large currents fight each other, the reading is meaningless, and the device may be damaged. It happens most easily when bidirectional pins switch between read and write.',

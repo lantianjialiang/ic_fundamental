@@ -48,8 +48,19 @@ import {
   TAKEAWAY,
   TESTER_ROWS,
   TEST_ITEMS,
+  TUG_IOL_DEF,
+  TUG_IOH_DEF,
+  TUG_I_MAX,
+  TUG_I_MIN,
+  TUG_MSG,
+  TUG_RON_DEF,
+  TUG_RON_MAX,
+  TUG_RON_MIN,
+  TUG_TEXT,
   USES,
   VEC_KINDS,
+  VOH_LV,
+  VOL_LV,
   HIZ_OFFSET,
   binOf,
   bridge,
@@ -59,6 +70,10 @@ import {
   peSwitch,
   peTransit,
   pmuSolve,
+  tugDrop,
+  tugOk,
+  tugPin,
+  tugPower,
   type ArchId,
   type BinId,
   type BlockId,
@@ -68,10 +83,12 @@ import {
   type PmuPreset,
   type RuleAns,
   type TestItemId,
+  type TugLevel,
   type UseId,
 } from './data/intro'
 import { ArchFig, BinFig, PinSymbol, SystemFig } from './IntroFig'
 import { LoadCode, PinElecFig } from './IntroPeFig'
+import { PeTugFig } from './IntroPeTugFig'
 import { KelvinFig, PmuFig, RangeFig, fmtMa } from './IntroPmuFig'
 import { Callout, Cards, Explain, Knob, Readout, Seg, Steps, fmtOhm, type Note } from './parts'
 import './intro.css'
@@ -250,6 +267,22 @@ const S = {
     '电流负载只在“输出（比较 + 负载）”状态下经 F2、K1 接到 DUT；切到那个状态，图里的二极管桥和下面的代码才会跟着走。',
     'The current load reaches the DUT through F2 and K1 only in the "Output (compare + load)" state; switch to it to see the diode bridge and the code below follow along.',
   ),
+  tugSub: loc('动手：DUT 输出级和电流负载的拉锯', 'Try it: the DUT output stage versus the current load'),
+  tugNote: loc(
+    '上面把 DUT 的输出当成一个可以直接设电压的理想源。这里把它拆开成 VDD + 输出管导通电阻，看负载电流怎么把管脚电压一点点拽走，以及 DUT 怎么撑回去。',
+    'Above, the DUT output was treated as an ideal source whose voltage you can set directly. Here it is taken apart into VDD plus the output transistor on-resistance, to see how the load current drags the pin voltage down and how the DUT pushes back.',
+  ),
+  tugHi: loc('输出 1（负载抽 IOH）', 'Output 1 (load pulls IOH)'),
+  tugLo: loc('输出 0（负载灌 IOL）', 'Output 0 (load pushes IOL)'),
+  tugIoh: loc('负载电流 IOH（从管脚抽出）', 'Load current IOH (pulled out of the pin)'),
+  tugIol: loc('负载电流 IOL（灌进管脚）', 'Load current IOL (pushed into the pin)'),
+  tugRon: loc('输出管导通电阻 Ron', 'Output transistor on-resistance Ron'),
+  tugPinV: loc('管脚电压', 'Pin voltage'),
+  tugDropL: loc('Ron 上的压降', 'Drop across Ron'),
+  tugPwr: loc('烧在管子上的功率', 'Power burnt in the transistor'),
+  tugJudge: loc('判定', 'Result'),
+  tugHold: loc('撑住了', 'Holds'),
+  tugFail: loc('撑不住', 'Fails'),
   rulesTitle: loc('动手：测试工程守则', 'Try it: test engineering rules'),
   rulesNote: loc('每个场景点一下：可以，还是违规？', 'For each scenario, click: OK, or a violation?'),
   colCase: loc('场景', 'Scenario'),
@@ -322,6 +355,10 @@ export function FundIntroPage({ moduleId, onModuleChange }: Props) {
   const [vout, setVout] = useState(0.2)
   const [vref, setVref] = useState(1.5)
   const [hiz, setHiz] = useState(false)
+  // 8b 输出级与电流负载的拉锯
+  const [tugLevel, setTugLevel] = useState<TugLevel>(1)
+  const [tugMa, setTugMa] = useState(TUG_IOH_DEF)
+  const [tugRon, setTugRon] = useState(TUG_RON_DEF)
   // 9 守则
   const [ruleAns, setRuleAns] = useState<Record<string, RuleAns>>({})
 
@@ -397,6 +434,20 @@ export function FundIntroPage({ moduleId, onModuleChange }: Props) {
   const vPin = hiz ? vref + HIZ_OFFSET : vout
   const read = compare(vPin)
   const br = bridge(vPin, vref)
+
+  /* ---- 输出级 vs 电流负载 ---- */
+  const tugV = tugPin(tugLevel, tugMa, tugRon)
+  const tugDropV = tugDrop(tugMa, tugRon)
+  const tugHolds = tugOk(tugLevel, tugV)
+  const tugLimit = tugLevel === 1 ? VOH_LV : VOL_LV
+  const tugMsg = (() => {
+    const tpl = tugLevel === 1 ? (tugHolds ? TUG_MSG.hiOk : TUG_MSG.hiBad) : tugHolds ? TUG_MSG.loOk : TUG_MSG.loBad
+    return t(tpl)
+      .replace('{i}', tugMa.toFixed(1))
+      .replace('{d}', tugDropV.toFixed(2))
+      .replace('{v}', tugV.toFixed(2))
+      .replace('{lim}', tugLimit.toFixed(1))
+  })()
 
   /* ---- 守则 ---- */
   const answered = RULE_CASES.filter((c) => ruleAns[c.id]).length
@@ -1009,6 +1060,47 @@ export function FundIntroPage({ moduleId, onModuleChange }: Props) {
         <Callout>{t(br.branch === 'iol' ? S.iolFlow : br.branch === 'ioh' ? S.iohFlow : S.iZero)}</Callout>
         <LoadCode vref={vref} branch={br.branch} active={peMode === 'compare'} />
         <Explain paras={LOAD_TEXT} />
+
+        <h4 className="intro-sub">{t(S.tugSub)}</h4>
+        <p className="intro__note">{t(S.tugNote)}</p>
+        <div className="row-actions">
+          <Seg
+            options={[
+              { id: '1', label: S.tugHi },
+              { id: '0', label: S.tugLo },
+            ]}
+            value={String(tugLevel)}
+            onChange={(id) => {
+              const lv = id === '1' ? 1 : 0
+              setTugLevel(lv)
+              setTugMa(lv === 1 ? TUG_IOH_DEF : TUG_IOL_DEF)
+            }}
+          />
+        </div>
+        <div className="knob-row">
+          <Knob
+            label={tugLevel === 1 ? S.tugIoh : S.tugIol}
+            value={tugMa}
+            unit="mA"
+            min={TUG_I_MIN}
+            max={TUG_I_MAX}
+            step={0.1}
+            onChange={setTugMa}
+          />
+          <Knob label={S.tugRon} value={tugRon} unit="Ω" min={TUG_RON_MIN} max={TUG_RON_MAX} step={10} onChange={setTugRon} />
+        </div>
+        <PeTugFig level={tugLevel} ma={tugMa} ohm={tugRon} />
+        <Readout
+          items={[
+            { label: S.tugPinV, value: `${tugV.toFixed(2)} V` },
+            { label: S.tugDropL, value: `${tugDropV.toFixed(2)} V` },
+            { label: S.tugPwr, value: `${tugPower(tugMa, tugRon).toFixed(2)} mW` },
+            { label: S.tugJudge, value: t(tugHolds ? S.tugHold : S.tugFail), state: tugHolds ? 'pass' : 'fail' },
+          ]}
+        />
+        <Callout tone={tugHolds ? 'ok' : 'bad'}>{tugMsg}</Callout>
+        <Explain paras={TUG_TEXT} />
+
         <Explain paras={[CONFLICT_TEXT, PPPMU_TEXT]} />
       </Section>
 
