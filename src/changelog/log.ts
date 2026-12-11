@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-11-pe-tug-of-war',
+    date: '2026-12-11',
+    title: loc('管脚电子补上“DUT 与电流负载的拉锯”', 'Pin electronics: the DUT versus the current load'),
+    body: loc(
+      'F03「动手：管脚电子」的输出（比较 + 负载）原先只讲二极管桥怎么分流，没讲 IOL / IOH 和 DUT 输出之间的拉锯，也没画出电流往哪边走。现在通道图在输出状态下用流动的小圆点画出四条支路的电流方向和大小（金点进 DUT 是 IOL，蓝点出 DUT 是 IOH），并在管脚旁标出方向；新增「动手：DUT 输出级和电流负载的拉锯」：把输出级拆成 VDD + 上拉管 / 下拉管导通电阻 Ron，负载电流在 Ron 上压掉 I×Ron 才剩下管脚电压，可调负载电流和 Ron，看电流怎么把管脚电压拽走、DUT 怎么撑、撑不住时跌破 VOH / 抬过 VOL。',
+      'In F03 "Try it: pin electronics", the output (compare + load) part only explained how the diode bridge splits the current. It did not cover the tug of war between IOL / IOH and the DUT output, and never showed which way the current flows. The channel figure now draws the four bridge branches as moving dots whose direction and size follow the current (gold into the DUT is IOL, blue out of the DUT is IOH), with a direction label at the pin. A new "Try it: the DUT output stage versus the current load" block takes the output stage apart into VDD plus the pull-up / pull-down on-resistance Ron: the load current drops I×Ron across Ron before reaching the pin, and you can adjust load current and Ron to watch the current drag the pin voltage down, the DUT push back, and the pin fall below VOH or rise above VOL when it cannot hold.',
+    ),
+    lessons: ['fIntro'],
+  },
+  {
     id: '2026-12-10-rule-buttons-bin-count',
     date: '2026-12-10',
     title: loc('守则表按钮排版与分选机 Bin 口径统一', 'Rule-table layout and handler bin wording unified'),
