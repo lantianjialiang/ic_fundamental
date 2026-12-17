@@ -18,7 +18,6 @@
 <nav aria-label="本章目录" class="contents"><a href="#objectives">学习目标</a><a href="#definitions">规格文件</a><a href="#conditions">测试条件</a><a href="#example">示例 SRAM</a><a href="#interpret">读规格</a><a href="#workbook">DC 测试条件练习</a></nav>
 <section id="objectives">
 <h2>Objectives</h2>
-<p class="source">原书 4-1</p>
 <ul>
 <li>了解编写 Device Specification 的目的。</li>
 <li>怎样阅读 Device Specification。</li>
@@ -30,7 +29,6 @@
 </section>
 <section id="definitions">
 <h2>基本术语与规格文件</h2>
-<p class="source">原书 4-1 至 4-2</p>
 <dl>
 <dt>Preconditioning</dt>
 <dd>在测量前把 DUT 置于该项测试所要求的逻辑状态。DC Test 经常需要先执行一段 Functional Vector。</dd>
@@ -43,13 +41,12 @@
 <p>这份文件定义新电路预期实现的功能与性能，包括电压、电流、时序及功能描述。它可以由销售和市场团队、设计工程团队拟定，有时也由最终用户提出。先制定 Design Specification，再制造 Silicon。器件制成后，通过 Characterization 将实际性能与设计目标逐项对照。</p>
 <h3>Test Specification</h3>
 <p>这份文件按步骤说明如何完整地测试电路，通常由厂商的设计、测试和产品工程团队共同制定，供内部使用。它写明程序开发和量产测试所需的实际电压、电流、时序与 Test Pattern，用这些条件验证 DUT 是否满足设计要求。</p>
-<p>如果在开发测试时发现必须调整某项参数才能使 DUT 正常工作，原书要求 Test Engineer 或 Product Engineer 及时书面通知相关各方，并将确认后的变更反映在发布的 Device Specification 中。</p>
+<p>如果在开发测试时发现必须调整某项参数才能使 DUT 正常工作，要求 Test Engineer 或 Product Engineer 及时书面通知相关各方，并将确认后的变更反映在发布的 Device Specification 中。</p>
 <h3>Device Specification</h3>
 <p>Device Specification 又称 Data Book Specification，是公开说明器件功能与性能的文件，通常可在半导体厂商的 Data Book 里找到。它给出电压、电流和时序，但常省略编写完整 Test Program 所需的操作细节。它也是买卖双方的规格约定，厂商保证器件达到公布的性能。实际开发经常从这类文件着手。本书贯穿使用的例子是一颗 256 × 4 SRAM。</p>
 </section>
 <section id="conditions">
 <h2>Test Conditions 和 Limits</h2>
-<p class="source">原书 4-2 至 4-3</p>
 <p>数字器件测试通常包括 DC、Functional 和 AC 三类，每一类都要明确施加条件和合格界限。Device Specification 是起点。有些条件没有写明，有些无法在数字 ATE 上复现，或与数字测试无关。读表时应先弄清每个参数要验证什么，再选择相应的测试方法。后续各章将逐项说明常用方法。</p>
 <h3>DC Parametric Test</h3>
 <ul>
@@ -70,11 +67,10 @@
 <h3>Logical Functions</h3>
 <p>简单器件往往用 Truth Table 表达功能，复杂器件则可能只给出总体行为的文字说明。完整测试复杂器件有时需要成千上万乃至数百万种输入组合。详细 Test Pattern 往往在设计阶段借助 CAD 工具生成，通常不随 Device Specification 发布。</p>
 <h3>开始读规格</h3>
-<p>先阅读下面的 256 × 4 SRAM 规格，再到配套练习里，根据每项 DC Test 的描述查出实际设定值。这里保留整份示例规格，练习围绕 DC 部分展开。AC Test 的展开见原书第 8 章。</p>
+<p>先阅读下面的 256 × 4 SRAM 规格，再到配套练习里，根据每项 DC Test 的描述查出实际设定值。这里保留整份示例规格，练习围绕 DC 部分展开。AC Test 的展开见第 8 章。</p>
 </section>
 <section id="example">
 <h2>256 × 4 SRAM 示例规格</h2>
-<p class="source">原书 4-4 至 4-7 · <a href="assets/datasheets/ch04-textbook-256x4-sram.pdf">查阅原书规格摘页</a></p>
 <figure><img alt="地址、读写控制、Sense Amplifier、输出与 SOJ 引脚。" src="assets/figures/ch04-fig-01.svg"/><figcaption>图 4-1 · SRAM 逻辑框图及 24-pin SOJ Pinout。低有效信号用 CS1/、WE/、OE/ 表示。 · <a href="assets/figures/ch04-fig-01.svg">查看原图尺寸</a></figcaption></figure>
 <h3>Functional Description</h3>
 <p>这是由 256 个 4-bit Word 组成的高速 CMOS SRAM。CMOS 设计兼顾性能与功耗，支持扩展到更大容量。较短的 Access Time 适用于 CPU Cache 等需要快速读出数据的场合。</p>
@@ -188,8 +184,8 @@
 </table>
 </div>
 <figure><img alt="RL、CL、D1 至 D4 以及 DUT 输出的 AC 负载接法。" src="assets/figures/ch04-fig-04.svg"/><figcaption>图 4-4 · AC Test Load · <a href="assets/figures/ch04-fig-04.svg">查看原图尺寸</a></figcaption></figure><figure><img alt="0.0 至 3.0 V 的输入脉冲与 10% 至 90% 转换时间。" src="assets/figures/ch04-fig-05.svg"/><figcaption>图 4-5 · Input Waveform · <a href="assets/figures/ch04-fig-05.svg">查看原图尺寸</a></figcaption></figure>
-<p>测量 AC Timing 时，每个输出 Pin 都要接入图 4-4 所示的负载，一般由 Load Board 上的机械继电器接入或断开。输入按图 4-5 设置，VIL = 0.0 V、VTH = 3.0 V（高电平记号沿用原书）。</p>
-<h4>原书脚注</h4>
+<p>测量 AC Timing 时，每个输出 Pin 都要接入图 4-4 所示的负载，一般由 Load Board 上的机械继电器接入或断开。输入按图 4-5 设置，VIL = 0.0 V、VTH = 3.0 V（高电平记号沿用）。</p>
+<h4>规格脚注</h4>
 <ol>
 <li id="fn1">Pulse Width 小于 20 ns 时，VIL min = −3.0 V。</li>
 <li id="fn2">TA 指器件刚通电时的温度。</li>
@@ -201,7 +197,6 @@
 </section>
 <section id="interpret">
 <h2>如何解读 Device Specification</h2>
-<p class="source">原书 4-8 至 4-9</p>
 <h3>Functional Description</h3>
 <p>规格书通常先用功能描述和框图交代器件能做什么、如何使用，以及有哪些特性。</p>
 <h3>DC Specifications</h3>
@@ -217,20 +212,19 @@
 <p><strong>输出。</strong> VOH 是驱动 Logic 1 时保证的最低输出电压。VOL 是驱动 Logic 0 时保证的最高输出电压。IOH 规定 Logic 1 时输出须能 Source 的电流，输出在该负载下还必须满足 VOH。IOL 规定 Logic 0 时输出须能 Sink 的电流，输出在该负载下还必须满足 VOL。</p>
 <p><strong>电源。</strong> ICC 和 IDD 都描述 DUT 从电源汲取的电流。本书以 ICC 表示 TTL 器件的电源电流，以 IDD 表示 MOS 器件的电源电流。</p>
 <h3>Capacitance 与 Logic Table</h3>
-<p>Capacitance 给出每个输入和输出 Pin 的电容，供系统设计时参考。按照原书介绍的数字 ATE 测试流程，这项参数通常不在数字 ATE 上测量。</p>
+<p>Capacitance 给出每个输入和输出 Pin 的电容，供系统设计时参考。按照介绍的数字 ATE 测试流程，这项参数通常不在数字 ATE 上测量。</p>
 <p>Logic Table（或 Truth Table）列出器件的合法信号组合及其行为。RAM 的表告诉你怎样读写，读写的数据内容取决于应用及存储状态。</p>
 <h3>AC Specifications</h3>
 <p>AC 部分由 Timing Diagram 和与之对应的参数表组成。规格书同时给出测量输出 Timing 的 AC 负载和输入脉冲特性。用它来安排 Test Program 的 Functional Timing，并决定要验证哪些 AC Timing 参数。</p>
 </section>
 <section id="workbook">
 <h2>从规格提取 DC Test 条件</h2>
-<p class="source">原书 4-10 至 4-14 的讲解 · <a href="ch04-review.html#workbook">Workbook Exercise</a></p>
 <p>练习选用 Commercial VDD，将规格里的参数逐一转换为电源设定、施加值、测量量和判定条件。各项测试的完整步骤会在后续章节展开。</p>
 <h3>VOL/VOH 与 IOL/IOH</h3>
 <p>VOL 要在指定 IOL 下验证，VOH 要在指定 IOH 下验证。先对 DUT 做 Preconditioning，让输出进入相应的逻辑状态，再施加指定的电流负载并测量输出电压。若规格还规定 VDD，应同时设到该值。Logic 0 时考察输出能否 Sink 相应的电流并保持 VOL，Logic 1 时考察能否 Source 相应的电流并保持 VOH。</p>
-<p>原书给出的常用 TTL 例值是 VOL = 0.4 V、VOH = 2.4 V。在 VDD = 5.0 V 且无电流负载时，原书采用的 CMOS 例值是 VOL = GND + 0.1 V（0.1 V）、VOH = VDD − 0.1 V（4.9 V）。CMOS 器件也可能采用 TTL-compatible I/O，编写 Test Program 时应按实际器件规格填写。</p>
+<p>常用 TTL 例值是 VOL = 0.4 V、VOH = 2.4 V。在 VDD = 5.0 V 且无电流负载时， CMOS 例值是 VOL = GND + 0.1 V（0.1 V）、VOH = VDD − 0.1 V（4.9 V）。CMOS 器件也可能采用 TTL-compatible I/O，编写 Test Program 时应按实际器件规格填写。</p>
 <h3>VIL/VIH</h3>
-<p>原书给出的常用 TTL 例值是 VIL = 0.8 V、VIH = 2.0 V。在 VDD = 5.0 V 时，原书采用的 CMOS 例值是 VIL = 0.3 × VDD（1.5 V）、VIH = 0.7 × VDD（3.5 V）。本章 SRAM 的具体数值见 DC 表。用 Functional Test 验证 VIH/VIL，分别在 VDDMIN 与 VDDMAX 下执行一遍。</p>
+<p>常用 TTL 例值是 VIL = 0.8 V、VIH = 2.0 V。在 VDD = 5.0 V 时， CMOS 例值是 VIL = 0.3 × VDD（1.5 V）、VIH = 0.7 × VDD（3.5 V）。本章 SRAM 的具体数值见 DC 表。用 Functional Test 验证 VIH/VIL，分别在 VDDMIN 与 VDDMAX 下执行一遍。</p>
 <h3>IIL/IIH</h3>
 <p>先对每个输入施加低电压并测量电流，再施加高电压并测量。VDD 一般设在 VDDMAX。输入电压取决于设计和工艺，练习采用高电平 Vin = VDDMAX、低电平 Vin = VSS（0 V）。设计测试时要核对 VDD、Vin 和 IIL/IIH Limits。</p>
 <h3>IOZ</h3>

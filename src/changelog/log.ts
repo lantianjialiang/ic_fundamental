@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-17-digital-testing-book-diagrams',
+    date: '2026-12-17',
+    title: loc('补齐中文版的 DC 测试图与 SRAM 读周期图', 'Completed the Chinese edition’s DC test diagrams and SRAM read timing'),
+    body: loc(
+      '第 6 章补齐图 6-1 至 6-23 的图号和说明，包括 VOH/IOH、VOL/IOL、IDD、漏电和 Input Clamp。第 8 章补绘 20 ns 的 SRAM Read Cycle。全书正文与图注去掉反复出现的来源提示。',
+      'Chapter 6 now includes figures 6-1 through 6-23 with explanations for VOH/IOH, VOL/IOL, IDD, leakage and input clamp. Chapter 8 adds the 20 ns SRAM read-cycle diagram. Repeated source notes were removed from chapter text and captions.',
+    ),
+    lessons: [],
+  },
+  {
     id: '2026-12-17-digital-testing-book-zh',
     date: '2026-12-17',
     title: loc('新增《数字半导体测试基础》中文课程', 'Added a Chinese digital semiconductor testing course'),

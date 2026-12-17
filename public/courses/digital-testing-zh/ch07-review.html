@@ -14,7 +14,7 @@
     <h1>练习与答案</h1>
     <p>完成题目后，展开对应的答案。</p>
   </header>
-<h2>章末 Review</h2><p class="source">原书 7-55 至 7-57 · 答案 PDF 264–266</p><ol class="review"><li><p>VDD 为 5.0 V ±10%，VDDMIN 是多少？</p><details><summary>查看第 1 题答案</summary><p>4.5 V。</p></details></li>
+<h2>章末 Review</h2><ol class="review"><li><p>VDD 为 5.0 V ±10%，VDDMIN 是多少？</p><details><summary>查看第 1 题答案</summary><p>4.5 V。</p></details></li>
 <li><p>VDD 为 5.0 V ±5%，Functional Test 应用哪组电源电压？</p><ol type="a"><li>5.00 V</li><li>4.75 V 和 5.52 V</li><li>4.50 V 和 5.50 V</li><li>4.57 V 和 5.25 V</li><li>以上皆非</li></ol><details><summary>查看第 2 题答案</summary><p>e。正确值为 4.75 V 和 5.25 V。</p></details></li>
 <li><p>AC Output Load 用于模拟输出连接到一个或多个器件输入时遇到的负载。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 3 题答案</summary><p>a。AC Timing 需在规定负载下测。</p></details></li>
 <li><p>用何种方法验证 VIL/VIH？</p><ol type="a"><li>DC Test</li><li>Functional Test</li><li>AC Timing Test</li><li>以上皆非</li></ol><details><summary>查看第 4 题答案</summary><p>b。按规定输入电平运行 Pattern，并由输出比较确认逻辑解释正确。</p></details></li>
@@ -22,7 +22,7 @@
 <li><p>VIH 设 2.0 V 而测试失败，哪项排错调整可使它通过？</p><ol type="a"><li>VIH 降低 0.4 V</li><li>VIH 提高到 VDD</li><li>VDD 升高 0.4 V</li><li>以上皆非</li></ol><details><summary>查看第 6 题答案</summary><p>b。暂时提高 VIH 到 VDD，借此判断输入电平裕量。</p></details></li>
 <li><p>指定 VOL/VOH Comparator 和 IOL/IOH 负载，功能测试通过，就证明本次测试的四项参数满足规格。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 7 题答案</summary><p>a。前提是电源、负载、Strobe 和其他规定条件正确。</p></details></li>
 <li><p>功能化 VOL/VOH 失败时，可以增大周期、降低测试频率再跑来排错。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 8 题答案</summary><p>a。放慢可区分电平不达标与未完成转换。</p></details></li>
-<li><p>Functional Z-State Test 用负载提供中间电平。下列哪一个适用于原书例子？</p><ol type="a"><li>5.0 V</li><li>2.0 V</li><li>3.0 V</li><li>0.4 V</li><li>以上皆可</li></ol><details><summary>查看第 9 题答案</summary><p>b。2.0 V 位于 VOL 与 VOH 的比较窗内。</p></details></li>
+<li><p>Functional Z-State Test 用负载提供中间电平。下列哪一个适用于例子？</p><ol type="a"><li>5.0 V</li><li>2.0 V</li><li>3.0 V</li><li>0.4 V</li><li>以上皆可</li></ol><details><summary>查看第 9 题答案</summary><p>b。2.0 V 位于 VOL 与 VOH 的比较窗内。</p></details></li>
 <li><p>Gross Functional Test 的目的是什么？</p><details><summary>查看第 10 题答案</summary><p>在宽松条件下确认器件基本功能正常，验证后续会用到的 Pattern。</p></details></li>
 <li><p>Equation-based Timing 有什么好处？</p><details><summary>查看第 11 题答案</summary><p>改变一个变量即可联动一组 Timing，同时保留边沿关系，便于调试、速度档和不同测试模式。</p></details></li>
 <li><p>Open Drain 输出不能做什么？选最完整的答案。</p><ol type="a"><li>驱动 Logic 0</li><li>驱动 Logic 1</li><li>Source Current</li><li>b 和 c</li></ol><details><summary>查看第 12 题答案</summary><p>d。不能驱动 Logic 1，也不能主动 Source 电流。</p></details></li>

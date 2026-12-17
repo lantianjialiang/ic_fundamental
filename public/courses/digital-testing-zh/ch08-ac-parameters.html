@@ -11,7 +11,6 @@
   <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch08-review.html">练习与答案</a></nav>
   <header><p class="eyebrow">第 8 章 · IC Monk F08</p><h1>AC Parametric Testing</h1></header>
   <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">AC Parametric Testing</a><a href="#section-3">Compromises</a><a href="#section-4">Standard AC Parameters</a><a href="#section-5">AC Specifications from 256 × 4 Static RAM Data Sheet</a><a href="#section-6">Developing Functional Timing</a><a href="#section-7">Write Cycle Timing</a><a href="#section-8">Read Cycle Timing</a></nav>
-<p class="source">原书 8-1 · PDF 第 183 页</p>
 <h2 id="section-1">Objectives</h2>
 <ul>
 <li>不同类型的 AC Test。</li>
@@ -26,51 +25,42 @@
 <p>Read &amp; Record 实际量测 DC 或 AC 参数值，再通过打印机或文件保存，便于分析器件的实际性能。Military Specification 经常要求这类记录。可以用 Test System 的 Datalogger 和现有工具输出数据。</p>
 <h3 id="gono-go-testing">Go/No-Go Testing</h3>
 <p>Go/No-Go 给各参数设置 Pass/Fail Limit，测试只判断是否达到要求，通过时也不会给出实际 Margin。它比 Read &amp; Record 快，适合多数 Production Test。</p>
-<p class="source">原书 8-2 · PDF 第 184 页</p>
 <h2 id="section-3">Compromises</h2>
 <p>如果现有机台无法实现规格条件，需要选择可支持该条件的设备，或者设计一个有明确覆盖范围的折衷方案。最高频率下的 At-speed Test 特别容易遇到设备限制。</p>
 <p>一种办法是在较低的 Cycle Frequency 下，把指定输入或输出 Timing 设到 Worst Case，以验证 Setup Time、Hold Time、Pulse Width 和 Propagation Delay 等单项。它可以验证相关 Timing 边界，最高速连续操作仍需相应条件来覆盖。</p>
-<p>另一种办法是 Mux Testing，使 DUT 的 Data Rate 是 Test Rate 的两倍。原书举例，50/100 MHz 或 100/200 MHz 标示中，前一个数字给出机台完整功能所能达到的频率。100 MHz 对应 10 ns 的最小 Tester Cycle。后一个数字是机台可给 DUT 提供的数据速率。Mux 模式在一个 Tester Cycle 中驱动两次输入、比较两次输出，因此 DUT 可按两倍的速率处理数据。适用的 Pulse Format、Vector Memory 顺序和 Output Strobe 位置通常有限制。</p>
+<p>另一种办法是 Mux Testing，使 DUT 的 Data Rate 是 Test Rate 的两倍。例如，50/100 MHz 或 100/200 MHz 标示中，前一个数字给出机台完整功能所能达到的频率。100 MHz 对应 10 ns 的最小 Tester Cycle。后一个数字是机台可给 DUT 提供的数据速率。Mux 模式在一个 Tester Cycle 中驱动两次输入、比较两次输出，因此 DUT 可按两倍的速率处理数据。适用的 Pulse Format、Vector Memory 顺序和 Output Strobe 位置通常有限制。</p>
 <p>Test Engineer 需要把覆盖做到机台能力允许的范围。必须折衷时，与 Design Engineer 讨论可行方案，记录改变了哪些条件，并与负责人员一起确认剩余的测试覆盖。</p>
 <h2 id="section-4">Standard AC Parameters</h2>
-<p>和 DC Test 一样，AC Test 也有通用的参数定义。以下按原书顺序说明。</p>
-<p class="source">原书 8-3 · PDF 第 185 页</p>
+<p>和 DC Test 一样，AC Test 也有通用的参数定义。以下按章节顺序。</p>
 <h3 id="setup-time">Setup Time</h3>
 <p>Setup Time 是参考信号到达给定电压点之前，数据必须已经有效的最短时间。本例为 DATA IN 到 WE/ 上升沿，按 1.5 V 的交点测量，tSD Min = 11 ns。</p>
 <figure><img src="assets/figures/ch08-fig-01.svg" alt="测量 DATA IN 前沿到 WE/ 上升沿的 1.5 V 时刻，规格为 11 ns。"><figcaption>图 8-1 · DATA IN Setup Time 相对 WE/ 上升沿。</figcaption></figure>
 <p>它验证输入数据能否在参考信号出现前被正确读取或锁存，只适用于 Input Pin。有些器件允许数据变化晚于参考事件，这时定义出的 Setup Time 可为负。Binary Search 时移动 Data Leading Edge，<strong>Setup Time = 参考边沿时刻 − 搜索结果</strong>。</p>
-<p class="source">原书 8-4 · PDF 第 186 页</p>
 <h3 id="hold-time">Hold Time</h3>
 <p>Hold Time 是参考信号到达给定电压点之后，数据还必须保持有效的最短时间。本例为 DATA IN 相对 WE/ 上升沿，按 1.5 V 交点测量，tHD Min = 1 ns。</p>
 <figure><img src="assets/figures/ch08-fig-02.svg" alt="测量 WE/ 上升沿到 DATA IN 后沿的 1.5 V 时刻，规格为 1 ns。"><figcaption>图 8-2 · DATA IN Hold Time 相对 WE/ 上升沿。</figcaption></figure>
 <p>它验证参考事件后，输入数据保留多久仍能被正确读取或锁存，只适用于 Input Pin。有些器件允许数据在参考事件前就离开有效状态，这时定义出的 Hold Time 可为负。Binary Search 时移动 Data Trailing Edge，<strong>Hold Time = 搜索结果 − 参考边沿时刻</strong>。</p>
-<p class="source">原书 8-5 · PDF 第 187 页</p>
 <h3 id="propagation-delay-measurements">Propagation Delay Measurements</h3>
-<p>Propagation Delay 是某一信号跃迁到另一信号因它而跃迁之间的时间。按指定参考电压量测，原书的常用示例为 1.5 V。多数情形是从 Input 到 Output。图 8-3 从 ADDR 有效时起算，到最慢的 DATA OUT 越过 1.5 V 并进入正确状态为止，tAA Max = 15 ns。</p>
+<p>Propagation Delay 是某一信号跃迁到另一信号因它而跃迁之间的时间。按指定参考电压量测，常用示例为 1.5 V。多数情形是从 Input 到 Output。图 8-3 从 ADDR 有效时起算，到最慢的 DATA OUT 越过 1.5 V 并进入正确状态为止，tAA Max = 15 ns。</p>
 <figure><img src="assets/figures/ch08-fig-03.svg" alt="ADDR 有效到 DATA OUT 有效为 tAA，Max 15 ns。"><figcaption>图 8-3 · Output Propagation Delay 相对 Address Valid。</figcaption></figure>
-<p>有时也要测两个输出之间的相对延迟，需要分别搜索两个边沿再求差。原书也把 Output Propagation Delay 称作 Critical Path Measurement。因果传播延迟以输出发生在其参考事件之后为前提，被测响应位于 Output Pin。<strong>Propagation Delay = 搜索结果 − 参考边沿时刻</strong>。</p>
-<p class="source">原书 8-6 · PDF 第 188 页</p>
+<p>有时也要测两个输出之间的相对延迟，需要分别搜索两个边沿再求差。也把 Output Propagation Delay 称作 Critical Path Measurement。因果传播延迟以输出发生在其参考事件之后为前提，被测响应位于 Output Pin。<strong>Propagation Delay = 搜索结果 − 参考边沿时刻</strong>。</p>
 <h3 id="minimum-pulse-widths">Minimum Pulse Widths</h3>
-<p>通常需要分别检查 Pulse Low Time 和 Pulse High Time，也就是信号在 Logic 0、Logic 1 必须维持的最短时间。原书示例为 tWL Min = 20 ns、tWH Min = 25 ns。</p>
+<p>通常需要分别检查 Pulse Low Time 和 Pulse High Time，也就是信号在 Logic 0、Logic 1 必须维持的最短时间。本例为 tWL Min = 20 ns、tWH Min = 25 ns。</p>
 <figure><img src="assets/figures/ch08-fig-04.svg" alt="相邻上升沿与下降沿之间的 Clock High Time 至少 25 ns，下降沿与下一上升沿之间的 Clock Low Time 至少 20 ns。"><figcaption>图 8-4 · Minimum Pulse Widths。</figcaption></figure>
 <p>缩短低或高电平段用于验证最短工作脉宽。凡移动 Control Edge，都要重新检查以它为参考的 Setup、Hold 和 Propagation Delay 等边沿。</p>
-<p class="source">原书 8-7 · PDF 第 189 页</p>
 <h3 id="maximum-frequency">Maximum Frequency</h3>
-<p>Maximum Operating Frequency（At-speed Test）用规格给出的最高工作频率测试。原书示例的 fMAX 为 22.2 MHz。高、低脉宽 25 ns 与 20 ns 合成长约 45 ns 的周期。At-speed 条件下要同时处理 Worst Case Setup/Hold、Minimum Pulse Width 和最慢 Propagation Delay。频率提高可能加重测试噪声，因此要仔细核对器件 Timing、负载及实际信号条件。</p>
+<p>Maximum Operating Frequency（At-speed Test）用规格给出的最高工作频率测试。示例的 fMAX 为 22.2 MHz。高、低脉宽 25 ns 与 20 ns 合成长约 45 ns 的周期。At-speed 条件下要同时处理 Worst Case Setup/Hold、Minimum Pulse Width 和最慢 Propagation Delay。频率提高可能加重测试噪声，因此要仔细核对器件 Timing、负载及实际信号条件。</p>
 <figure><img src="assets/figures/ch08-fig-05.svg" alt="参考示例为 45 ns 周期，约 22.2 MHz。"><figcaption>图 8-5 · Maximum Frequency。</figcaption></figure>
 <p>移动 Clock 或其他 Control Edge 时，应保持所有关联时距。该测试用于验证器件最高工作频率。</p>
-<p class="source">原书 8-8 · PDF 第 190 页</p>
 <h3 id="output-enable-time">Output Enable Time</h3>
 <p>Output Enable Time 是输出从 High Z 切换到可驱动有效 Logic Level 的时间，从控制信号跃迁量到输出响应。本例 tDOE 是 OE/ 从高到低以后，O0–O3 都输出有效数据所需的时间，Max = 10 ns。用带中间参考电平（例如 2.0 V）的负载，使 High Z 状态具有可辨别的电压。有效数据通常依据 VOL/VOH，实际 Comparator Levels 查 Device Specification。</p>
 <figure><img src="assets/figures/ch08-fig-06.svg" alt="OE/ 下降越过 1.5 V 后，输出从 VREF 中间态切换到有效数据。"><figcaption>图 8-6 · Output Enable Delay。Comparator 按 DC VOL/VOH 设定。</figcaption></figure>
-<p>这项测试验证可以关断的输出或 Bi-directional Pin 能在规定时间内开始驱动并形成有效电平。按原书的因果定义，Binary Search 所测的延迟发生在参考事件之后。</p>
-<p class="source">原书 8-9 · PDF 第 191 页</p>
+<p>这项测试验证可以关断的输出或 Bi-directional Pin 能在规定时间内开始驱动并形成有效电平。按信号的因果关系，Binary Search 所测的延迟发生在参考事件之后。</p>
 <h3 id="output-disable-time">Output Disable Time</h3>
 <p>Output Disable Time 是从控制信号跃迁到输出由驱动有效数据变成 High Z 的时间。本例 tHZOE 是 OE/ 从低到高以后，到 O0–O3 停止驱动有效数据的时间，Max = 8 ns。</p>
 <p>将输出接到中间参考电压（例如 VREF = 2.0 V）的负载。输出关断后，负载把 Bus 拉向中间电平，使 Vout 落在 VOL 与 VOH 之间。应按 Device Specification 核对负载、门槛和判定时点。</p>
 <figure><img src="assets/figures/ch08-fig-07.svg" alt="OE/ 上升越过 1.5 V 后，输出停止驱动，负载把 Pin 拉向 VREF。"><figcaption>图 8-7 · Output Disable Delay。Comparator 按 DC VOL/VOH 设定，并比较 High Z 结果。</figcaption></figure>
-<p>该测试用于可关断的 Output 或 Bi-directional Pin，验证它们能在规定时间内从 Drive 状态进入 High Z。按原书定义，Binary Search 的结果相对参考边沿为正。</p>
-<p class="source">原书 8-10 · PDF 第 192 页</p>
+<p>该测试用于可关断的 Output 或 Bi-directional Pin，验证它们能在规定时间内从 Drive 状态进入 High Z。按定义，Binary Search 的结果相对参考边沿为正。</p>
 <h2 id="section-5">AC Specifications from 256 × 4 Static RAM Data Sheet</h2>
 <p>下面是 256 × 4 SRAM 的 Read Cycle 与 Write Cycle AC 规格。本处和第 4 章共用已核对的图和数据。</p>
 <figure><img src="assets/figures/ch04-fig-02.svg" alt="SRAM Read Timing Diagram。"><figcaption>图 8-8 · Read Timing。</figcaption></figure>
@@ -105,7 +95,6 @@
 <tr><th scope="row">t<sub>AW</sub></th><td>地址有效到 Write End 的 Setup Time</td><td>13</td><td>—</td><td>ns</td></tr>
 </tbody>
 </table></div>
-<p class="source">原书 8-11 · PDF 第 193 页</p>
 <h2 id="section-6">Developing Functional Timing</h2>
 <p>先仔细读 Device Specification 中的 Timing，再准备 Test Timing Diagram。为了缩短测试时间，应让 Tester 能力匹配 DUT 的 Timing 需求。资源齐备时可以一次运行验证全部参数。资源受限时要采用不同 Timing 条件多次执行 Functional Test，直至完成每项验证。先确定 Test Cycle，也称 Test Period，或使用等价的 Test Frequency。</p>
 <p>充分理解器件 Timing 是程序开发中很重要的一步。如果 Vector 来自仿真，复核仿真 Timing。编写 Test Program 时应再现仿真 Timing，因此仿真的 Timing 必须既符合器件规格，也能由目标 Test System 实现。</p>
@@ -116,7 +105,6 @@
 <li>用相同方式为 DATA 信号确定有效区间与跃迁点。</li>
 <li>波形与 Timing 确定后，选择各信号的 Signal Format，同时考虑 Control Signal 的 Active 与 Inactive State。</li>
 </ol>
-<p class="source">原书 8-12 · PDF 第 194 页</p>
 <h2 id="section-7">Write Cycle Timing</h2>
 <ol>
 <li>根据 tWC 确定 Cycle Time。</li>
@@ -125,13 +113,13 @@
 </ol>
 <figure><img src="assets/figures/ch08-fig-10.svg" alt="15 ns 写周期中，WE/ 在 2 ns 拉低、13 ns 拉高，地址保持到 15 ns，数据保持到 14 ns。"><figcaption>图 8-10 · 按时间比例绘制的 Write Cycle。</figcaption></figure>
 <p>画出信号之间的真实关系后才能核对 Edge Placement。图 8-10 的网格按每 ns 排列，边沿绘在对应时刻。Datasheet 中的 Timing Diagram 往往只是顺序示意。按比例作图有利于理解和调试。通过 Debug Loop，可以把示波器上看到的实际波形与设计图对照。</p>
-<p class="source">原书 8-13 · PDF 第 195 页</p>
 <h2 id="section-8">Read Cycle Timing</h2>
 <ol>
 <li>根据 Read Cycle 规格画出时序图。先从 tRC 确定最短读周期，再给读出后的 Strobe 留时间，所以实际 Test Cycle 会长于规格中的 15 ns。</li>
 <li>确定控制读出的信号。OE/ 的下降沿开启输出驱动，输出有效后可比较 SRAM 中的数据。在这套安排里，OE/ 是读出控制信号，其他相关边沿与它配合。</li>
 </ol>
 <p>画图时应让输入条件持续到输出比较完成。图 8-11 在 15 ns 读周期后额外加入 5 ns，在这段时间内放置 Output Strobe 检验数据。图 8-11 与图 8-10 一样按比例绘制。器件越复杂，所需单独绘制并核对的 Timing Diagram 也可能越多。</p>
+<figure id="fig-8-11"><img src="assets/figures/ch08-fig-11.svg" alt="地址在 0 ns 生效，CS1/、CS2 和 OE/ 在 5 ns 使能，WE/ 保持 Logic 1，15–20 ns 比较输出。"><figcaption>图 8-11 · 按时间比例绘制的 Read Cycle。地址从 0 ns 保持有效，CS1/、CS2 和 OE/ 在 5 ns 使能。tAA 为 15 ns，tDOE 为 10 ns。在 15–20 ns 的 Data Valid 区间放置 Output Strobe。</figcaption></figure>
 
   <footer><nav aria-label="继续阅读"><a href="ch07-functional-parameters.html">上一章</a><a href="ch09-device-characterization.html">下一章</a><a href="index.html">讲义目录</a></nav>
     <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 8 章。</p>

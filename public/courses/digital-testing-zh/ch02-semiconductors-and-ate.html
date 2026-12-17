@@ -11,7 +11,6 @@
   <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a></nav>
   <header><p class="eyebrow">第 2 章 · IC Monk F02</p><h1>Semiconductors and ATE</h1></header>
   <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Wafers, Dice and Packages</a><a href="#section-3">ATE · Automated Test Equipment</a><a href="#section-4">Semiconductor Technologies</a><a href="#section-5">Digital and Analog Circuits</a><a href="#section-6">Types of ATE Systems</a><a href="#section-7">Tester Loadboards</a><a href="#section-8">Wafer Probing</a><a href="#section-9">Probe Cards</a><a href="#section-10">Device Handlers</a><a href="#section-11">Temperature Forcing Units</a></nav>
-<p class="source">原书 2-1 · PDF 第 24 页</p>
 <h2 id="section-1">Objectives</h2>
 <ul>
 <li>Wafer、Die 和 Package。</li>
@@ -21,27 +20,24 @@
 </ul>
 <p>本章的实物照片用于对照器件结构与设备外形。照片下方标明型号或设备系列及来源。</p>
 <h2 id="section-2">Wafers, Dice and Packages</h2>
-<p>1947 年 Transistor 的诞生标志着半导体工业的开始。此后制造工艺不断发展，许多 Transistor 可以制造在同一衬底上并互连成复杂的 Integrated Circuit。原书以通常含数百万个 Transistor 的 VLSI（Very Large Scale Integration）电路为例。</p>
-<figure><img src="assets/figures/ch02-fig-01.svg" alt="经过 Wafer Test 的晶圆带有方向 Notch，过程监控 Die 单独标识，不良 Die 有墨点。"><figcaption>图 2-1 · 测试并点墨标记后的 Wafer。按原书照片重绘，原照片由 International Microelectronic Products 提供。</figcaption></figure>
+<p>1947 年 Transistor 的诞生标志着半导体工业的开始。此后制造工艺不断发展，许多 Transistor 可以制造在同一衬底上并互连成复杂的 Integrated Circuit。以通常含数百万个 Transistor 的 VLSI（Very Large Scale Integration）电路为例。</p>
+<figure><img src="assets/figures/ch02-fig-01.svg" alt="经过 Wafer Test 的晶圆带有方向 Notch，过程监控 Die 单独标识，不良 Die 有墨点。"><figcaption>图 2-1 · 测试并点墨标记后的 Wafer。照片资料由 International Microelectronic Products 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-1"><a href="assets/photos/ch02-wafer-real.jpg"><img src="assets/photos/ch02-wafer-real.jpg" width="800" height="600" alt="带有规则 Die 阵列的已加工 Wafer" loading="lazy"></a><figcaption><strong>带有规则 Die 阵列的已加工 Wafer。</strong>可观察 Wafer 上重复排列的 Die 与边缘。 <a href="https://www.creating-nanotech.com/en-US/newsc177-the-u-s-and-japan-are-expanding-manufacturing-with-semi-estimating18-new-semiconductor-plants-to-be-built-this-year">Creating Nano Tech</a></figcaption></figure>
-<p>Wafer 有 Flat 或 Notch，作为制造和测试时的方向基准。Wafer 上常设 Process Monitor Die。这些测试结构跨产品保持一致，电气特性已知，可在制造过程中的指定站点量测，确认工艺运行正常。原书图片用 Ink Dot 标示不良 Die。</p>
-<p>半导体电路先按 Wafer 形式制造。Wafer 是一片圆形硅片，许多独立电路制作在其上。一颗独立电路称为 Die，原书的复数用 Dice。每颗 Die 与其余 Die 隔离，可以独立测试。</p>
-<p class="source">原书 2-2 · PDF 第 25 页</p>
-<p>制造完成后逐颗测试 Die。这个过程称 Wafer Probing 或 Die Sort，用来核实电压、电流、Timing 和功能。未满足 Device Specification 的 Die 会被标为 Fail。原书常用在不良 Die 上点墨的办法。所有 Die 测完后，沿切割道锯开 Wafer，将各颗 Die 分离，带墨点的不良品剔除。图 2-2 是从 Wafer 上切下的一颗未标墨点的 Die，可进入后续封装。</p>
+<p>Wafer 有 Flat 或 Notch，作为制造和测试时的方向基准。Wafer 上常设 Process Monitor Die。这些测试结构跨产品保持一致，电气特性已知，可在制造过程中的指定站点量测，确认工艺运行正常。图片用 Ink Dot 标示不良 Die。</p>
+<p>半导体电路先按 Wafer 形式制造。Wafer 是一片圆形硅片，许多独立电路制作在其上。一颗独立电路称为 Die，Die 的复数也写作 Dice。每颗 Die 与其余 Die 隔离，可以独立测试。</p>
+<p>制造完成后逐颗测试 Die。这个过程称 Wafer Probing 或 Die Sort，用来核实电压、电流、Timing 和功能。未满足 Device Specification 的 Die 会被标为 Fail。常用在不良 Die 上点墨的办法。所有 Die 测完后，沿切割道锯开 Wafer，将各颗 Die 分离，带墨点的不良品剔除。图 2-2 是从 Wafer 上切下的一颗未标墨点的 Die，可进入后续封装。</p>
 <figure><img src="assets/figures/ch02-fig-02.svg" alt="单颗 Die 的外围有 Bond Pad，Probe 在 Pad 上留下接触痕迹。"><figcaption>图 2-2 · 从 Wafer 锯下的单颗 Die。按 International Microelectronic Products 原照片所示部位重绘。</figcaption></figure>
 <p>实物参考可看单颗 Die 和 Bond Wire 的显微照片。<a href="#photo-4">图 2-4 实物对照</a></p>
-<p>Die 边缘浅色矩形是 Bond Pad。Wafer Test 的 Probe 接触这些 Pad，封装时则通过 Bond Wire 把 Pad 连到 Package Pin。原书示例使用较软的铝 Pad，Probe 接触时可能留下小凹痕，称为 Probe Mark。Probe Operator 可通过观察痕迹初步确认各 Pad 是否接触。</p>
-<p class="source">原书 2-3 · PDF 第 26 页</p>
+<p>Die 边缘浅色矩形是 Bond Pad。Wafer Test 的 Probe 接触这些 Pad，封装时则通过 Bond Wire 把 Pad 连到 Package Pin。示例使用较软的铝 Pad，Probe 接触时可能留下小凹痕，称为 Probe Mark。Probe Operator 可通过观察痕迹初步确认各 Pad 是否接触。</p>
 <figure><img src="assets/figures/ch02-fig-03.svg" alt="CERDIP 的 Die Cavity 居中，Bond Wire 通向外部 Pin，金属 Lid 封住腔体。"><figcaption>图 2-3 · Die 安装在 CERDIP 中。按 International Microelectronic Products 原照片重绘。</figcaption></figure>
 <p>拆封 CERDIP 的 Die、Bond Wire 与 Lid 可对照 Oguchi Research 的拆封照片。<a href="https://www.oguchi-rd.com/Accomplishment/Projects/Die%20Photo%20by%20Hugin/Decapsulation%20of%20Ceramic%20DIP.pdf#page=2">CERDIP 拆封照片</a></p>
 <p>图 2-3 的封装是 CERDIP（Ceramic Dual Inline Package）。Die 在封装中央的 Die Cavity 中，细 Bond Wire 在 Bond Pad 与 Package Pin 之间建立电连接，金属 Lid 封住封装。封装后的 DUT 要重新进行 Package Test，也称 Final Test。如果 Probe Card 或 Wafer Test Equipment 限制了电路可测试的速度或性能，Package Test 可能需要更严格。</p>
-<p>温度敏感参数可在不同温度下反复验证。原书举例，Commercial 可在 0 °C、25 °C 和 70 °C 测试；Military 可在 −55 °C、25 °C 和 125 °C 测试。</p>
+<p>温度敏感参数可在不同温度下反复验证。例如，Commercial 可在 0 °C、25 °C 和 70 °C 测试；Military 可在 −55 °C、25 °C 和 125 °C 测试。</p>
 <figure><img src="assets/figures/ch02-fig-04.svg" alt="Die Cavity 的放大图：Bond Wire 连接 Bond Pad 和 Package Lead。"><figcaption>图 2-4 · Bond Pad 和 Bond Wire 局部。按 International Microelectronic Products 原照片重绘。</figcaption></figure>
 <figure class="equipment-photo" id="photo-4"><a href="assets/photos/ch02-die-real.jpg"><img src="assets/photos/ch02-die-real.jpg" width="640" height="480" alt="裸露 Die 的 Bond Pad 与金色 Bond Wire" loading="lazy"></a><figcaption><strong>裸露 Die 的 Bond Pad 与金色 Bond Wire。</strong>显微照片显示金色 Bond Wire 从 Die 表面的 Bond Pad 引出。 <a href="https://dfarq.homeip.net/the-first-computer-chip/">The Silicon Underground</a></figcaption></figure>
 <p>图 2-4 放大了封装腔体。原照片的黑线是 Bond Wire，把 Die 的 Bond Pad 连到 Package Pin。Wafer Test 时是 Probe Card 上的 Probe 接触 Bond Pad，在显微镜下看起来和照片里的细线类似。</p>
-<p class="source">原书 2-4 · PDF 第 27 页</p>
 <figure><img src="assets/figures/ch02-fig-05.svg" alt="DIP、QFP、PGA、BGA 的引脚分布示意。"><figcaption>图 2-5 · Package 外形示例。依据 International Microelectronic Products 和 Amkor Electronics 原照片重绘。</figcaption></figure>
-<p>封装有许多形式。原书列举以下名称。</p>
+<p>封装有许多形式。以下列出名称。</p>
 <table>
 <thead>
 <tr>
@@ -100,16 +96,15 @@
 </tr>
 <tr>
 <td>MQFP</td>
-<td>Metric Quad Flat Pack，原书把 Flat 排成 Rat</td>
+<td>Metric Quad Flat Pack</td>
 </tr>
 <tr>
 <td>MCM</td>
-<td>Multi Chip Module，包含多颗 Die，原书提到旧称 Hybrid</td>
+<td>Multi Chip Module，包含多颗 Die，旧称为 Hybrid</td>
 </tr>
 </tbody>
 </table>
-<p class="source">原书 2-5 · PDF 第 28 页</p>
-<figure><img src="assets/figures/ch02-fig-06.svg" alt="数字 ATE 主机连接两个 Test Head。"><figcaption>图 2-6 · 带两个 Test Head 的 Digital Test System。按 Schlumberger Technologies 原图的信息重绘。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-06.svg" alt="数字 ATE 主机连接两个 Test Head。"><figcaption>图 2-6 · 带两个 Test Head 的 Digital Test System。</figcaption></figure>
 <p>图中用两个 Test Head 说明连接关系。V93000 系列的不同 Test Head 外形见后文的厂商实物照片。<a href="#photo-10">图 2-10 实物对照</a></p>
 <h2 id="section-3">ATE · Automated Test Equipment</h2>
 <p>随着 IC 越来越复杂，测试也更复杂。对某些器件，测试甚至是制造成本中占比最大的环节。验证 VLSI 可能涉及数百项电压、电流和 Timing 测量，以及数百万个 Functional Test Step。这些工作由 ATE 完成。</p>
@@ -118,73 +113,63 @@
 <p>封装后的 DUT 还要复测。Hand Test 通过手工把器件插入 Load Board 上的 Test Socket。更快的方式是用 Automatic Device Handler，其 Contact 将 Package Pin 连到 Load Board，从 Tester Electronics 一直连通到封装内的 Die。Handler 从待测堆料中取出器件，放入 Test Site，再把测完的器件按结果送到指定 Bin。</p>
 <h2 id="section-4">Semiconductor Technologies</h2>
 <p>数字半导体的制造技术有多种，例如 TTL（Transistor–Transistor Logic，也属 Bipolar Logic）、ECL（Emitter Coupled Logic）、SOS（Silicon on Sapphire）及 CMOS（Complementary Metal–Oxide Semiconductor）。这些技术生产的器件都需要测试，本书主要讨论 Digital TTL 和 CMOS。</p>
-<p class="source">原书 2-6 · PDF 第 29 页</p>
 <h2 id="section-5">Digital and Analog Circuits</h2>
 <p>数字电路用 Logic 0 和 Logic 1 表达电信号，二者分别对应不同的电压。一个 0 或 1 就是一个 bit。对一串 bit 分配不同权重，可以表示数值。要表达更大的范围或更精细的数值，就需要更多 bit。八个 bit 是一个 Byte，数字电路常按 Byte 处理数据。</p>
-<p>Analog Signal 是连续的。任意两个信号电平之间仍有其他值，电路可用 Voltage 或 Current 表示信息。原书用钟表来对比。Analog Clock 的指针连续移动，可在刻度间读数，读数精度部分取决于观察方式。Digital Clock 只显示离散的增量，小于显示步长的时间不显示。要提高显示精度，就增加位数，使最小增量更细。</p>
+<p>Analog Signal 是连续的。任意两个信号电平之间仍有其他值，电路可用 Voltage 或 Current 表示信息。可用钟表对比。Analog Clock 的指针连续移动，可在刻度间读数，读数精度部分取决于观察方式。Digital Clock 只显示离散的增量，小于显示步长的时间不显示。要提高显示精度，就增加位数，使最小增量更细。</p>
 <p>A-to-D Converter 把 Analog Value 转为 Digital Value，D-to-A Converter 做相反转换。同时含有两类电路的器件称为 Mixed Signal。Big D Little A 表示以 Digital Circuitry 为主，Big A Little D 表示以 Analog Circuitry 为主。</p>
-<p class="source">原书 2-7 · PDF 第 30 页</p>
 <h2 id="section-6">Types of ATE Systems</h2>
 <p>ATE 有通用型，但多数机台是针对一类 IC 设计的。本节讨论 Memory、Analog、Mixed Signal 和 Digital 四类，这些类内部还可进一步细分。</p>
-<figure><img src="assets/figures/ch02-fig-07.svg" alt="Memory Tester 用 APG 生成地址与数据，并对多个 DUT 并行测试。"><figcaption>图 2-7 · Memory Tester。按 Teradyne 原图所示设备类型重绘。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-07.svg" alt="Memory Tester 用 APG 生成地址与数据，并对多个 DUT 并行测试。"><figcaption>图 2-7 · Memory Tester。</figcaption></figure>
 <figure class="equipment-photo" id="photo-7"><a href="assets/photos/ch02-memory.jpg"><img src="assets/photos/ch02-memory.jpg" width="480" height="270" alt="Advantest T5503HS2 Memory Tester" loading="lazy"></a><figcaption><strong>Advantest T5503HS2 Memory Tester。</strong>前方是测试单元，后方是系统机柜和控制台。 <a href="https://www.advantest.com/tw/products/semiconductor-test-system/memory/t5503hs2/">Advantest</a></figcaption></figure>
 <h3 id="memory-devices">Memory Devices</h3>
 <p>Memory 属于数字器件，许多 DC 参数与其他数字器件相同。不过，Memory 需要专用 Functional Pattern，例如 Checkerboard、Inverted Checkerboard、Walking Ones、Walking Zeros 和 Butterfly。Memory Tester 的 APG（Algorithmic Pattern Generator）可由硬件产生复杂序列，无须把每个状态存成 Test Vector。普通 Tester 则通常预先把 Pattern 放入 Vector Memory，运行时再取出。运行所有 Memory Pattern 往往较耗时，所以 Memory Test System 常并行测多颗器件，以缩短单位器件的测试时间、降低成本。</p>
-<p class="source">原书 2-8 · PDF 第 31 页</p>
-<figure><img src="assets/figures/ch02-fig-08.svg" alt="Linear Tester 以机架组装精密源表、信号源和测量仪器。"><figcaption>图 2-8 · Linear Tester。按 LTX 原图所示设备类型重绘。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-08.svg" alt="Linear Tester 以机架组装精密源表、信号源和测量仪器。"><figcaption>图 2-8 · Linear Tester。</figcaption></figure>
 <figure class="equipment-photo" id="photo-8"><a href="assets/photos/ch02-analog.jpg"><img src="assets/photos/ch02-analog.jpg" width="960" height="1280" alt="Teradyne Eagle ETS-88 Analog / Mixed Signal Tester" loading="lazy"></a><figcaption><strong>Teradyne Eagle ETS-88 Analog / Mixed Signal Tester。</strong>ETS-88 支持 Analog 和 Mixed Signal 测试。照片可见主机机柜及测试线缆。 <a href="https://caeonline.com/buy/final-test/teradyne-eagle-ets-88/9238622">CAE 设备照片</a></figcaption></figure>
 <h3 id="analog-or-linear-devices">Analog or Linear Devices</h3>
 <p>Analog Test 需要精确生成和量测 Voltage、Current，有时精度须达到 µV 或 pA 量级。相比 Digital Device，Analog Device 往往只需要少量或不需要数字刺激，所测 DC 参数也不同。常使用针对 DUT 选配的机架式仪表。测试项目包括 Gain、Input Offset Current/Voltage、Linearity、Common Mode Rejection、Power Supply Rejection、Dynamic Response、Frequency Response、Settling Time、Overshoot、Harmonic Distortion、Signal-to-Noise Ratio、Response Time、Crosstalk、Adjacent Channel Interference、Accuracy 和 Noise。</p>
-<p class="source">原书 2-9 · PDF 第 32 页</p>
-<figure><img src="assets/figures/ch02-fig-09.svg" alt="Mixed Signal Tester 同时配置数字通道和模拟信号源与采集资源。"><figcaption>图 2-9 · Mixed Signal Tester。按 Hewlett-Packard 原图所示设备类型重绘。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-09.svg" alt="Mixed Signal Tester 同时配置数字通道和模拟信号源与采集资源。"><figcaption>图 2-9 · Mixed Signal Tester。</figcaption></figure>
 <figure class="equipment-photo" id="photo-9"><a href="assets/photos/ch02-mixed.jpg"><img src="assets/photos/ch02-mixed.jpg" width="727" height="1280" alt="Teradyne Eagle ETS-88 Mixed Signal ATE 机架" loading="lazy"></a><figcaption><strong>Teradyne Eagle ETS-88 Mixed Signal ATE 机架。</strong>同系列设备的另一台实机，机架中部可见多组 Test Site 接口。 <a href="https://caeonline.com/buy/final-test/teradyne-eagle-ets-88/9236653">CAE 设备照片</a></figcaption></figure>
 <h3 id="mixed-signal-devices">Mixed Signal Devices</h3>
 <p>Mixed Signal DUT 需要能测两类电路的 Test System。Big D Little A 机台主要测数字为主的器件，DC 与 Functional Test 能力强，但只支持基础 Analog Test。Big A Little D 机台用于模拟为主的 DUT，Analog 参数测得更准，Functional Test 能力相对有限。</p>
-<p class="source">原书 2-10 · PDF 第 33 页</p>
-<figure><img src="assets/figures/ch02-fig-10.svg" alt="Digital Tester 通过高速 Pattern Memory、Timing 和多通道 Pin Electronics 连接数字 DUT。"><figcaption>图 2-10 · Digital Tester。按 Schlumberger Technologies 原图所示设备类型重绘。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-10.svg" alt="Digital Tester 通过高速 Pattern Memory、Timing 和多通道 Pin Electronics 连接数字 DUT。"><figcaption>图 2-10 · Digital Tester。</figcaption></figure>
 <figure class="equipment-photo" id="photo-10"><a href="assets/photos/ch02-digital1.jpg"><img src="assets/photos/ch02-digital1.jpg" width="1156" height="360" alt="Advantest V93000 系列的不同 Test Head 配置" loading="lazy"></a><figcaption><strong>Advantest V93000 系列的不同 Test Head 配置。</strong>三组实物用于对照数字和 SoC 测试平台的 Test Head 与支撑结构。 <a href="https://www.advantest.com/en/products/semiconductor-test-system/soc/v93000/">Advantest</a></figcaption></figure>
 <h3 id="digital-devices">Digital Devices</h3>
-<p>Digital Test System 在价格、性能、尺寸和选件上差异很大。原书当时列出的 Bench-top Tester 面向少 Pin、低复杂度的 SSI、MSI 器件，最大频率常约 20 MHz，能存的 Pattern 较少。高端系统在书中可达 400 MHz、1024 个 Channel，具有高精度 Timing 和能保存数百万 Pattern 的资源，常用于新 VLSI 的 Characterization，但价格可能不利于量产。</p>
-<p>中档机台要兼顾性能和成本。原书列出的配置是 50–100 MHz，最多 256 个 Channel，并有多种选件。选择机台时要与测试要求匹配。超出实际需要的性能会增加成本，性能不足又会削弱 Test Coverage。上述频率和数量反映原书当时的设备情况。</p>
-<p class="source">原书 2-11 · PDF 第 34 页</p>
+<p>Digital Test System 在价格、性能、尺寸和选件上差异很大。早期列出的 Bench-top Tester 面向少 Pin、低复杂度的 SSI、MSI 器件，最大频率常约 20 MHz，能存的 Pattern 较少。高端系统在可达 400 MHz、1024 个 Channel，具有高精度 Timing 和能保存数百万 Pattern 的资源，常用于新 VLSI 的 Characterization，但价格可能不利于量产。</p>
+<p>中档机台要兼顾性能和成本。列出的配置是 50–100 MHz，最多 256 个 Channel，并有多种选件。选择机台时要与测试要求匹配。超出实际需要的性能会增加成本，性能不足又会削弱 Test Coverage。上述频率和数量反映早期的设备情况。</p>
 <h2 id="section-7">Tester Loadboards</h2>
-<figure><img src="assets/figures/ch02-fig-11.svg" alt="Load Board 分别通过 Probe Card、Socket 或 Handler Contactor 接到 DUT。"><figcaption>图 2-11 · Tester Load Board。原照片由 ESH 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-11.svg" alt="Load Board 分别通过 Probe Card、Socket 或 Handler Contactor 接到 DUT。"><figcaption>图 2-11 · Tester Load Board。照片资料由 ESH 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-11"><a href="assets/photos/ch02-loadboard.jpg"><img src="assets/photos/ch02-loadboard.jpg" width="1280" height="844" alt="Advantest T6672 的测试接口板" loading="lazy"></a><figcaption><strong>Advantest T6672 的测试接口板。</strong>机柜前的板卡可用来观察环形接点与中心测试接口的布局。 <a href="https://caeonline.com/buy/final-test/advantest-t-6672/293652881">CAE 设备照片</a></figcaption></figure>
 <p>Load Board 或 Performance Board 是 Test Head 到 DUT 之间的机械与电气接口。它可与 Wafer Prober、Device Handler 或其他测试硬件配合，将 Pin Electronics 的信号送到 DUT。Wafer Test 时它接 Probe Card；手测时它装 Test Socket；高产量生产时它接 Device Handler。因为连接对象的机械和电气接口各异，Load Board 有多种形式。</p>
 <p>高速或高电流器件需要定制 Load Board。高速走线要做 Impedance Matching 保持 Signal Integrity，信号路径还常需等长以保持 Timing Integrity。定制板成本较高，设计加制造可能耗费数月。</p>
-<p class="source">原书 2-12 至 2-13 · PDF 第 35–36 页</p>
 <h2 id="section-8">Wafer Probing</h2>
-<figure><img src="assets/figures/ch02-fig-12.svg" alt="Torsion Bar Manipulator 翻转 Test Head，显微镜和 Camera 对准 Chuck 上的晶圆。"><figcaption>图 2-12 · Wafer Prober 与 Torsion Bar Manipulator 上的 Test Head。原照片由 Electroglas 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-12.svg" alt="Torsion Bar Manipulator 翻转 Test Head，显微镜和 Camera 对准 Chuck 上的晶圆。"><figcaption>图 2-12 · Wafer Prober 与 Torsion Bar Manipulator 上的 Test Head。照片资料由 Electroglas 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-12"><a href="assets/photos/ch02-prober-vintage.jpg"><img src="assets/photos/ch02-prober-vintage.jpg" width="1280" height="960" alt="Electroglas EG 2001X 开放式 Wafer Prober" loading="lazy"></a><figcaption><strong>Electroglas EG 2001X 开放式 Wafer Prober。</strong>可见双目显微镜、开放式工作台和操作面板。 <a href="https://caeonline.com/buy/probers/electroglas-eg-2001x/9357000">CAE 设备照片</a></figcaption></figure>
-<p>原书图中，显微镜和 Camera 从中间观察 Die 并设定 Probe Alignment。Test Head 放下后，显微镜穿过其中部。Test Head 在机台与 Die 之间提供测试资源，通过 Cable 接回 Tester。下方的 Torsion Bar Manipulator 帮助将 Test Head 轻放到 Prober。画面右侧有装 Wafer 的 Boat。Chuck 固定晶圆，将每颗 Die 依次移到 Probe Card 下方，前方还有手动对准用的 Joystick。</p>
+<p>图中，显微镜和 Camera 从中间观察 Die 并设定 Probe Alignment。Test Head 放下后，显微镜穿过其中部。Test Head 在机台与 Die 之间提供测试资源，通过 Cable 接回 Tester。下方的 Torsion Bar Manipulator 帮助将 Test Head 轻放到 Prober。画面右侧有装 Wafer 的 Boat。Chuck 固定晶圆，将每颗 Die 依次移到 Probe Card 下方，前方还有手动对准用的 Joystick。</p>
 <p>Wafer Test 时，Test Head 可倒置并接上含 Probe Card 的 Prober Interface，这种方式常称 Flip Head Sort。在 Chuck 上放一片 Wafer，和 Probe Card 对准，再逐颗接触。Probe Card 位于 Prober 中部靠近 Chuck 的位置，所以原照片不易看见。</p>
 <p>早期 Wafer 一片片装入，由有经验的操作员手动对准。开放测试区会让光线与污染物进入。光可能使某些参数发生变化并导致误判，污染物也可能造成 Drift、失效或缩短寿命。器件尺寸减小后，污染问题更加突出。</p>
-<figure><img src="assets/figures/ch02-fig-13.svg" alt="封闭式 Prober 内含 Wafer Boat、Alignment、Chuck 和 Probe Card，Test Head 在上方。"><figcaption>图 2-13 · Fully Enclosed Prober with Test Head。原照片由 Electroglas 和 Credence Systems 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-13.svg" alt="封闭式 Prober 内含 Wafer Boat、Alignment、Chuck 和 Probe Card，Test Head 在上方。"><figcaption>图 2-13 · Fully Enclosed Prober with Test Head。照片资料由 Electroglas 和 Credence Systems 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-13"><a href="assets/photos/ch02-prober.jpg"><img src="assets/photos/ch02-prober.jpg" width="192" height="192" alt="Tokyo Electron Precio XL 封闭式 Wafer Prober" loading="lazy"></a><figcaption><strong>Tokyo Electron Precio XL 封闭式 Wafer Prober。</strong>关注封闭机柜、供片区域和外部操作屏。 <a href="https://www.tel.com/product/precio.html">Tokyo Electron</a></figcaption></figure>
-<p>封闭式 Prober 将晶圆在测试期间与外界光线和污染隔开。Wafer 离开制造区域后存于名为 Boat 的保护容器，原书举例每个 Boat 约装 25 片。测试时将整盒装入 Prober，由设备自动完成搬运和对准。</p>
+<p>封闭式 Prober 将晶圆在测试期间与外界光线和污染隔开。Wafer 离开制造区域后存于名为 Boat 的保护容器，例如，每个 Boat 约装 25 片。测试时将整盒装入 Prober，由设备自动完成搬运和对准。</p>
 <p>Prober 能给不良 Die 点墨，但许多公司用 Wafer Map 电子记录好、坏 Die 的位置，后续封装按 Map 取用。电子记录可避免点墨装置带来的问题。自动 Prober 可靠性高、所需人工值守较少，减少了逐片手动对准的需要。</p>
-<p class="source">原书 2-14 · PDF 第 37 页</p>
 <h2 id="section-9">Probe Cards</h2>
 <p>Probe Card 将 Test Head 电子电路连到各颗 Die 的 Pad。图 2-14 的 Probe Card 与 Load Board 组合为一体，有的设计经 Socket 连接。Probe Card 在机械上安装到 Test Head，Tester Resource 经弹性 Pogo Pin 接到板底，再经板上 Trace 到单根 Probe。</p>
-<figure><img src="assets/figures/ch02-fig-14.svg" alt="Pogo Pin 将 Test Head 信号接到 Probe Card PCB，再经 PCB Trace 到 Probe。"><figcaption>图 2-14 · High Probe Count Probe Card。原照片由 Cerprobe 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-14.svg" alt="Pogo Pin 将 Test Head 信号接到 Probe Card PCB，再经 PCB Trace 到 Probe。"><figcaption>图 2-14 · High Probe Count Probe Card。照片资料由 Cerprobe 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-14"><a href="assets/photos/ch02-probe.jpg"><img src="assets/photos/ch02-probe.jpg" width="450" height="450" alt="FormFactor 高密度 Wafer Probe Card" loading="lazy"></a><figcaption><strong>FormFactor 高密度 Wafer Probe Card。</strong>示例可见环形 PCB 与中央接触区域。 <a href="https://www.semishine.com/h-nd-104.html">信赛赛思产品页</a></figcaption></figure>
-<figure><img src="assets/figures/ch02-fig-15.svg" alt="外部引线把资源送到各 Probe，针尖接触一颗 Die 上的 Bond Pad。"><figcaption>图 2-15 · High Probe Count Probe Card 的 Probe 局部。原照片由 Cerprobe 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-15.svg" alt="外部引线把资源送到各 Probe，针尖接触一颗 Die 上的 Bond Pad。"><figcaption>图 2-15 · High Probe Count Probe Card 的 Probe 局部。照片资料由 Cerprobe 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-15"><a href="assets/photos/ch02-probe-detail.jpg"><img src="assets/photos/ch02-probe-detail.jpg" width="417" height="450" alt="FormFactor Probe Card 接触组件一侧" loading="lazy"></a><figcaption><strong>FormFactor Probe Card 接触组件一侧。</strong>从另一种结构观察围绕中央模块分布的密集触点。上方示意图补充针尖与 Bond Pad 的位置关系。 <a href="https://www.semishine.com/h-nd-104.html">信赛赛思产品页</a></figcaption></figure>
 <p>图 2-15 中窗口外的 Interconnect Wire 将机台资源分别引到各根 Probe。窗口里的 Probe 与 Die 上的 Bond Pad 形成电气接触。</p>
-<p class="source">原书 2-15 · PDF 第 38 页</p>
 <h2 id="section-10">Device Handlers</h2>
-<figure><img src="assets/figures/ch02-fig-16.svg" alt="DIP 从入口经 Thermal Chamber 到 Contactor，ATE 返回 Bin 后送入对应料管。"><figcaption>图 2-16 · 带 Thermal Chamber 的 Device Handler。原照片由 Daymark 提供。</figcaption></figure>
-<figure class="equipment-photo" id="photo-16"><a href="assets/photos/ch02-handler.jpg"><img src="assets/photos/ch02-handler.jpg" width="1200" height="686" alt="Cohu MATRiX Pick-and-Place Handler" loading="lazy"></a><figcaption><strong>Cohu MATRiX Pick-and-Place Handler。</strong>厂商产品图。MATRiX 采用开放式结构和 T-Core 温控，与原书的 Thermal Chamber 机型是两种温控实例。 <a href="https://www.cohu.com/matrix">Cohu 产品页</a></figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-16.svg" alt="DIP 从入口经 Thermal Chamber 到 Contactor，ATE 返回 Bin 后送入对应料管。"><figcaption>图 2-16 · 带 Thermal Chamber 的 Device Handler。照片资料由 Daymark 提供。</figcaption></figure>
+<figure class="equipment-photo" id="photo-16"><a href="assets/photos/ch02-handler.jpg"><img src="assets/photos/ch02-handler.jpg" width="1200" height="686" alt="Cohu MATRiX Pick-and-Place Handler" loading="lazy"></a><figcaption><strong>Cohu MATRiX Pick-and-Place Handler。</strong>厂商产品图。MATRiX 采用开放式结构和 T-Core 温控，与的 Thermal Chamber 机型是两种温控实例。 <a href="https://www.cohu.com/matrix">Cohu 产品页</a></figcaption></figure>
 <p>未测器件由 Rail 或 Tube 放入上料口，经 Thermal Chamber 达到所需温度，然后一次送一颗到 Contactor，与 Test Head 建立电气接触。操作站用于设置和控制 Handler，测过的器件按结果进入不同的料盒或 Tube。</p>
 <p>Package 形式各异，因此 Handler 也有多种结构。图 2-16 为 DIP Handler。装配后的器件用 Tube 或 Tray 送到测试区。生产时把未测器件放入 Handler 的待测区，Handler 取出一颗，移动到连接 Test Head 的接触区并放入 Contactor。Handler 向机台发 Ready 信号后，Test System 执行测试并得出 Pass/Fail。</p>
-<p>Test System 回传 Bin，Handler 把 DUT 放入对应位置。按原书例，Handler 至少需要待测区、良品区和不良品区。也可把不良品分为 DC Reject、AC Reject 和 Functional Reject，或把良品按 100、166、200 MHz 等速度条件分档。Bin 的数量受设备物理尺寸限制。多种 Handler 还配有 Environmental Chamber，可以在不同于室温的条件下测试。</p>
-<p class="source">原书 2-16 · PDF 第 39 页</p>
+<p>Test System 回传 Bin，Handler 把 DUT 放入对应位置。按例，Handler 至少需要待测区、良品区和不良品区。也可把不良品分为 DC Reject、AC Reject 和 Functional Reject，或把良品按 100、166、200 MHz 等速度条件分档。Bin 的数量受设备物理尺寸限制。多种 Handler 还配有 Environmental Chamber，可以在不同于室温的条件下测试。</p>
 <h2 id="section-11">Temperature Forcing Units</h2>
-<figure><img src="assets/figures/ch02-fig-17.svg" alt="操作站设定温度，温控头的透明罩盖住 Socket 中的 DUT。"><figcaption>图 2-17 · Temperature Forcing System。原照片由 Thermonics 提供。</figcaption></figure>
+<figure><img src="assets/figures/ch02-fig-17.svg" alt="操作站设定温度，温控头的透明罩盖住 Socket 中的 DUT。"><figcaption>图 2-17 · Temperature Forcing System。照片资料由 Thermonics 提供。</figcaption></figure>
 <figure class="equipment-photo" id="photo-17"><a href="assets/photos/ch02-thermal.jpg"><img src="assets/photos/ch02-thermal.jpg" width="77" height="164" alt="inTEST ATS 系列 ThermoStream 温度强制系统" loading="lazy"></a><figcaption><strong>inTEST ATS 系列 ThermoStream 温度强制系统。</strong>可辨认主机、气管和悬臂 Temp Head。 <a href="https://www.intestthermal.com/blog/its-launches-ats-series-thermostream-temperature-forcing-systems">inTEST Thermal Solutions</a></figcaption></figure>
 <p>部分器件必须在不同温度下测试，规格可能要求 DUT 在 −55 °C 到 +125 °C 间正常工作。图中用户控制站设定温度，管端的透明 Thermal Chamber 盖到 DUT 上，将它加热或冷却至所需温度。</p>
-<p>原书描述，过去常用手持 Thermal Probe 将 DUT 加热到 70 °C 或 125 °C。探头手柄可能过热，与器件的 Thermal Contact 难以控制，因此比较耗时，也不易精确控制 DUT 温度。</p>
-<p>低温测试过去也会用干冰或液氮。原书用干冰约 −60 °C 解释为何难以在 DUT 上准确建立 −55 °C 或 0 °C 测试点，还要考虑干冰能否及时取得。对置于 Hand-test Socket 的器件，Temperature Forcing System 通常更便于精确加热或冷却。原书所述系统可编程、能准确控温，并为自包含设备，只需外部供电。</p>
+<p>描述，过去常用手持 Thermal Probe 将 DUT 加热到 70 °C 或 125 °C。探头手柄可能过热，与器件的 Thermal Contact 难以控制，因此比较耗时，也不易精确控制 DUT 温度。</p>
+<p>低温测试过去也会用干冰或液氮。用干冰约 −60 °C 解释为何难以在 DUT 上准确建立 −55 °C 或 0 °C 测试点，还要考虑干冰能否及时取得。对置于 Hand-test Socket 的器件，Temperature Forcing System 通常更便于精确加热或冷却。该系统可编程、能准确控温，并为自包含设备，只需外部供电。</p>
 
   <footer><nav aria-label="继续阅读"><a href="ch01-basics.html">上一章</a><a href="ch03-introduction-to-test.html">下一章</a><a href="index.html">讲义目录</a></nav>
     <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 2 章。</p>

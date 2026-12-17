@@ -18,8 +18,7 @@
 
   <section id="workbook">
     <h2>Workbook Exercise</h2>
-    <p class="source">题目：原书 4-10 至 4-14 · 答案：书末答案第 2 页（PDF 第 258 页）</p>
-    <p>用 Commercial 档位确定 VDD。原书希望你练习从 Device Specification 读取 Test Program 所需的条件，各项测试的完整方法会在后续章节展开。</p>
+    <p>用 Commercial 档位确定 VDD。本练习要求从 Device Specification 读取 Test Program 所需的条件，各项测试的完整方法会在后续章节展开。</p>
 
     <h3>VOH/IOH</h3>
     <p>规格摘录：VDD = Min、IOH = −5.2 mA 时，VOH Min = 2.4 V。将输出置为 Logic 1 后测试。</p>
@@ -68,8 +67,7 @@
     </ol>
     <details><summary>查看 IIL/IIH 答案</summary>
       <ol><li>5.25 V。</li><li>5.25 V。</li><li>+10 µA。</li><li>0.0 V。</li><li>−10 µA。</li></ol>
-      <p class="note">原书 Workbook 答案第 3、5 小题印作 +10 mA、−10 mA。此处按原书 4-5、4-12 的规格表及书末 Review 第 6 题使用 µA。</p>
-    </details>
+      </details>
 
     <h3>IOZ</h3>
     <p>规格摘录：VSS ≤ Vout ≤ VDD，Outputs Disabled。先令输出进入 High Z。高电平用 VDDMAX，低电平用 VSS。</p>
@@ -82,8 +80,7 @@
     </ol>
     <details><summary>查看 IOZ 答案</summary>
       <ol><li>5.25 V。</li><li>5.25 V。</li><li>+10 µA。</li><li>0.0 V。</li><li>−10 µA。</li></ol>
-      <p class="note">原书 Workbook 答案第 3、5 小题印作 +10 mA、−10 mA。此处按原书 4-5、4-13 的 IOZ 规格表使用 µA。</p>
-    </details>
+      </details>
 
     <h3>IDD Dynamic Current</h3>
     <p>题中规格摘录：VDD = Max，Iout = 0 mA，f = 66 MHz。Commercial IDD Max = 120 mA，Military IDD Max = 150 mA。</p>
@@ -101,7 +98,6 @@
 
   <section id="review">
     <h2>章末 Review</h2>
-    <p class="source">题目：原书 4-15 · 答案：书末答案第 3 页（PDF 第 259 页）</p>
     <ol class="review">
       <li>常用的标准 TTL 输入电平是哪一组？
         <ol type="a">
@@ -110,13 +106,13 @@
           <li>VIL = 0.8 V，VIH = 2.4 V。</li>
           <li>以上皆非。</li>
         </ol>
-        <details><summary>查看第 1 题答案</summary><p><strong>d。</strong> VIL Max = 0.8 V，VIH Min = 2.0 V，参见原书 2-9。教材示例 SRAM 的 VIH Min 单独规定为 2.2 V。</p></details>
+        <details><summary>查看第 1 题答案</summary><p><strong>d。</strong> VIL Max = 0.8 V，VIH Min = 2.0 V，见第 2 章。教材示例 SRAM 的 VIH Min 单独规定为 2.2 V。</p></details>
       </li>
       <li>哪项 DC Test 会向输入 Pin 施加电压，再测量电流？
         <details><summary>查看第 2 题答案</summary><p><strong>IIH/IIL。</strong> 分别在规定的高、低输入电压下测量输入电流。</p></details>
       </li>
       <li>查第 4 章 256 × 4 SRAM 的示例规格。Commercial 档位的 IDD 最大允许值是多少？
-        <details><summary>查看第 3 题答案</summary><p><strong>120 mA。</strong> 原书答案误指第 2 章，规格表位于原书 4-5。</p></details>
+        <details><summary>查看第 3 题答案</summary><p><strong>120 mA。</strong></p></details>
       </li>
       <li>输出处于 Logic 0 时，用哪项测试验证输出电压符合要求？
         <ol type="a"><li>VIL</li><li>VOL</li><li>IOZL</li><li>以上皆非</li></ol>
@@ -126,7 +122,7 @@
         <details><summary>查看第 5 题答案</summary><p><strong>0 °C 至 70 °C。</strong></p></details>
       </li>
       <li>按示例规格做 IIL/IIH Test 时，电流 Limits 是多少？
-        <details><summary>查看第 6 题答案</summary><p><strong>−10 µA 和 +10 µA。</strong> 见原书 4-5 的 DC Characteristics。</p></details>
+        <details><summary>查看第 6 题答案</summary><p><strong>−10 µA 和 +10 µA。</strong> 见第 4 章的 DC Characteristics。</p></details>
       </li>
       <li>判断：示例 256 × 4 SRAM 规格中的 IOL 和 IOH 数值相等。
         <ol type="a"><li>正确</li><li>错误</li></ol>

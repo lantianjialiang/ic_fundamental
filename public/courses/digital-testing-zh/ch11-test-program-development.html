@@ -11,7 +11,6 @@
   <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch11-review.html">练习与答案</a></nav>
   <header><p class="eyebrow">第 11 章 · IC Monk F11</p><h1>Test Program Development Issues</h1></header>
   <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Test Program 的主要目的是什么？</a><a href="#section-3">Other Considerations</a><a href="#section-4">Initializing the Program</a><a href="#section-5">Verifying the Test Setup</a><a href="#section-6">Power-on Sequencing</a><a href="#section-7">Power-off Sequencing</a></nav>
-<p class="source">原书 11-1 · PDF 第 218 页</p>
 <h2 id="section-1">Objectives</h2>
 <p>本章说明以下内容。</p>
 <ul>
@@ -29,7 +28,6 @@
 <p>Characterization Program 用来确定器件实际工作范围的边界，通常由 Engineering Program 扩展而来。应利用 Tester 系统软件自带的工具，常见例程包括 Shmoo Plot、Level Search 和 Timing Search。</p>
 <h3 id="production">Production</h3>
 <p>Production Test Program 的主要任务是把不良品与良品分开，可用于 Wafer Sort、Final Test 或 QA Test。程序应尽快执行，因此量产程序通常牺牲一部分工程程序的灵活性来缩短测试时间。</p>
-<p class="source">原书 11-2 · PDF 第 219 页</p>
 <h2 id="section-3">Other Considerations</h2>
 <h3 id="hardware-limitations">Hardware Limitations</h3>
 <p>详细读过 Device Specification 并画出 Test Timing Diagram 后，确认测试硬件能满足要求。检查 Test Rate，也就是最高频率，以及输入、输出和 VDD 所需的电压、电流。还要考虑 Wafer Prober、Device Handler 以及其他所需外部设备。</p>
@@ -43,11 +41,9 @@
 <p>程序的开场菜单让操作员选择测试选项。常用选项包括 Wafer Sort、Final Test、QA Test、Characterization、温度，以及器件版本或配置。还可采集 Lot Number、Operator ID 和 Test System Number 等信息。开场菜单也可以提供设置测试硬件的操作说明。</p>
 <h2 id="section-5">Verifying the Test Setup</h2>
 <p>开始测试器件前，应先执行 Load Board Test 和快速 Diagnostics。程序应要求两项都通过后，才进入 DUT 测试流程。程序中保留随时重跑 Load Board Test 的入口也有用。</p>
-<p class="source">原书 11-3 · PDF 第 220 页</p>
 <h2 id="section-6">Power-on Sequencing</h2>
-<p>给器件上电时要注意顺序。原书以某些 CMOS 器件为例，当电压高于 VDD 或低于 Ground 超过约 0.5 V 时，可能发生 Latch-up。由此产生的内部大电流可能损坏 DUT。原书给出的顺序是先向全部电源和输入 Pin 施加 0 V，确认输入侧的 Pin Electronics Driver 已打开，再建立 VDD，然后设置 VIL/VIH，最后给外接电路或负载上电。见图 11-1。</p>
+<p>给器件上电时要注意顺序。以某些 CMOS 器件为例，当电压高于 VDD 或低于 Ground 超过约 0.5 V 时，可能发生 Latch-up。由此产生的内部大电流可能损坏 DUT。顺序是先向全部电源和输入 Pin 施加 0 V，确认输入侧的 Pin Electronics Driver 已打开，再建立 VDD，然后设置 VIL/VIH，最后给外接电路或负载上电。见图 11-1。</p>
 <figure><img src="assets/figures/ch11-fig-01.svg" alt="先初始化供电和输入，再建立 VDD、输入参考电平和外部负载。"><figcaption>图 11-1 · Power On Sequence。</figcaption></figure>
-<p class="source">原书 11-4 · PDF 第 221 页</p>
 <h2 id="section-7">Power-off Sequencing</h2>
 <p>Binning 信息处理完成后，要为关断 DUT 和 Test System 做准备。按顺序下电。先断开输出负载或外部硬件，再给输入下电，最后关闭 VDD 电源，即把它设为 0 V 后断开。测试结束时也应关闭 Tester Driver。见图 11-2。</p>
 <figure><img src="assets/figures/ch11-fig-02.svg" alt="先关断外部负载，再关断输入电平和 VDD，最后结束测试。"><figcaption>图 11-2 · Power Off Sequence。</figcaption></figure>

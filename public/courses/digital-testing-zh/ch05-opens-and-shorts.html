@@ -48,7 +48,7 @@
     <h3>Serial/Static Method · VDD Diode</h3>
     <figure>
       <img src="assets/figures/ch05-fig-01.svg" alt="PMU 正向施加 100 µA，测得约 0.65 V，上方 VDD Diode 导通。读数大于 1.5 V 为开路，小于 0.2 V 为短路。">
-      <figcaption>图 5-1 · 通过 VDD Diode 测试 Opens and Shorts（根据原书电路重绘）。</figcaption>
+      <figcaption>图 5-1 · 通过 VDD Diode 测试 Opens and Shorts。</figcaption>
     </figure>
     <ol>
       <li>将全部 Pin 接地，包括 VDD。</li>
@@ -64,7 +64,7 @@
     <h3>Serial/Static Method · VSS Diode</h3>
     <figure>
       <img src="assets/figures/ch05-fig-02.svg" alt="PMU 施加负 100 µA，测得约负 0.65 V，下方 VSS Diode 导通。读数大于负 0.2 V 为短路，小于负 1.5 V 为开路。">
-      <figcaption>图 5-2 · 通过 VSS Diode 测试 Opens and Shorts（根据原书电路重绘）。</figcaption>
+      <figcaption>图 5-2 · 通过 VSS Diode 测试 Opens and Shorts。</figcaption>
     </figure>
     <ol>
       <li>将全部 Pin 接地，包括 VDD。</li>
@@ -80,7 +80,7 @@
     <h2>Datalog · PMU Opens and Shorts</h2>
     <div class="table-scroll" role="region" aria-label="PMU Opens and Shorts 测试记录" tabindex="0">
       <table>
-        <caption>原书 5-4 的 Datalog</caption>
+        <caption>Opens and Shorts Datalog</caption>
         <thead><tr><th scope="col">Pin</th><th scope="col">Force / Range</th><th scope="col">Measure / Range</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Result</th></tr></thead>
         <tbody>
           <tr><th scope="row">Pin 1</th><td>−0.100 mA / 2 mA</td><td>−641 mV / 8 V</td><td>−1.500 V</td><td>−200 mV</td><td>Pass</td></tr>
@@ -110,8 +110,8 @@
   </section>
 
   <footer>
-    <nav aria-label="继续阅读"><a href="ch04-device-specifications.html">上一章</a><a href="ch05-review.html">原书 5-5 · Review</a><a href="ch06-dc-parameters.html">下一章</a></nav>
-    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，原书 5-1 至 5-5。</p>
+    <nav aria-label="继续阅读"><a href="ch04-device-specifications.html">上一章</a><a href="ch05-review.html">练习与答案</a><a href="ch06-dc-parameters.html">下一章</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03， 5-1 至 5-5。</p>
   </footer>
 </main>
 </body>

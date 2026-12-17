@@ -11,7 +11,6 @@
   <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch14-review.html">练习与答案</a></nav>
   <header><p class="eyebrow">第 14 章 · IC Monk F14</p><h1>Qualifying and Documenting the Test Program</h1></header>
   <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Qualification</a><a href="#section-3">Documenting the Test Program</a></nav>
-<p class="source">原书 14-1 · PDF 第 236 页</p>
 <h2 id="section-1">Objectives</h2>
 <p>本章说明如何完成 Test Program 的 Qualification，以及如何编制 Test Documentation Package。</p>
 <h2 id="section-2">Qualification</h2>
@@ -24,15 +23,14 @@
 <h3 id="verify-binning-and-summary">Verify Binning and Summary</h3>
 <p>必须验证 Binning 和 Summary 例程。针对每种测试类型制造一次失败，确认失败发生后进入了正确的 Bin。记录每次失败，生成一份 Test Summary，并核对汇总统计。</p>
 <h3 id="temperature-testing">Temperature Testing</h3>
-<p>在器件规定的温度范围内测试。如果表现良好，原书建议把温度范围扩大 10%，然后重复测试，以便尽早发现潜在问题。记录并保留数据。工程验证须按器件及项目允许的应力范围制定具体温度点。</p>
-<p class="source">原书 14-2 · PDF 第 237 页</p>
+<p>在器件规定的温度范围内测试。如果表现良好，可把温度范围扩大 10%，然后重复测试，以便尽早发现潜在问题。记录并保留数据。工程验证须按器件及项目允许的应力范围制定具体温度点。</p>
 <h3 id="verify-testing-on-handlers-and-probers">Verify Testing on Handlers and Probers</h3>
 <p>如果器件需要执行 Wafer Test 或使用 Auto-handler 测试，要连接实际使用的外部硬件，确认其运行正确。</p>
 <h2 id="section-3">Documenting the Test Program</h2>
 <h3 id="documentation">Documentation</h3>
-<p>程序完成后，要编制一份条理清晰的文档包。原书举例使用三环活页夹。先总结测试开发过程，记下所有偏离 Test Specification 的地方，并给出支持该项偏离的 Shmoo Plot、Datalog、备忘录等材料。记录测试时间，说明任何特殊要求，例如外部硬件或非标准自动分拣方式。还要纳入 Test Engineer、Design Engineer、Product Engineer、客户等参与方之间的往来资料。</p>
+<p>程序完成后，要编制一份条理清晰的文档包。例如，使用三环活页夹。先总结测试开发过程，记下所有偏离 Test Specification 的地方，并给出支持该项偏离的 Shmoo Plot、Datalog、备忘录等材料。记录测试时间，说明任何特殊要求，例如外部硬件或非标准自动分拣方式。还要纳入 Test Engineer、Design Engineer、Product Engineer、客户等参与方之间的往来资料。</p>
 <h3 id="program-listings">Program Listings</h3>
-<p>纳入首次正式发布时的完整源代码清单。有条件时也保存编译后的清单。原书举例将电子副本存于磁带或磁盘，也可保留随时能查阅的纸质副本。</p>
+<p>纳入首次正式发布时的完整源代码清单。有条件时也保存编译后的清单。例如，将电子副本存于磁带或磁盘，也可保留随时能查阅的纸质副本。</p>
 <h3 id="program-flow-chart">Program Flow Chart</h3>
 <p>提供涵盖全部测试的 Program Flow Chart，同时标明每种测试结果对应的 Bin。</p>
 <h3 id="datalogs">Datalogs</h3>
@@ -42,8 +40,7 @@
 <h3 id="hardware-documentation">Hardware Documentation</h3>
 <p>测试硬件要有完整、详尽的文档，包括图纸和文字描述。文档应详细到可以在无需参照现有实物的情况下复建一套硬件。</p>
 <h3 id="standard-devices">Standard Devices</h3>
-<p>原书要求文档包配套保留至少五颗 Standard Device。逐颗编号，并保存 Datalog。</p>
-<p class="source">原书 14-3 · PDF 第 238 页</p>
+<p>要求文档包配套保留至少五颗 Standard Device。逐颗编号，并保存 Datalog。</p>
 <h3 id="backups-and-archives">Backups and Archives</h3>
 <p>Test Program 必须备份到磁带、磁盘或其他存储介质上。为最终发布的软件做几份副本，文档包留一份，自己的档案再留一份。也建议保存开发过程中用到的全部文件，包括仿真文件和 Test Case。可以把这些资料压缩后备份。在每份介质上清楚标示内容，日后才能准确识别和恢复。</p>
 
