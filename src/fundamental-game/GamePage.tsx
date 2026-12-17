@@ -34,6 +34,8 @@ import {
 import { BenchPanel, BusRow, DataRows, GaugeView, ShmooView, Waveform } from './visuals'
 import { Primer } from './primer'
 import { EXPLAIN, type TaskExplain } from './explain'
+import { PatternTable } from './PatternTable'
+import { isPatternVector } from './patternBuild'
 import './game.css'
 
 const practice = import.meta.env.DEV
@@ -48,8 +50,8 @@ const COURSE_GOAL = loc(
   'From the 74LS163A datasheet to an explainable test program: function, DC, AC and bins.',
 )
 const COURSE_INTRO = loc(
-  '八关、十六张工单。你会亲手接 PE、跑 Function HW、量 VOH / VOL、搜时序裕量，最后把结果分进正确的 Bin。',
-  'Eight stages, sixteen work orders. Wire pin electronics, run Function HW, measure VOH/VOL, search timing margin, and bin the results.',
+  '九关、十八张工单。你会亲手接 PE、制作 Pattern、跑 Function HW、量 VOH / VOL、搜时序裕量，最后把结果分进正确的 Bin。',
+  'Nine stages, eighteen work orders. Wire pin electronics, build a pattern, run Function HW, measure VOH/VOL, search timing margin, and bin the results.',
 )
 const COURSE_RULES = loc(
   '题目按存档种子固定在四套变体之一，刷新不会换题；做完可以用另一套变体练习，但不覆盖正式成绩。',
@@ -152,8 +154,8 @@ function CourseMap({
           <h1>{t(COURSE_NAME)}</h1>
           <p className="fg-hero__lead">{t(COURSE_INTRO)}</p>
           <div className="fg-hero__tags">
-            <span>{t(loc('8 关 · 16 张工单', '8 stages · 16 work orders'))}</span>
-            <span>{t(loc('分值 0–160', 'Score 0–160'))}</span>
+            <span>{t(loc('9 关 · 18 张工单', '9 stages · 18 work orders'))}</span>
+            <span>{t(loc(`分值 0–${MAX_SCORE}`, `Score 0–${MAX_SCORE}`))}</span>
             <span>{t(loc('教学仿真，非原厂测试程序', 'Teaching simulation, not production ATE code'))}</span>
           </div>
         </div>
@@ -187,7 +189,7 @@ function CourseMap({
               <span className="fg-card__top">
                 <span className="fg-card__no">{LESSONS[id].no}</span>
                 <span className={`fg-card__state${finished ? ' is-done' : open ? ' is-open' : ' is-locked'}`}>
-                  {t(finished ? loc('已完成', 'Done') : open ? loc('可进入', 'Open') : loc('未解锁', 'Locked'))}
+                  {t(finished ? loc('已完成', 'Done') : id === 'patternBuild' ? loc('可直接练习', 'Open practice') : open ? loc('可进入', 'Open') : loc('未解锁', 'Locked'))}
                 </span>
               </span>
               <h2>{t(LESSONS[id].title)}</h2>
@@ -312,7 +314,7 @@ function StageView({
         <header className="fg-stage__head">
           <div>
             <p className="fg-kicker">
-              STAGE {lesson.no} / 08
+              STAGE {lesson.no} / {String(LEVELS.length).padStart(2, '0')}
             </p>
             <h1>{t(lesson.title)}</h1>
             <p className="fg-stage__lead">{t(lesson.brief)}</p>
@@ -359,7 +361,7 @@ function StageView({
 
         <footer className="fg-stage__foot">
           <a href={href()}>← {t(loc('课程地图', 'Course map'))}</a>
-          {done && !shadow ? (
+          {done && !shadow && (!next || levelUnlocked(progress, next, practice)) ? (
             <a className="fg-btn fg-btn--primary" href={href(next)}>
               {next ? t(loc('进入下一关', 'Next stage')) : t(loc('查看结业记录', 'View completion'))}
             </a>
@@ -401,11 +403,16 @@ function WorkOrder({
   const [confirm, setConfirm] = useState(false)
   const solved = item.solved
   const canSee = solved || item.revealed
-  const ready = task.fields.every((field) => Boolean(item.draft[field.id]))
+  const ready = task.patternEditor
+    ? task.fields.some((field) => isPatternVector(item.draft[field.id]))
+    : task.fields.every((field) => Boolean(item.draft[field.id]))
   const score = itemScore(item)
 
-  function change(fieldId: string, value: string) {
-    update((current) => updateDraft(current, key, fieldId, value))
+  function change(fieldId: string, value: string | ((previous: string) => string)) {
+    update((current) => {
+      const previous = current.items[key]?.draft[fieldId] ?? ''
+      return updateDraft(current, key, fieldId, typeof value === 'string' ? value : value(previous))
+    })
     setRun(null)
     setConfirm(false)
   }
@@ -422,8 +429,33 @@ function WorkOrder({
     setOpen(true)
   }
 
+  const result = run ? (
+    <div className="fg-result">
+      <div className={`fg-result__head${solved ? ' is-ok' : ''}`}>
+        <span>{t(solved ? loc('工单通过', 'Work order passed')
+          : task.patternEditor ? loc('逐拍判断结果', 'Cycle results') : loc('测试已运行', 'Test complete'))}</span>
+        {!shadow && <b>{solved ? `${score}/10` : '—'}</b>}
+        {shadow && solved ? <b>{t(loc('练习', 'practice'))}</b> : null}
+      </div>
+      {run.note ? <p className="fg-result__note">{t(run.note)}</p> : null}
+      <DataRows readings={run.readings} />
+      {run.gauge ? <GaugeView gauge={run.gauge} /> : null}
+      {run.traces ? (
+        <Waveform traces={run.traces} span={run.span} cursor={run.cursor} marks={run.marks} />
+      ) : null}
+      {solved && run.shmoo ? <ShmooView shmoo={run.shmoo} /> : null}
+      {solved && run.bus ? <BusRow bus={run.bus} /> : null}
+      {run.program ? (
+        <details className="fg-program">
+          <summary>{t(loc('测试程序（生成）', 'Generated test program'))}</summary>
+          <pre>{run.program.join('\n')}</pre>
+        </details>
+      ) : null}
+    </div>
+  ) : null
+
   return (
-    <article className="fg-work">
+    <article className={task.patternEditor ? 'fg-work fg-work--pattern' : 'fg-work'}>
       <div className="fg-work__main">
         <p className="fg-kicker">
           {t(loc('工单', 'Work order'))} {task.code}
@@ -450,10 +482,12 @@ function WorkOrder({
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            execute()
+            if (ready && !solved) execute()
           }}
         >
-          <div className="fg-fields">
+          {task.patternEditor ? (
+            <PatternTable task={task} draft={item.draft} locked={solved} change={change} />
+          ) : <div className="fg-fields">
             {task.fields.map((field) => (
               <fieldset className="fg-field" key={field.id} disabled={solved}>
                 <legend>{t(field.label)}</legend>
@@ -476,17 +510,19 @@ function WorkOrder({
                 </div>
               </fieldset>
             ))}
-          </div>
+          </div>}
 
           <div className="fg-actions">
             {!solved && (
               <button type="submit" className="fg-btn fg-btn--primary" disabled={!ready}>
-                {t(loc('运行测试', 'Run test'))}
+                {t(task.patternEditor ? loc('判断已填写的行', 'Check completed rows') : loc('运行测试', 'Run test'))}
               </button>
             )}
             {!solved && (
               <span className="fg-actions__hint">
-                {t(loc('运行不扣分；没通过时会指出哪一类条件没成立，完整解析在通过后给出。', 'Running is free. When it does not pass you get a pointer to which kind of condition is unmet; the full reasoning appears once the work order is complete.'))}
+                {t(task.patternEditor
+                  ? loc('填完一行即可判断，全部行通过后工单计分。', 'Complete one row to check it. The work order earns points when all rows pass.')
+                  : loc('运行不扣分；没通过时会指出哪一类条件没成立，完整解析在通过后给出。', 'Running is free. When it does not pass you get a pointer to which kind of condition is unmet; the full reasoning appears once the work order is complete.'))}
               </span>
             )}
             {solved && (
@@ -538,34 +574,14 @@ function WorkOrder({
         )}
       </div>
 
-      <BenchPanel
-        path={run?.path ?? []}
-        idle={t(loc('选好设置并运行，波形、读数与程序会出现在这里。', 'Choose the settings and run; waveforms, readings and program lines appear here.'))}
-      >
-        {run ? (
-          <div className="fg-result">
-            <div className={`fg-result__head${solved ? ' is-ok' : ''}`}>
-              <span>{solved ? t(loc('工单通过', 'Work order passed')) : t(loc('测试已运行', 'Test complete'))}</span>
-              {!shadow && <b>{solved ? `${score}/10` : '—'}</b>}
-              {shadow && solved ? <b>{t(loc('练习', 'practice'))}</b> : null}
-            </div>
-            {run.note ? <p className="fg-result__note">{t(run.note)}</p> : null}
-            <DataRows readings={run.readings} />
-            {run.gauge ? <GaugeView gauge={run.gauge} /> : null}
-            {run.traces ? (
-              <Waveform traces={run.traces} span={run.span} cursor={run.cursor} marks={run.marks} />
-            ) : null}
-            {solved && run.shmoo ? <ShmooView shmoo={run.shmoo} /> : null}
-            {solved && run.bus ? <BusRow bus={run.bus} /> : null}
-            {run.program ? (
-              <details className="fg-program">
-                <summary>{t(loc('测试程序（生成）', 'Generated test program'))}</summary>
-                <pre>{run.program.join('\n')}</pre>
-              </details>
-            ) : null}
-          </div>
-        ) : null}
-      </BenchPanel>
+      {task.patternEditor ? result : (
+        <BenchPanel
+          path={run?.path ?? []}
+          idle={t(loc('选好设置并运行，波形、读数与程序会出现在这里。', 'Choose the settings and run; waveforms, readings and program lines appear here.'))}
+        >
+          {result}
+        </BenchPanel>
+      )}
     </article>
   )
 }
@@ -616,14 +632,14 @@ function Explanation({ task, explain }: { task: Task; explain?: TaskExplain }) {
     <section className="fg-explain">
       <h4>{t(loc('答案与逐步解析', 'Answer and reasoning'))}</h4>
       <p>{t(task.explanation)}</p>
-      <dl>
+      {task.patternEditor ? <pre className="fg-pattern-example">{task.program.join('\n')}</pre> : <dl>
         {task.fields.map((field) => (
           <div key={field.id}>
             <dt>{t(field.label)}</dt>
             <dd>{t(optionLabel(field, task.answer[field.id] ?? ''))}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       {explain ? (
         <>
           <h5>{t(loc('每个空为什么这么选', 'Why each answer is what it is'))}</h5>
@@ -699,7 +715,7 @@ function Completion({ progress, update }: { progress: Progress; update: Update }
         <p>
           {t(
             complete
-              ? loc('八关全部完成。成绩和实名奖状只保存在这个浏览器。', 'All eight stages are complete. The score and named award live only in this browser.')
+              ? loc('九关全部完成。成绩和实名奖状只保存在这个浏览器。', 'All nine stages are complete. The score and named award live only in this browser.')
               : loc('本地练习模式：不必通关也能先生成、下载奖状，用来检查版式。正式部署只在全部通关后出现。', 'Local practice: generate and download the award before finishing to check the layout. The deployed course only shows it after all stages.'),
           )}
         </p>
@@ -730,7 +746,7 @@ function Completion({ progress, update }: { progress: Progress; update: Update }
         <div className="fg-cert">
           <p className="fg-kicker">IC MONK · ATE LAB</p>
           <h3>{certificate ? certificate.name : preview || t(loc('你的名字', 'Your name'))}</h3>
-          <p>{t(loc('完成《LS163A 测试程序实战》八关 · 十六张工单', 'Completed the LS163A test-program lab: 8 stages, 16 work orders'))}</p>
+          <p>{t(loc('完成《LS163A 测试程序实战》九关 · 十八张工单', 'Completed the LS163A test-program lab: 9 stages, 18 work orders'))}</p>
           <p className="fg-cert__score">
             {certificate ? certificate.score : score} / {MAX_SCORE}
           </p>

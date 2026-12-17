@@ -588,6 +588,60 @@ a.fg-card:hover {
   min-width: 0;
 }
 
+.fg-work--pattern {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fg-pattern-scroll {
+  overflow-x: auto;
+  margin-block: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.fg-pattern-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fg-pattern-table caption {
+  padding: 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.fg-pattern-table th,
+.fg-pattern-table td {
+  padding: 6px 3px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.fg-pattern-table th:nth-child(2) {
+  min-width: 145px;
+  padding-inline: 8px;
+  text-align: left;
+}
+
+.fg-pattern-table .fg-pattern-divider {
+  border-left: 1px solid var(--line);
+}
+
+.fg-pattern-table select {
+  min-height: 32px;
+  padding: 1px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--panel);
+  font: 600 12px var(--mono);
+}
+
+.fg-pattern-example {
+  overflow-x: auto;
+}
+
 .fg-work h2 {
   margin: 0 0 10px;
   font-size: 19px;

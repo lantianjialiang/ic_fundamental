@@ -116,7 +116,7 @@ export function downloadCertificate(
 
   // 正文
   center(
-    say(loc('完成《LS163A 测试程序实战》全部八关 · 十六张工单', 'Completed the LS163A test-program lab: eight stages and sixteen work orders')),
+    say(loc('完成《LS163A 测试程序实战》全部九关 · 十八张工单', 'Completed the LS163A test-program lab: nine stages and eighteen work orders')),
     28,
     532,
     '#b6c9d4',

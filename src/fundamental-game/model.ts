@@ -1,6 +1,6 @@
 /** 课程进度、变体、计分与存档。纯函数，便于脚本化验证。 */
 
-export const LEVELS = ['spec', 'bench', 'pattern', 'levels', 'current', 'delay', 'margin', 'flow'] as const
+export const LEVELS = ['spec', 'bench', 'patternBuild', 'pattern', 'levels', 'current', 'delay', 'margin', 'flow'] as const
 export type LevelId = (typeof LEVELS)[number]
 
 export const VARIANTS = 4
@@ -31,8 +31,9 @@ export const newProgress = (seed: number): Progress => ({
   items: {},
 })
 
-/** 每关 2 bit 选一个变体：刷新、退出都不会换题。 */
-export const variantOf = (seed: number, level: LevelId) => (seed >>> (levelIndex(level) * 2)) & (VARIANTS - 1)
+// 新关卡使用空余位，已保存的工单继续使用原来的变体。
+const VARIANT_ORDER = ['spec', 'bench', 'pattern', 'levels', 'current', 'delay', 'margin', 'flow', 'patternBuild'] as const
+export const variantOf = (seed: number, level: LevelId) => (seed >>> (VARIANT_ORDER.indexOf(level) * 2)) & (VARIANTS - 1)
 
 export const levelDone = (progress: Progress, level: LevelId) =>
   Array.from({ length: TASKS_PER_LEVEL }, (_, index) => progress.items[itemKey(level, index)]?.solved === true).every(Boolean)
@@ -46,9 +47,9 @@ export const courseScore = (progress: Progress) => LEVELS.reduce((sum, level) =>
 
 export const completedLevels = (progress: Progress) => LEVELS.filter((level) => levelDone(progress, level)).length
 
-/** 本地练习全开；部署后必须按顺序通关。 */
+/** Pattern 实训可直接进入，其余正式关卡仍按顺序解锁。 */
 export const levelUnlocked = (progress: Progress, level: LevelId, practice: boolean) =>
-  practice || LEVELS.slice(0, levelIndex(level)).every((prior) => levelDone(progress, prior))
+  practice || level === 'patternBuild' || LEVELS.slice(0, levelIndex(level)).every((prior) => levelDone(progress, prior))
 
 export function updateDraft(progress: Progress, key: string, field: string, value: string): Progress {
   const item = progress.items[key] ?? emptyItem()
@@ -68,6 +69,7 @@ export function solveItem(progress: Progress, key: string): Progress {
   if (item.solved) return progress
   return {
     ...progress,
+    certificate: undefined,
     items: { ...progress.items, [key]: { ...item, solved: true, capped: item.capped || item.revealed } },
   }
 }

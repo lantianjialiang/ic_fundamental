@@ -1,4 +1,5 @@
 import { loc, type LText } from '../i18n/locale'
+import { patternBuildLesson } from './patternBuild'
 import {
   counterStep,
   hex,
@@ -34,6 +35,7 @@ export type Run = {
 
 export type Task = {
   code: string
+  patternEditor?: boolean
   title: LText
   scene: LText
   spec: { title: LText; rows: Array<{ k: LText | string; v: string }>; note?: LText }
@@ -440,7 +442,7 @@ const benchLesson: Lesson = {
 
 const patternLesson: Lesson = {
   id: 'pattern',
-  no: '03',
+  no: '04',
   title: loc('跑通功能向量', 'Run the pattern'),
   goal: loc('用四拍验证清零、装载、保持、计数，并选对 strobe。', 'Verify clear, load, hold and count in four cycles, then choose the strobe.'),
   brief: loc(
@@ -589,7 +591,7 @@ const patternLesson: Lesson = {
 
 const levelsLesson: Lesson = {
   id: 'levels',
-  no: '04',
+  no: '05',
   title: loc('DC 输出电平', 'DC output levels'),
   goal: loc('同一只 DUT：功能法带载筛选，PMU 读实际电压。', 'One DUT, two methods: loaded comparator screen and a PMU voltage reading.'),
   brief: loc(
@@ -741,7 +743,7 @@ const levelsLesson: Lesson = {
 
 const currentLesson: Lesson = {
   id: 'current',
-  no: '05',
+  no: '06',
   title: loc('漏电与电源电流', 'Leakage and supply current'),
   goal: loc('信号脚用 PMU，VCC 用 DPS；先隔离，再量测。', 'PMU on signal pins, DPS on VCC: isolate before measuring.'),
   brief: loc(
@@ -904,7 +906,7 @@ const currentLesson: Lesson = {
 
 const delayLesson: Lesson = {
   id: 'delay',
-  no: '06',
+  no: '07',
   title: loc('传播延时', 'Propagation delay'),
   goal: loc('测 CLK→Q 的 tPLH / tPHL，把参考点、负载和 strobe 一起写进程序。', 'Measure CLK-to-Q tPLH/tPHL with the reference, load and strobe documented.'),
   brief: loc(
@@ -1057,7 +1059,7 @@ const delayLesson: Lesson = {
 
 const marginLesson: Lesson = {
   id: 'margin',
-  no: '07',
+  no: '08',
   title: loc('时序裕量', 'Timing margin'),
   goal: loc('读 Setup / Hold，分清频率与脉宽两个约束。', 'Read setup and hold, and separate frequency from pulse width.'),
   brief: loc(
@@ -1224,7 +1226,7 @@ const marginLesson: Lesson = {
 
 const flowLesson: Lesson = {
   id: 'flow',
-  no: '08',
+  no: '09',
   title: loc('流程与分箱', 'Flow and bins'),
   goal: loc('把失效和配置错误分开，读 Datalog 落到正确的 Bin。', 'Separate device failures from setup errors and bin the datalog correctly.'),
   brief: loc(
@@ -1360,6 +1362,7 @@ const flowLesson: Lesson = {
 export const LESSONS: Record<LevelId, Lesson> = {
   spec: specLesson,
   bench: benchLesson,
+  patternBuild: patternBuildLesson,
   pattern: patternLesson,
   levels: levelsLesson,
   current: currentLesson,

@@ -41,6 +41,7 @@ const TAB_LABEL: Record<TabId, LText> = {
 const TABS_BY_LEVEL: Record<LevelId, TabId[]> = {
   spec: ['pins', 'timing'],
   bench: ['pe', 'pins'],
+  patternBuild: ['pins', 'func', 'timing'],
   pattern: ['func', 'timing'],
   levels: ['pe', 'func'],
   current: ['pe', 'pins'],
@@ -52,6 +53,7 @@ const TABS_BY_LEVEL: Record<LevelId, TabId[]> = {
 export function Primer({ level }: { level: LevelId }) {
   const { t } = useLocale()
   const tabs = TABS_BY_LEVEL[level]
+  const patternPractice = level === 'patternBuild'
   const [open, setOpen] = useState(true)
   const [tab, setTab] = useState<TabId>(tabs[0]!)
   const active = tabs.includes(tab) ? tab : tabs[0]!
@@ -64,7 +66,10 @@ export function Primer({ level }: { level: LevelId }) {
           <h2>{t(loc('这一关用到的硬件与术语', 'Hardware and terms used in this stage'))}</h2>
           <p className="fg-primer__lead">
             {t(
-              loc(
+              patternPractice ? loc(
+                'LS163A 是 4 位同步二进制计数器。先认清引脚和两套命名，再用功能表推导每一拍的 Q 和 RCO。',
+                'The LS163A is a 4-bit synchronous binary counter. Match the two sets of pin names, then use the function table to predict Q and RCO for each cycle.',
+              ) : loc(
                 'PE 卡和 Function HW 是后面所有工单的地基：向量只是 0/1，真正变成电压、变成 PASS/FAIL 的是下面这两张图。花五分钟把开关和通路看懂，后面每一题都能自己推出来。',
                 'The PE card and Function HW are the foundation of every work order below: vectors are only 0/1, and these two diagrams are what turn them into voltages and PASS/FAIL. Spend five minutes on the switches and signal paths and you can reason out every task yourself.',
               ),
@@ -84,7 +89,7 @@ export function Primer({ level }: { level: LevelId }) {
             onChange={(id) => setTab(id)}
           />
           <div className="fg-primer__body">
-            {active === 'pins' ? <PinsBrief /> : null}
+            {active === 'pins' ? <PinsBrief showPatternNames={patternPractice} /> : null}
             {active === 'pe' ? <PeBrief /> : null}
             {active === 'func' ? <FuncBrief /> : null}
             {active === 'timing' ? <TimingBrief /> : null}
@@ -106,10 +111,10 @@ const PIN_ROWS: Array<{ no: string; name: string; kind: LText; fn: LText }> = [
   { no: '4', name: 'B', kind: loc('输入', 'Input'), fn: loc('并行数据 D1', 'Parallel data D1') },
   { no: '5', name: 'C', kind: loc('输入', 'Input'), fn: loc('并行数据 D2', 'Parallel data D2') },
   { no: '6', name: 'D', kind: loc('输入', 'Input'), fn: loc('并行数据 D3', 'Parallel data D3') },
-  { no: '7', name: 'CEP', kind: loc('输入', 'Input'), fn: loc('计数使能', 'Count enable') },
+  { no: '7', name: 'CEP', kind: loc('输入', 'Input'), fn: loc('计数使能 P', 'Count enable P') },
   { no: '8', name: 'GND', kind: loc('地', 'Ground'), fn: loc('回流，不算信号脚', 'Return path, not a signal pin') },
   { no: '9', name: 'PE', kind: loc('输入', 'Input'), fn: loc('并行装载，低有效', 'Parallel load, active low') },
-  { no: '10', name: 'CET', kind: loc('输入', 'Input'), fn: loc('计数使能', 'Count enable') },
+  { no: '10', name: 'CET', kind: loc('输入', 'Input'), fn: loc('计数使能 T，同时控制进位', 'Count enable T; also gates carry') },
   { no: '11', name: 'Q3', kind: loc('输出', 'Output'), fn: loc('计数输出', 'Count output') },
   { no: '12', name: 'Q2', kind: loc('输出', 'Output'), fn: loc('计数输出', 'Count output') },
   { no: '13', name: 'Q1', kind: loc('输出', 'Output'), fn: loc('计数输出', 'Count output') },
@@ -133,7 +138,24 @@ const PIN_RULES: LText[] = [
   ),
 ]
 
-function PinsBrief() {
+const PATTERN_PIN_NAMES: Record<string, string> = {
+  SR: '/CLR',
+  CP: 'CLK',
+  PE: '/LOAD',
+  CEP: 'ENP',
+  CET: 'ENT',
+  A: 'A',
+  B: 'B',
+  C: 'C',
+  D: 'D',
+  Q0: 'QA',
+  Q1: 'QB',
+  Q2: 'QC',
+  Q3: 'QD',
+  TC: 'RCO',
+}
+
+function PinsBrief({ showPatternNames }: { showPatternNames: boolean }) {
   const { t } = useLocale()
   return (
     <div className="fg-prim">
@@ -144,7 +166,8 @@ function PinsBrief() {
             <thead>
               <tr>
                 <th scope="col">{t(loc('脚', 'Pin'))}</th>
-                <th scope="col">{t(loc('名称', 'Name'))}</th>
+                <th scope="col">{t(showPatternNames ? loc('课程术语', 'Course name') : loc('名称', 'Name'))}</th>
+                {showPatternNames && <th scope="col">{t(loc('Pattern 列名', 'Pattern column'))}</th>}
                 <th scope="col">{t(loc('类型', 'Type'))}</th>
                 <th scope="col">{t(loc('功能', 'Function'))}</th>
               </tr>
@@ -154,6 +177,7 @@ function PinsBrief() {
                 <tr key={row.no}>
                   <td className="fg-prim__num">{row.no}</td>
                   <td className="fg-prim__mono">{row.name}</td>
+                  {showPatternNames && <td className="fg-prim__mono">{PATTERN_PIN_NAMES[row.name] ?? '—'}</td>}
                   <td>{t(row.kind)}</td>
                   <td>{t(row.fn)}</td>
                 </tr>
@@ -188,7 +212,7 @@ function PinsBrief() {
                   <td className="fg-prim__mono">L</td>
                   <td className="fg-prim__mono">X</td>
                   <td className="fg-prim__mono">X</td>
-                  <td>{t(loc('Q = D（装载）', 'Q = D (load)'))}</td>
+                  <td>{t(loc('Q 装入 A–D 的四位数据', 'Q loads the four data bits on A–D'))}</td>
                 </tr>
                 <tr>
                   <td className="fg-prim__mono">H</td>
@@ -215,7 +239,29 @@ function PinsBrief() {
           </figure>
 
           <div className="term-explain">
-            {PIN_RULES.map((rule) => (
+            {showPatternNames && (
+              <>
+                <h3>{t(loc('CEP 和 CET 有什么区别？', 'How do CEP and CET differ?'))}</h3>
+                <p>{t(loc(
+                  '清零和装载都释放时，CEP（ENP）和 CET（ENT）必须同时为 1，Q 才会在下一个 CLK 上升沿加一。两者任意一个为 0，Q 就保持。',
+                  'With clear and load released, CEP (ENP) and CET (ENT) must both be 1 for Q to increment on the next rising edge. If either one is 0, Q holds.',
+                ))}</p>
+                <p>{t(loc(
+                  'CET 还控制进位输出 TC（RCO）。当 Q=0xF、CEP=0、CET=1 时，Q 保持，RCO 为 H。改成 CEP=1、CET=0，Q 仍保持，RCO 随 CET 拉低而变成 L，无需等时钟上升沿。',
+                  'CET also gates carry, TC (RCO). With Q=0xF, CEP=0 and CET=1, Q holds and RCO is H. With CEP=1 and CET=0, Q still holds and RCO drops to L without waiting for a clock edge.',
+                ))}</p>
+                <h3>{t(loc('怎样把功能表写成 Pattern？', 'How do I write the function table as a pattern?'))}</h3>
+                <p>{t(loc(
+                  '斜线表示低有效。SR 对应 /CLR，PE 对应 /LOAD。填 0 表示请求清零或装载，等 CLK 上升沿生效。这里的 PE 指并行装载使能，测试机的 PE 卡是 Pin Electronics。',
+                  'A slash marks an active-low input. SR maps to /CLR and PE maps to /LOAD. Drive 0 to request clear or load, which takes effect on the rising edge of CLK. The pin name PE means parallel enable. The tester’s PE card means Pin Electronics.',
+                ))}</p>
+                <p>{t(loc(
+                  '功能表输入栏的 X 表示该输入是 0 或 1 都可以，填 Pattern 时仍要选一个电平。Pattern 输出栏的 X 表示跳过这一脚的比较。A 对应最低位，D 对应最高位，输出 QA 到 QD 也是从低位到高位。',
+                  'An input X in the function table allows either level. Drive 0 or 1 in the pattern. An output X in the pattern skips comparison on that pin. A is the least significant data bit and D the most significant. QA through QD follow the same low-to-high order.',
+                ))}</p>
+              </>
+            )}
+            {(showPatternNames ? PIN_RULES.slice(0, 2) : PIN_RULES).map((rule) => (
               <p key={rule.zh}>{t(rule)}</p>
             ))}
           </div>

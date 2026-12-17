@@ -3,6 +3,7 @@ import { useLocale } from '../i18n/LocaleContext'
 import { ui } from '../i18n/ui'
 import { loc } from '../i18n/locale'
 import { countDone, useProgress } from '../lab/progress'
+import { completedLevels, LEVELS, type Progress } from '../fundamental-game/model'
 import { TRACKS, type TrackId, type TrackPageKind, lessonCode } from '../tracks/catalog'
 import { AppChrome } from './AppChrome'
 import { HOME_EXTRA } from './text'
@@ -53,17 +54,14 @@ const STEPS: Array<{ text: typeof ui.progress.step1; href: string }> = [
   { text: ui.progress.step4, href: '#/bench/vate' },
 ]
 
-const GAME_LEVELS = ['spec', 'bench', 'pattern', 'levels', 'current', 'delay', 'margin', 'flow'] as const
 const GAME_STORAGE = `ic-monk-ate-v2-${import.meta.env.DEV ? 'practice' : 'course'}`
 
 function readGameDone() {
   try {
     const raw = window.localStorage.getItem(GAME_STORAGE)
     if (!raw) return 0
-    const data = JSON.parse(raw) as { items?: Record<string, { solved?: boolean } | undefined> }
-    return GAME_LEVELS.filter(
-      (level) => data.items?.[`${level}:0`]?.solved && data.items?.[`${level}:1`]?.solved,
-    ).length
+    const data = JSON.parse(raw) as Partial<Progress>
+    return data.items ? completedLevels(data as Progress) : 0
   } catch {
     return 0
   }
@@ -83,18 +81,33 @@ function GameCard() {
       </span>
       <p>
         {t(loc(
-          '跟着一颗 74LS163A 从规格书走到分箱：PE、Function HW、DC、AC 与结业奖状。8 关 16 张工单。',
-          'Follow one 74LS163A from datasheet to binning: PE, Function HW, DC, AC and an award. 8 stages, 16 work orders.',
+          '跟着一颗 74LS163A 从规格书走到分箱，练习 PE、Pattern、Function HW、DC 和 AC。9 关 18 张工单。',
+          'Follow one 74LS163A from datasheet to binning through PE, pattern writing, Function HW, DC and AC. 9 stages, 18 work orders.',
         ))}
       </p>
       <span className="home__card-foot">
         {done > 0
-          ? t(loc('已完成 {done}/8 关', 'Completed {done}/8 stages')).replace('{done}', String(done))
-          : t(loc('8 关 · 16 张工单', '8 stages · 16 work orders'))}
+          ? t(loc(`已完成 ${done}/${LEVELS.length} 关`, `Completed ${done}/${LEVELS.length} stages`))
+          : t(loc('9 关 · 18 张工单', '9 stages · 18 work orders'))}
       </span>
       <span className="home__progress" aria-hidden="true">
-        <span style={{ width: `${(done / GAME_LEVELS.length) * 100}%` }} />
+        <span style={{ width: `${(done / LEVELS.length) * 100}%` }} />
       </span>
+    </a>
+  )
+}
+
+function PatternPracticeCard() {
+  const { t } = useLocale()
+  return (
+    <a className="home__card home__card--core home__card--hands-on" href="#/fundamental-game/patternBuild">
+      <span className="home__card-top">
+        <span className="home__card-title">
+          <strong>{t(loc('LS163A Pattern 练习', 'LS163A pattern practice'))}</strong>
+        </span>
+      </span>
+      <p>{t(loc('填写清零、装载、计数与保持的测试向量，填完一行就能判断。', 'Write test vectors for clear, load, count and hold. Check each row as you complete it.'))}</p>
+      <span className="home__card-foot">{t(loc('直接开始练习', 'Start practice'))}</span>
     </a>
   )
 }
@@ -173,7 +186,7 @@ export function HomePage() {
                 </a>
               )
             })}
-            {group.kind === 'core' ? <GameCard /> : null}
+            {group.kind === 'core' ? <><GameCard /><PatternPracticeCard /></> : null}
           </div>
         </section>
       ))}
