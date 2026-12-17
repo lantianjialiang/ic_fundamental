@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="410" viewBox="0 0 950 410" role="img" aria-labelledby="t">
+<title id="t">SCR Electrical Characteristics</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#42627a"/></marker></defs>
+<style>text{font:18px system-ui,'Microsoft YaHei',sans-serif;fill:#172838}.head{font-size:21px;font-weight:700}.wire{fill:none;stroke:#42627a;stroke-width:2.5;stroke-linejoin:round}.curve{fill:none;stroke:#08796d;stroke-width:4}.arrow{marker-end:url(#a)}</style>
+<rect width="950" height="410" rx="12" fill="#f3f7f8"/>
+<path class="wire arrow" d="M72 336 H564"/><path class="wire arrow" d="M83 348 V52"/>
+<text x="566" y="367">V<tspan baseline-shift="sub">F</tspan></text><text x="46" y="55">I<tspan baseline-shift="sub">F</tspan></text>
+<path class="curve" d="M83 336 Q107 321 126 321 H382 Q454 321 454 296 M129 282 L173 57"/>
+<path class="wire arrow" stroke-dasharray="7 5" d="M446 294 H130"/>
+<path class="wire arrow" d="M196 253 L130 282 M520 290 H459"/>
+<text x="192" y="247">I<tspan baseline-shift="sub">H</tspan></text>
+<text x="521" y="276">V<tspan baseline-shift="sub">BO</tspan>、I<tspan baseline-shift="sub">BO</tspan></text>
+<text x="191" y="108">V<tspan baseline-shift="sub">F</tspan> @ I<tspan baseline-shift="sub">F</tspan></text>
+<rect x="646" y="47" width="269" height="307" rx="11" fill="white" stroke="#a6b9c9"/>
+<text class="head" x="780" y="82" text-anchor="middle">SCR 等效电路</text>
+<g class="wire">
+<path d="M781 105 V124 L792 137 M780 129 V157 M781 148 L795 162 H850 V240 H781 M780 156 H716 V215 H780 M780 201 V240 M781 218 L796 230 M781 233 L800 252 V268 M688 215 H716"/>
+</g>
+<text x="795" y="110">Anode · VDD</text><text x="811" y="151">PNP</text><text x="811" y="225">NPN</text><text x="674" y="201">Gate</text>
+<text x="823" y="278">Cathode</text><text x="823" y="304">GND</text>
+<text x="780" y="334" text-anchor="middle">强导通时形成低阻电源通路</text>
+</svg>

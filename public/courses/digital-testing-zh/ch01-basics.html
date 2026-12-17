@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章 · Basic Electronics</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a></nav>
+  <header><p class="eyebrow">第 1 章 · IC Monk F01</p><h1>Basic Electronics</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Scientific / Engineering Notation</a><a href="#section-3">Voltage</a><a href="#section-4">Current</a><a href="#section-5">Resistance</a><a href="#section-6">Using Ohm’s Law to Test Device Specifications</a><a href="#section-7">Digital Numbers</a><a href="#section-8">Digital Logic</a></nav>
+<p class="source">原书 1-1 · PDF 第 7 页</p>
+<h2 id="section-1">Objectives</h2>
+<ul>
+<li>常用数值表示法。</li>
+<li>Voltage、Current 和 Resistance。</li>
+<li>不同的 Resistance 量测方法。</li>
+<li>Digital Logic Pulse。</li>
+<li>简单的 Digital Circuit。</li>
+</ul>
+<p>本章供已有一段时间没有接触基础电子学的人快速复习。完整的基础电子课程还涵盖其他内容。</p>
+<h2 id="section-2">Scientific / Engineering Notation</h2>
+<p>测试中可能需要表达很大或很小的数。为简化书写，可以用 10 的幂表示数量级，这就是 Scientific Notation。工程资料经常用前缀简写 1000 的各个量级。下表列出测试行业常见数值及其名称、计算机记法、等效 10 的幂和前缀符号。</p>
+<table>
+<thead>
+<tr>
+<th>数值</th>
+<th>名称</th>
+<th>计算机记法</th>
+<th>10 的幂</th>
+<th>符号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000,000,000</td>
+<td>Giga</td>
+<td>10E+9（见下）</td>
+<td>1 × 10⁹</td>
+<td>G</td>
+</tr>
+<tr>
+<td>1,000,000</td>
+<td>Mega</td>
+<td>10E+6（见下）</td>
+<td>1 × 10⁶</td>
+<td>M</td>
+</tr>
+<tr>
+<td>1,000</td>
+<td>Kilo</td>
+<td>10E+3（见下）</td>
+<td>1 × 10³</td>
+<td>K（现通常写 k）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Deka</td>
+<td>1E+1</td>
+<td>1 × 10¹</td>
+<td>da</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Unity</td>
+<td>1E+0</td>
+<td>1 × 10⁰</td>
+<td>—</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>Deci</td>
+<td>1E−1</td>
+<td>1 × 10⁻¹</td>
+<td>d</td>
+</tr>
+<tr>
+<td>0.001</td>
+<td>Milli</td>
+<td>1E−3</td>
+<td>1 × 10⁻³</td>
+<td>m</td>
+</tr>
+<tr>
+<td>0.000001</td>
+<td>Micro</td>
+<td>1E−6</td>
+<td>1 × 10⁻⁶</td>
+<td>µ（u）</td>
+</tr>
+<tr>
+<td>0.000000001</td>
+<td>Nano</td>
+<td>1E−9</td>
+<td>1 × 10⁻⁹</td>
+<td>n</td>
+</tr>
+</tbody>
+</table>
+<p>原书前三行的计算机记法误多写了一个零。按表中数值，1 × 10⁹、1 × 10⁶、1 × 10³ 分别应写为 1E+9、1E+6、1E+3。</p>
+<p class="source">原书 1-2 · PDF 第 8 页</p>
+<h2 id="section-3">Voltage</h2>
+<p>Voltage 是两个点之间的电势差。以 Power Supply 为例，负端电位比正端低，两端之间的电势差可量测为 Voltage。单位符号是 V，例如 5.0 V。这个单位以研究电学的意大利物理学家 Alessandro Volta 命名。在空气干燥的房间里走过地毯，有时也会因静电积累而形成电势差。原书在公式中用 E 表示电压，源自 EMF（Electromotive Force）。有些教材在公式中也用 V 表示电压。</p>
+<h2 id="section-4">Current</h2>
+<p>Current 是电荷通过导体的流动。在 Power Supply 正、负端之间构成通路时，电势差会推动电荷流动。例如导线可用铜制成。Current 用 ampere 或 amp 计量，以研究电学的法国物理学家 André-Marie Ampère 命名，他与 Volta 属同一时代。单位符号为 A，例如 2.5 mA，公式符号为 I。</p>
+<h2 id="section-5">Resistance</h2>
+<p>Resistance 表示对电流的阻碍，类似机械运动中的摩擦。计量单位 ohm 以研究电学的德国物理学家 Georg Simon Ohm 命名，单位符号是希腊字母 Ω，公式符号为 R。</p>
+<p>不同材料的 Resistance 不同。原书列出下列 25 °C 读数。原书关于一英尺试样的说明在 “one foot of” 处中断，未给出截面或试样线径，下表保留书中数值供核对。</p>
+<table>
+<thead>
+<tr>
+<th>材料</th>
+<th style="text-align: right;">原书数值，25 °C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>银</td>
+<td style="text-align: right;">9.90</td>
+</tr>
+<tr>
+<td>铜</td>
+<td style="text-align: right;">10.37</td>
+</tr>
+<tr>
+<td>金</td>
+<td style="text-align: right;">14.70</td>
+</tr>
+<tr>
+<td>铝</td>
+<td style="text-align: right;">17.00</td>
+</tr>
+<tr>
+<td>镍</td>
+<td style="text-align: right;">47.00</td>
+</tr>
+<tr>
+<td>铁</td>
+<td style="text-align: right;">74.00</td>
+</tr>
+<tr>
+<td>碳</td>
+<td style="text-align: right;">21,000.00</td>
+</tr>
+</tbody>
+</table>
+<p>大多数材料的 Resistance 会随温度改变。温度升高使电阻增加时，称为 Positive Temperature Coefficient（Positive TC）；温度升高使电阻减少时，称为 Negative TC。</p>
+<p class="source">原书 1-3 · PDF 第 9 页</p>
+<h2 id="section-6">Using Ohm’s Law to Test Device Specifications</h2>
+<p>Ohm’s Law 将 Current、Voltage 和 Resistance 联系起来，<strong>E = I × R</strong>。E 以 V 计，I 以 A 计，R 以 Ω 计。已知 Voltage 与 Resistance 时，I = E / R；已知 Current 与 Resistance 时，E = I × R；已知 Current 与 Voltage 时，R = E / I。</p>
+<p>Test System 能 Force Voltage 后 Measure Current，也能 Force Current 后 Measure Voltage。这两种方法都能判断 DUT 中的电阻。测试结果一般并不直接以 Ω 量测。对电阻施加电压并量出电流，再用 Ohm’s Law 计算即可得到电阻。</p>
+<p class="source">原书 1-4 · PDF 第 10 页</p>
+<h3 id="measuring-resistance">Measuring Resistance</h3>
+<figure><img src="assets/figures/ch01-fig-01.svg" alt="电源与电流表、未知电阻串接，5.00 V 下测得 2.50 mA。"><figcaption>图 1-1 · Force Voltage / Measure Current。</figcaption></figure>
+<p>施加已知的 E，测出所得电流 I，再计算 R = E / I。Current Meter 的内阻必须远小于待测电阻。图 1-1 中，Test System 的电源提供 5.0 V，Current Meter 报告 2.5 × 10⁻³ A（2.5 mA）。据此 R = 5.0 V / 2.5 mA = 2,000 Ω。</p>
+<h3 id="using-current-limits-to-verify-resistance">Using Current Limits to Verify Resistance</h3>
+<p>半导体器件设计时已有规格，测试任务是验证待测电阻是否满足规定的区间。若规格为 2,000 Ω ±10%，最小值为 1,800 Ω。在两端施加 5.0 V 时，I = 5.0 V / 1,800 Ω ≈ 2.78 mA，原书写为 2.77 mA。</p>
+<p class="source">原书 1-5 · PDF 第 11 页</p>
+<p>最大允许值为 2,200 Ω。施加相同的 5.0 V，电流约为 2.27 mA。原书在 Test System 中使用 2.77 mA 上限和 2.27 mA 下限，执行测量后将读数与设定的 Limits 比较，产生 Pass/Fail。</p>
+<h3 id="using-voltage-limits-to-verify-resistance">Using Voltage Limits to Verify Resistance</h3>
+<p>图 1-1 用施加 Voltage、量测 Current 的方式。也可以像图 1-2 那样，给电阻施加已知 Current，再量测电阻两端 Voltage。如果 Resistance 恰好是 2,000 Ω，Force 2.5 mA 会产生 5.0 V 的压降。</p>
+<figure><img src="assets/figures/ch01-fig-02.svg" alt="电源使 2.50 mA 流过待测电阻，电压表并联测得 5.00 V。"><figcaption>图 1-2 · Force Current / Measure Voltage。</figcaption></figure>
+<p>用这种方法时，按 R = E / I 求电阻。Voltmeter 的输入阻抗必须比待测电阻大得多。</p>
+<p class="source">原书 1-6 · PDF 第 12 页</p>
+<p>按电压判定时，需先给出 Voltage Limits。最小允许电阻是 1,800 Ω，在 2.5 × 10⁻³ A 下得到 E = I × R = 4.5 V。最大允许电阻 2,200 Ω 对应 5.5 V。施加 2.5 mA，将实测 Voltage 与 4.5 V、5.5 V 比较。在区间内为 Pass，否则为 Fail。</p>
+<p>原书以 3–5 V 工作的半导体器件为例，说明可调整 Force Current，使预计压降在该范围内。举例来说，预期电阻是 5,000 Ω 时，可施加 1 mA，得到 5 V 压降。</p>
+<h2 id="section-7">Digital Numbers</h2>
+<p>大多数计算机是 Digital Computer。Digital 指计算机通过操作数字执行功能。原书用人们利用手指计数来说明进位制。</p>
+<h3 id="base-10">Base 10</h3>
+<p>十进制用 0 到 9 表示各个数位。数到十时增加一位，最低位重新从零开始。若有十二根手指，也可以想象采用十二进制；在那种表示法下，教材举例说处理 360° 可能更顺手。进位制取决于在增加一个数位之前，每位可使用多少个不同的数字。</p>
+<p>十进制中，向左每一位的权重为更高次的 10 的幂。原书补充，decimal 源自拉丁语 decem，意为十，December 曾是罗马历的第十个月。24₁₀ = 2 × 10¹ + 4 × 10⁰。100₁₀ = 1 × 10² + 0 × 10¹ + 0 × 10⁰。这种写法能紧凑表示很大的数。原书以 1996 对照罗马数字，常见规范写法为 MCMXCVI。罗马数字没有独立的零。</p>
+<h3 id="base-2">Base 2</h3>
+<p>十进制可用两只手的十根手指数数。教材用每只手只有一根手指来解释 Binary。每个数位只能写 0 或 1，数到下一个值时写 10₂，好像增加了一只手。每位的权重是 2 的幂。</p>
+<p class="source">原书 1-7 · PDF 第 13 页</p>
+<p>11₂ = 1 × 2¹ + 1 × 2⁰ = 3₁₀。101011₂ = 1 × 2⁵ + 0 × 2⁴ + 1 × 2³ + 0 × 2² + 1 × 2¹ + 1 × 2⁰ = 43₁₀。换算是为了便于理解，两串数字本身就是有效的 Binary 数值。</p>
+<p>计算机用 Binary Digit 表示数值，每个二进制位称为 bit。电路实现两个可区分状态，比实现十个可区分状态容易。</p>
+<h3 id="base-16">Base 16</h3>
+<p>用 0 和 1 表示同一个数时，经常要比十进制写更多位。Hexadecimal，简称 Hex，基数为 16。因为 16 = 2⁴，一个 Hex 位对应四个 Binary Digit。0 到 9 之外，用 A 到 F 表示其余六个数值。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Decimal</th>
+<th>Binary</th>
+<th>Hex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>0000</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>0001</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>0010</td>
+<td>2</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>0011</td>
+<td>3</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>0100</td>
+<td>4</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>0101</td>
+<td>5</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>0110</td>
+<td>6</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>0111</td>
+<td>7</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>1000</td>
+<td>8</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>1001</td>
+<td>9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>1010</td>
+<td>A</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td>1011</td>
+<td>B</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td>1100</td>
+<td>C</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td>1101</td>
+<td>D</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td>1110</td>
+<td>E</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td>1111</td>
+<td>F</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td>0001 0000</td>
+<td>10</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td>0001 0001</td>
+<td>11</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td>0001 0010</td>
+<td>12</td>
+</tr>
+<tr>
+<td style="text-align: right;">255</td>
+<td>1111 1111</td>
+<td>FF</td>
+</tr>
+</tbody>
+</table>
+<p>F₁₆ = 15₁₀，FF₁₆ = 255₁₀。和十进制一样，最右一位的权重最低，向左每移动一位就乘上一个基数。十进制、二进制和十六进制的基数分别为 10、2 和 16。</p>
+<p class="source">原书 1-8 · PDF 第 14 页</p>
+<p>FF₁₆ 对应八个 bit。要把 Hex 转成 Decimal，可以逐个 Hex 位先写为四位 Binary，再以 2 的幂展开。B₁₆ = 1011₂，D₁₆ = 1101₂，所以 BD₁₆ = 10111101₂，展开为 128 + 0 + 32 + 16 + 8 + 4 + 0 + 1 = 189₁₀。非零数的零次幂为 1。</p>
+<h2 id="section-8">Digital Logic</h2>
+<p>原书介绍两种常用 IC 技术，TTL（Transistor–Transistor Logic）和 CMOS（Complementary Metal–Oxide Semiconductor）。早期 TTL 一般比 CMOS 快，但功耗也更高。</p>
+<p class="source">原书 1-9 · PDF 第 15 页</p>
+<p>CMOS 的切换相关功耗随工作频率升高而增加，TTL 的功耗相对恒定。CMOS 可在相同面积内集成更多电路，因而成为大多数新设计常用的技术。</p>
+<p>计算机电路中大量使用 Digital Logic。逻辑判断有 Yes/No 或 True/False 两种结果，恰好可以用一个 bit 的 0 或 1 表示。简单门电路或逻辑模块可以构成复杂的逻辑功能。常见的基本电路有 Inverter（NOT）、AND、OR、NAND、NOR 以及由 Clock 控制的 Flip-Flop。</p>
+<h3 id="voltage-values-represent-logic-levels">Voltage Values Represent Logic Levels</h3>
+<p>Logic Circuit 按 Logic Level 读、写数据，电压决定当前信号是否属于有效的 Logic 0 或 Logic 1。以典型 TTL 输入为例，电压小于或等于 0.8 V 时识别为 Logic 0，达到或超过 2.0 V 时识别为 Logic 1；两者之间没有保证的识别结果。</p>
+<figure><img src="assets/figures/ch01-fig-03.svg" alt="相邻两个同向边沿之间是一个 Period。"><figcaption>图 1-3 · Logic Pulse。</figcaption></figure>
+<p>Period = 1 / Frequency。例如 10 MHz 对应 100 ns。Period 也称 Cycle。</p>
+<p class="source">原书 1-10 · PDF 第 16 页</p>
+<p>典型 TTL 输出为 Logic 1 时，应为 2.4 V 或以上；为 Logic 0 时，应为 0.4 V 或以下。输出落入两者之间时，不能保证符合指定的高、低电平。</p>
+<p>输出低电平上限为 0.4 V，输入仍能识别 0.8 V 的低电平，因此低电平 Noise Margin 是 0.8 V − 0.4 V = 0.4 V。信号出现不超过这一裕量的正向变化时，仍可识别为 Logic 0。Logic 1 的输出下限为 2.4 V，输入下限为 2.0 V，高电平 Noise Margin 也是 0.4 V。</p>
+<figure><img src="assets/figures/ch01-fig-04.svg" alt="TTL 输入参考 VIH 2.0 V、VIL 0.8 V，输出判限 VOH 2.4 V、VOL 0.4 V。"><figcaption>图 1-4 · Pulse Levels，采用原书的典型 TTL 规格限值。</figcaption></figure>
+<p>Logic 0 输入电平称 VIL（Voltage In Low），Logic 1 输入电平称 VIH（Voltage In High）。Logic 0 输出电平称 VOL（Voltage Out Low），Logic 1 输出电平称 VOH（Voltage Out High）。</p>
+<p class="source">原书 1-11 至 1-12 · PDF 第 17–18 页</p>
+<h3 id="inverter">Inverter</h3>
+<p>Inverter 是最基本的 Logic Gate。它有一个输入和一个输出，把 Logic 1 变成 Logic 0，把 Logic 0 变成 Logic 1。图 1-5 为 Inverter，图 1-6 展示输入输出波形。</p>
+<figure><img src="assets/figures/ch01-fig-05.svg" alt="Inverter 的输入与输出相反。"><figcaption>图 1-5 · Inverter。</figcaption></figure>
+<p>VDD = 5.0 V 的例子中，输入 0.0–0.8 V 代表 Logic 0，2.0 V 至 VDD 代表 Logic 1。输出 0.0–0.4 V 代表 Logic 0，2.4 V 至 VDD 代表 Logic 1。</p>
+<h4 id="inverter-truth-table">Inverter Truth Table</h4>
+<p>图 1-6 画出四个 Test Cycle，每个 Cycle 从 T0 开始。第一周期给输入 Logic 1，期望输出 Logic 0；第二周期给输入 Logic 0，期望输出 Logic 1，然后重复。Test Period 是一个 Cycle 所占的时间。VIL 和 VIH 是施加于输入 Pin 的电平，VOL 和 VOH 是预期输出须满足的电平条件。</p>
+<figure><img src="assets/figures/ch01-fig-06.svg" alt="T0 开始的四个周期中，输入为 1、0、1、0，期望输出为 0、1、0、1。"><figcaption>图 1-6 · Functional Diagram of Inverter / Truth Table。</figcaption></figure>
+<p class="source">原书 1-13 · PDF 第 19 页</p>
+<h3 id="and-gate">AND Gate</h3>
+<p>AND Gate 的输出取决于所有输入。全部输入为 Logic 1 时才输出 Logic 1，任一输入为 Logic 0 就输出 Logic 0。AND Gate 有两个或更多输入及一个输出。只由 AND、OR 等基本门组成的电路也称 Combinational Logic。</p>
+<figure><img src="assets/figures/ch01-fig-07.svg" alt="AND：所有输入为 1 时输出 1，否则输出 0。"><figcaption>图 1-7 · AND Gate。</figcaption></figure>
+<p class="source">原书 1-14 · PDF 第 20 页</p>
+<h3 id="nand-gate">NAND Gate</h3>
+<p>NAND Gate 也有两个或更多输入及一个输出。只有全部输入为 Logic 1 时，输出才为 Logic 0；任一输入为 Logic 0 时，输出为 Logic 1。</p>
+<p>NAND 等效于 AND 后接 Inverter。半导体电路通常更容易直接实现 NAND；做逻辑优化时也常用 NAND 降低所需的门总数。</p>
+<figure><img src="assets/figures/ch01-fig-08.svg" alt="NAND：所有输入为 1 时输出 0，否则输出 1。"><figcaption>图 1-8 · NAND Gate。</figcaption></figure>
+<p class="source">原书 1-15 · PDF 第 21 页</p>
+<h3 id="or-gate">OR Gate</h3>
+<p>OR Gate 有两个或更多输入及一个输出。全部输入都是 Logic 0 时才输出 Logic 0，任一输入为 Logic 1 时就输出 Logic 1。</p>
+<figure><img src="assets/figures/ch01-fig-09.svg" alt="OR：至少有一个输入为 1 时输出 1。"><figcaption>图 1-9 · OR Gate。</figcaption></figure>
+<p class="source">原书 1-16 · PDF 第 22 页</p>
+<h3 id="nor-gate">NOR Gate</h3>
+<p>NOR Gate 有两个或更多输入及一个输出。全部输入都是 Logic 0 时才输出 Logic 1，任一输入为 Logic 1 时输出 Logic 0。</p>
+<figure><img src="assets/figures/ch01-fig-10.svg" alt="NOR：所有输入为 0 时输出 1，否则输出 0。"><figcaption>图 1-10 · NOR Gate。</figcaption></figure>
+<p>NOR 等效于 OR 后接 Inverter。半导体电路通常更容易直接实现 NOR，逻辑优化时也常用 NOR 降低所需的门总数。</p>
+<p class="source">原书 1-17 · PDF 第 23 页</p>
+<h3 id="d-flip-flop">D Flip-Flop</h3>
+<p>Flip-Flop 得名于时钟作用下输出可在两个状态之间改变。教材区分 Level-triggered 和 Edge-triggered 电路。常用的 Edge-triggered 电路在有效 Clock Edge 发生时更新输出。图 1-11 是上升沿触发的 D Flip-Flop。Flip-Flop 通常有一个或多个数据输入、一个 Clock 与一个输出，也可能带 Preset、Clear 或反相输出 Q/。</p>
+<figure><img src="assets/figures/ch01-fig-11.svg" alt="D Flip-Flop 在 Clock 上升沿将 D 输入状态锁存至 Q。"><figcaption>图 1-11 · D Flip-Flop。</figcaption></figure>
+<p>D Flip-Flop 在 Clock 上升沿捕获 D，将该位状态送到 Q。可以用 Duplicate 帮助记住这个过程，因为触发后输出复制采样时刻的输入。它是 1-bit Memory 的基本形式。到下一次有效 Clock Edge 之前，Q 保持已记录的值，期间 D 即使改变也不会立即影响 Q。原书还提到 T 和 J-K 这两类 Flip-Flop。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch02-semiconductors-and-ate.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 1 章。</p>
+  </footer>
+</main>
+</body>
+</html>

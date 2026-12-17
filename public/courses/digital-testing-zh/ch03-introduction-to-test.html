@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 3 章 · Introduction to Test</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch03-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 3 章 · IC Monk F03</p><h1>Introduction to Test</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Basic Terms</a><a href="#section-3">What is the Correct Way to Test?</a><a href="#section-4">The Test System</a><a href="#section-5">The PMU</a><a href="#section-6">The Pin Electronics</a><a href="#section-7">Basic Rules of Test Engineering</a></nav>
+<p class="source">原书 3-1 · PDF 第 40 页</p>
+<h2 id="section-1">Objectives</h2>
+<ul>
+<li>为什么进行半导体测试。</li>
+<li>基本测试术语。</li>
+<li>Test Engineering 的基本原则。</li>
+<li>基本 Test System 的构成。</li>
+<li>PMU 和 Pin Electronics Card 的工作方式。</li>
+<li>简单器件及其 Test Program。</li>
+</ul>
+<h2 id="section-2">Basic Terms</h2>
+<p>本节先介绍基本的半导体测试术语，其余术语在相应章节说明。完整术语列表见 <a href="glossary.html">Glossary</a>。</p>
+<h3 id="the-dut">The DUT</h3>
+<p>受测的半导体器件通常称为 DUT（Device Under Test），也称为 UUT（Unit Under Test）。</p>
+<h3 id="terms-that-apply-to-the-dut">Terms that Apply to the DUT</h3>
+<p>信号经称为 Pin 的接点进出 DUT。数字器件上常见的 Pin 有以下几类。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal Pin</td>
+<td>包括 Input、Output、Three-state Output 和 Bi-directional Pin。Power 和 Ground Pin 的结构与 Signal Pin 不同。</td>
+</tr>
+<tr>
+<td>Input Pin</td>
+<td>位于外部信号与器件内部逻辑之间。它检测外加电压并将 Logic 0 或 Logic 1 传给内部逻辑。</td>
+</tr>
+<tr>
+<td>Output Pin</td>
+<td>把器件逻辑状态传给外部电路，在规定电平下提供 IOL/IOH 所需的驱动能力。</td>
+</tr>
+<tr>
+<td>Three-state Output</td>
+<td>可以驱动输出，也可关闭后进入 High Z。亦称 Tri-State® Output。</td>
+</tr>
+<tr>
+<td>Bi-directional Pin</td>
+<td>可用作输入，也可用作输出，或关闭输出进入 High Z。</td>
+</tr>
+</tbody>
+</table>
+<p class="source">原书 3-2 · PDF 第 41 页</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Power Pin</td>
+<td>与电源或地相连。VDD、VCC、VSS 和 Ground 都属于 Power Pin。</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>原书用来表示 TTL 器件的电源 Pin。</td>
+</tr>
+<tr>
+<td>VDD</td>
+<td>原书用来表示 CMOS 器件的电源 Pin。</td>
+</tr>
+<tr>
+<td>VSS</td>
+<td>为 VDD 或 VCC 的供电电流提供回流路径的 Power Pin。</td>
+</tr>
+<tr>
+<td>Ground</td>
+<td>指把 Signal Pin 或其他节点接到 ATE 的参考节点或 VSS。单电源器件上，VSS 常称为 Ground。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-test-program">The Test Program</h3>
+<p>半导体 Test Program 控制测试硬件，以验证 DUT 是否满足 Device Specification 详列的设计参数。程序常分为 DC Test、Functional Test 与 AC Test。DC 验证电压和电流，Functional 验证各项逻辑功能，AC 验证器件能否在规定的 Timing 条件下完成功能。</p>
+<p>Test Program 控制硬件，使每项测试给出 Pass 或 Fail。Pass 表示该测试条件下满足或优于设计规格。Fail 表示在所测条件下超出规格。程序也可依据器件性能分档，称为 Binning。例如能在 150 MHz 正常工作的 Microprocessor 可归入 Bin 1，满足 100 MHz 的器件可归入 Bin 2，面向不同客户。</p>
+<p>Test Program 还要能控制 Device Handler、Wafer Prober 等外部硬件。它收集测试结果并生成汇总，以便 Test Engineer 和 Product Engineer 分析并改善 Yield。</p>
+<h2 id="section-3">What is the Correct Way to Test?</h2>
+<p>适合某一种情况的程序，不一定最适合其他情况。开发 Test Program 时要考虑以下因素。</p>
+<h3 id="section">测试目的</h3>
+<table>
+<thead>
+<tr>
+<th>测试用途</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wafer Test</td>
+<td>在晶圆形态下逐颗测试 Die，第一次筛出不良 Die。也称 Wafer Sort 或 Die Sort。</td>
+</tr>
+<tr>
+<td>Package Test</td>
+<td>Wafer 切割后逐颗封装，再验证装配是否正确及器件是否仍满足设计规格。也称 Final Test。</td>
+</tr>
+<tr>
+<td>Quality Assurance Test</td>
+<td>抽样确认 Package Test 正确执行。</td>
+</tr>
+<tr>
+<td>Device Characterization</td>
+<td>找出器件各参数的实际工作边界。</td>
+</tr>
+<tr>
+<td>Pre/Post Burn-In</td>
+<td>对 Burn-in 前后的器件测试，查参数有无漂移，并筛出容易在早期发生失效的器件。</td>
+</tr>
+<tr>
+<td>Military Testing</td>
+<td>在规定的温度范围内执行严格测试并记录结果。</td>
+</tr>
+<tr>
+<td>Incoming Inspection</td>
+<td>客户购入器件后，在实际使用前确认其质量。</td>
+</tr>
+<tr>
+<td>Assembly Verification</td>
+<td>确认器件经装配后仍可工作且装配正确。项目与 Package Test 相似，可能是其中一部分。原书指出，此环节常在海外装配地点执行。</td>
+</tr>
+<tr>
+<td>Failure Analysis</td>
+<td>分析器件失效原因，所得信息可以用来改善可靠性。</td>
+</tr>
+</tbody>
+</table>
+<p class="source">原书 3-3 · PDF 第 42 页</p>
+<h3 id="test-system">Test System 的能力</h3>
+<p>依据硬件和软件可提供的功能选择测法。High Performance Tester 提供更准确的高速 Timing、大容量 Vector Memory、可并行量测的多个 PMU、Programmable Current Load，以及可独立对各 Pin 配置 Timing 和 Level 的能力。这些资源可减少重复装载、缩短 DC 测试，并简化测试硬件和程序。</p>
+<p>Lower Cost Tester 的速度和精度可能不足以实现部分器件规格。Vector Memory 较小时可能需要重装 Pattern。只有单个 PMU 时，DC 测量只能逐项串行执行。Timing 或 Level 是 Shared Resource 时，Test Program 也可能更复杂、用时更长。</p>
+<h3 id="test-philosophy">成本与 Test Philosophy</h3>
+<p>测试可能显著增加制造成本。原书用两个销售价举例，同一器件用于游戏设备时可能售价 0.15 美元，用于卫星时可能售价 350 美元。两种应用各有规格和测试程序。前者只能承受较低的测试成本，后者可以负担更高的测试投入。</p>
+<p>Test Philosophy 是一家企业对如何安排测试所形成的做法，取决于产品要求、售价及以往经验。Test Engineer 应在程序开发前综合考量上述因素，针对实际约束选择合适的方法。</p>
+<p class="source">原书 3-4 至 3-6 · PDF 第 43–45 页</p>
+<h2 id="section-4">The Test System</h2>
+<p>Test System 也称 ATE（Automated Test Equipment），由电子和机械硬件组成，用于复现 DUT 在应用中遇到的工作条件、找出有缺陷的器件。计算机执行 Test Program，控制机台施加电压、电流、Timing 和逻辑刺激，观察 DUT 响应，按预定 Limits 判定 Pass/Fail。整套设备包含 Power Supply、仪表、Signal Generator、Pattern Generator 等，由主 Controller 协调。</p>
+<h3 id="whats-in-a-test-system">What’s in a Test System?</h3>
+<figure><img src="assets/figures/ch03-fig-01.svg" alt="Controller、DC、Timing、Pattern Memory、System Clock、External Interface 经 Test Head 连接 DUT。"><figcaption>图 3-1 · Basic Test System Components。</figcaption></figure>
+<p>CPU 是 System Controller，控制机台并负责数据传入传出。原书举例可用网络接口和磁性介质交换数据，硬盘和 CPU Memory 在本地保存数据，显示器与键盘用于操作。</p>
+<p>DC Subsystem 包含 DPS、RVS 和 PMU。DPS 为 DUT 的 VDD/VCC 供电。RVS 为 Pin Electronics 的 Driver 和 Comparator 提供 Logic 0、Logic 1 的参考电压，建立 VIL、VIH、VOL 和 VOH。较低成本或较早期的机台可能只有少数 RVS，多路 Tester Pin 就要共用同一资源，称为 Shared Resource。Tester-per-pin 架构可为每个 Pin 独立设定 Timing 和 Level。Tester Pin 或 Tester Channel 指为一个 DUT Pin 施加或检测电压、电流和 Timing 的电路。</p>
+<p>Precision Measurement Unit 用于准确量测 DC。有些机台在 Test Head 为每个 Pin 设独立 PMU。Test System 另有高速 Pattern Memory（也称 Vector Memory），存放 Test Pattern。Input/Drive Pattern 由机台送给 DUT，Output/Expect Pattern 用于和 DUT 输出比较。执行 Functional Test 时，比较不一致就产生 Functional Fail。原书区分 Parallel Vector 和 Scan Vector，许多设备同时支持。</p>
+<p>Timing Subsystem 保存 Format、Mask 和 Time Set，给输入指定波形和 Timing Edge，给输出指定 Strobe 的位置。它从 Pattern Memory 取得 Drive Pattern，组合 Timing 和 Format 后，送到 Pin Card 的 Driver，再到 DUT。Special Option 可以是 Memory Test 的 Algorithmic Pattern Generator（APG），也可以是专用于 Analog Test 的硬件模块。</p>
+<p>System Clock 同步机台内部的数据流，其频率经常高于实际 Functional Test Rate。有些机台内置电路，能自动核验并校准 Timing。External Interface 和 Wafer Prober、Device Handler、外接仪器通信。原书举例接口可能用 Serial 或 GPIB（IEEE-488）协议。Test Head 装有 Pin Electronics Card，并连接 DUT 接口。Load Board 经 Test Socket、Probe Card 或 Handler 连到 DUT，板上可装 Relay、电阻负载和 DPS Decoupling Capacitor。Test Head 附近常有 Test Box 或 Bin Box，上面有 Start、Reset 按键和 Pass/Fail 显示。</p>
+<h2 id="section-5">The PMU</h2>
+<p>PMU 能准确测量 DC，可 Force Current / Measure Voltage，也可 Force Voltage / Measure Current。部分 Tester 只有一个由全机共用的 PMU；有些有多个 PMU，分别服务若干 Channel，常以八或十六路为组。较高规格设备可为每个 Tester Channel 提供独立 PMU。</p>
+<p class="source">原书 3-7 至 3-8 · PDF 第 46–47 页</p>
+<figure><img src="assets/figures/ch03-fig-02.svg" alt="PMU 选择 Force 和 Measure 量程，Force 线载流，Sense 线接到 DUT。"><figcaption>图 3-2 · Precision Measurement Unit（PMU）。</figcaption></figure>
+<h3 id="force-and-measurement-modes">Force and Measurement Modes</h3>
+<p>ATE 中的 Force 表示施加规定的 Voltage 或 Current。PMU 在 Force Current 时量测 Voltage，在 Force Voltage 时量测 Current。选好 Force 模式后，再设定所需施加值。</p>
+<h3 id="force-and-sense-lines">Force and Sense Lines</h3>
+<p>为提高实际 Force Voltage 的准确度，PMU 可用 Four-wire。两条 Force Line 承载电流，两条 Sense Line 读出 DUT 处的电压。按 Ohm’s Law，导线有电阻，Force Line 中的电流会造成压降，使 DUT 端与 PMU 输出端的电压不同。独立 Sense Line 几乎不载流，可在 DUT 端取得正确反馈。Force 与 Sense 并接的位置叫 Kelvin Connect Point。</p>
+<h3 id="range-settings">Range Settings</h3>
+<p>选择合适的 Force Range 与 Measure Range 才能得到准确读数。Force Range 限制最大施加能力。例如设置 5 V 但选择 2 V 量程，机台无法施加所要求的 5 V。Measure Range 为 1 mA 时，也无法可靠读取大于 1 mA 的实际电流。PMU 连着 DUT 时应避免改变 Force 或 Measure Range，切换造成的短时噪声脉冲可能损坏 DUT。这类突变也称 Noise Spike 或 Glitch。</p>
+<h3 id="limit-settings">Limit Settings</h3>
+<p>PMU 有两个可编程的测量 Limits，可以单用其一或两者同时启用。上限用于 Fail Greater Than，即读数比上限更正时 Fail。下限用于 Fail Less Than，即读数比下限更负时 Fail。</p>
+<h3 id="clamp-settings">Clamp Settings</h3>
+<p>Voltage Clamp 或 Current Clamp 限制 PMU 在测试中能够提供的电压或电流。许多 PMU 可由 Test Program 配置这两项，以保护人员、机台、接口和 DUT。</p>
+<p class="source">原书 3-9 至 3-11 · PDF 第 48–50 页</p>
+<h4 id="current-clamp">Current Clamp</h4>
+<figure><img src="assets/figures/ch03-fig-03.svg" alt="Force Voltage 5 V 时，250 Ω 读到 20 mA，电阻再减小会触及 Current Clamp。"><figcaption>图 3-3 · Current Clamp。图中示例上限为 20 mA，Clamp 为 25 mA。</figcaption></figure>
+<p>Force Voltage 时必须设 Current Clamp。为维持电压，PMU 会随负载增加而提供更多电流。若 DUT Pin 短到 Ground 或另一电源，PMU 可能继续提高电流，损坏 Probe Card、布线、Pin Electronics 或 DUT，甚至伤及人员。判定电流过大需要读数能越过 Fail Limit。因此 Current Clamp 要设在判限外侧，同时满足硬件允许的电流。</p>
+<p>250 Ω 负载在 5.0 V 下取 20 mA。原书正文另举例，若规格允许 25 mA，则设 Fail GT 25 mA、Clamp 30 mA。若坏品只有 10 Ω，在无 Clamp 的理想计算中可产生 500 mA。设 30 mA Clamp 后，读数仍可越过 25 mA 判限，但电流会限制在 30 mA。</p>
+<h4 id="voltage-clamp">Voltage Clamp</h4>
+<figure><img src="assets/figures/ch03-fig-04.svg" alt="Force 10 mA 时，500 Ω 产生 5 V，开路时触及 Voltage Clamp 或 Compliance。"><figcaption>图 3-4 · Voltage Clamp。图中 500 Ω 对应 50 V 是原书笔误，按 10 mA × 500 Ω 为 5 V。</figcaption></figure>
+<p>Force Current 时必须设 Voltage Clamp。PMU 会提高输出电压，试图维持编定电流。若被测 Pin 开路，电压可能升到对 DUT、硬件或人员有危险的水平。正常结果的电压在规定范围内，坏品的电压可能远超该范围。因此把 Voltage Clamp 设在 Fail Limit 外侧，既允许测试作出失败判定，又限制最高电压。</p>
+<p>图 3-4 的计算例是 10 mA 流入 500 Ω，电压为 5 V。原书该段将公式印作 E = I / R，计算应采用 E = I × R。若最高允许电压为 5.25 V，可设 Fail GT 5.25 V，Voltage Clamp 设 6 V。若负载为 5,000 Ω，理想计算得到 50 V。开路时 PMU 会继续尝试升高电压，直到由 Compliance 或 Clamp 限制。设 6 V Clamp 时，读数可越过 5.25 V 而 Fail，PMU 电压仍会被限制在设定的钳位值。</p>
+<h2 id="section-6">The Pin Electronics</h2>
+<p>Pin Electronics（也称 Pin Card、PE、PEC 或 I/O Card）是 Test System 与 DUT 的接口，向 DUT 提供输入并接收输出。每种机台设计不完全相同，一般有 Driver、用于接通或断开 Driver 和 Load 的 I/O Switch、Voltage Comparator、PMU 接点及 Programmable Current Load。有些还加入高速电流比较或 Per-pin PMU。图 3-5 展示一个典型 Channel。</p>
+<p class="source">原书 3-12 至 3-13 · PDF 第 51–52 页</p>
+<figure><img src="assets/figures/ch03-fig-05.svg" alt="FDATA 进入 Driver；F1 隔离 Driver，F2 隔离动态负载，K1/K2/K3 连接 PE、PMU 和高速电流比较器。"><figcaption>图 3-5 · Pin Electronics。</figcaption></figure>
+<h3 id="the-driver">The Driver</h3>
+<p>Driver 从 Test System 的高速部分取得格式化信号 FDATA，由 RVS 提供 VIL/VIH 参考。FDATA 要求驱动 Logic 0 时，Driver 输出 VIL。VIL 是保证 DUT 能识别为 Logic 0 的最高输入电压。要求驱动 Logic 1 时，Driver 输出 VIH，后者是保证识别为 Logic 1 的最低输入电压。</p>
+<p>将 Channel 用作 DUT 输入时，F1 FET 导通且 K1 Relay 闭合，Driver 信号到达 DUT。若 Channel 用作 DUT 输出或 Don’t Care，F1 FET 断开，隔离 Driver。F1 是高速开关，用于 I/O Switching。在这一过程中，同一个 DUT Pin 交替接收和发送数据。避免 ATE Driver 和 DUT 在同一 Channel 上同时驱动，这种情况称为 I/O Conflict 或 Bus Contention。</p>
+<h3 id="current-loads">Current Loads</h3>
+<p>Current Load 也称 Dynamic Load 或 Programmable Current Load，用于 Functional Test 期间对 DUT 输出加载。正电流从 Test System 流入 DUT，负电流从 DUT 流向 Test System。Load 给 Logic 1 输出提供规定的 IOH 条件，给 Logic 0 输出提供 IOL 条件。程序设置 IOL 与 IOH 后，用 VREF 确定转换点。DUT 输出低于 VREF 时流过 IOL，高于 VREF 时流过 IOH。</p>
+<p>Current Load 也用于 Functional Tri-state 及 Functional Opens and Shorts。F2 FET 提供高速 I/O 隔离，用作 DUT 输出时接通负载，用作 DUT 输入时断开。</p>
+<h3 id="the-voltage-comparators">The Voltage Comparators</h3>
+<p>Functional Test 中，Voltage Comparator 将输出电压与 RVS 提供的 VOL/VOH 参考比较。Vout ≤ VOL 被判为 Logic 0，Vout ≥ VOH 被判为 Logic 1。Vout 严格落在两者之间时，可按所选比较模式解释为 Z 窗口或不符合输出电平。</p>
+<h3 id="the-pmu-connection">The PMU Connection</h3>
+<p>将 PMU 接到 DUT Pin 时，先断开 K1，再闭合 K2。这样便可把 PMU 测量路径与 Pin Electronics 的 I/O 电路隔离。</p>
+<h3 id="the-high-speed-current-comparators">The High-Speed Current Comparators</h3>
+<p>一些机台用 Current Comparator 快速测小电流，作为给每个 Channel 配置 PMU 的替代方案。K3 Relay 将高速漏电比较电路接到被测 Pin。机台具备 Per-pin PMU 时，可以不设这类电流比较器。</p>
+<p class="source">原书 3-14 · PDF 第 53 页</p>
+<h3 id="the-pppmu">The PPPMU</h3>
+<p>PPPMU 可在各 Pin 上同时测电压或电流。和标准 PMU 一样，它支持 Force Current / Measure Voltage 及 Force Voltage / Measure Current，但能力范围往往较有限。</p>
+<h2 id="section-7">Basic Rules of Test Engineering</h2>
+<p>以下规则适用于原书讨论的大部分测试程序。确需采用例外方法时，先弄清楚具体硬件和后果。</p>
+<ol>
+<li>Functional Test 对 DUT Input 施加刺激、对 DUT Output 比较，避免误给 Input 打开输出比较。</li>
+<li>避免将 Tester Driver 接到正在驱动的 DUT Output，否则同一节点可能有两路电压、电流驱动。</li>
+<li>普通 Functional Test 中应保持 Input 处于明确的 Logic 0 或 Logic 1。CMOS 输入浮动可能引起异常供电电流或 Latch-up。</li>
+<li>按器件规格约束 Signal Pin 电压，避免在普通测试中超出 VDD/Ground 所许可的范围而引发 Latch-up。</li>
+<li>Force Voltage 时设置 Current Clamp。</li>
+<li>Force Current 时设置 Voltage Clamp。</li>
+<li>DUT Pin 仍与 PMU 相连时，避免切换 Force Range 或在 FV 与 FI 之间切换。</li>
+</ol>
+
+  <footer><nav aria-label="继续阅读"><a href="ch02-semiconductors-and-ate.html">上一章</a><a href="ch04-device-specifications.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 3 章。</p>
+  </footer>
+</main>
+</body>
+</html>

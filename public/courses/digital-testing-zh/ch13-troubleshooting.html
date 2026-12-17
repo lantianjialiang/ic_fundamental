@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 13 章 · Troubleshooting</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch13-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 13 章 · IC Monk F13</p><h1>Troubleshooting</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Introduction</a><a href="#section-3">Where to Begin</a><a href="#section-4">Example: IIL/IIH Test Failures</a><a href="#section-5">Debug Tools</a></nav>
+<p class="source">原书 13-1 · PDF 第 229 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>学完本章后，你将掌握以下内容。</p>
+<ul>
+<li>怎样确定问题出在哪里。</li>
+<li>怎样从测试结果中寻找线索并隔离问题。</li>
+<li>怎样安排正确的 Debug 顺序。</li>
+<li>Test System 有哪些工具可用。</li>
+<li>每种工具的作用。</li>
+<li>怎样用 Tester 工具排错。</li>
+</ul>
+<h2 id="section-2">Introduction</h2>
+<p>第 6 章逐项说明了怎样排查各类 DC Test，但没有给出一套适用于整个测试流程的排错方法。生产线停机成本高，排错时尤其需要尽快找到起点。测试异常的原因众多，先把范围缩到以下四类。</p>
+<ul>
+<li>Device Under Test。</li>
+<li>Interface Hardware，包括 Load Board、Test Socket、Pogo Pin。</li>
+<li>Test System。</li>
+<li>Test Program。</li>
+</ul>
+<p>排错有时能直接确认根因。有时需逐项排除三个原因，把剩下的一个作为重点继续验证。</p>
+<p>排错方法有很多，第一步通常是开启 Datalog 后重跑，得到可评估的具体读数。结合正在执行的测试方法，将失败读数与通过读数对比。判断它属于刚刚越过 Limit 的边缘失败，还是读数明显异常的严重失败。</p>
+<p>如果看起来是严重失败，先想清楚测法，再检查读数是不是由 PMU Clamp 产生，或是否达到了 PMU Measure Range 的上限。读数中常有线索，可以据此缩小范围。</p>
+<p>分析完结果，先做最容易提供有效信息的检查。能尝试的事项很多，优先选择简单而且能缩小问题范围的一项。许多情况下取出 DUT 再测会提供有用信息，但能否据此定位仍取决于当前测试。</p>
+<p class="source">原书 13-2 · PDF 第 230 页</p>
+<h2 id="section-3">Where to Begin</h2>
+<p>起点取决于哪项测试失败、Test Program 和器件的历史，以及目前已经确认了什么。</p>
+<p>首先明确失败项。开启 Datalog，仔细检查是 DC、AC 还是 Functional Fail。注意失败范围，可能只有一项测试甚至只有一个 Pin 出错。</p>
+<p>先找明显线索。如果原因仍不清楚，按步骤继续，一次解决一个问题。</p>
+<h3 id="verify-the-test-hardware">Verify the Test Hardware</h3>
+<p>执行程序中的 Load Board Test。确认测试硬件满足要求后再继续。必要时可取下 Load Board，重新安装后复测。</p>
+<h3 id="test-a-standard-device">Test a Standard Device</h3>
+<p>取一颗已知良品复测，记下测量结果有什么不同。确认这个失效产品过去是否曾在同一 Test System 上成功测试。</p>
+<h3 id="try-to-verify-the-basics">Try to Verify the Basics</h3>
+<p>核对 Test Program 和 DUT 的版本。确认 DUT 正确装入 Test Socket，且 Test Program 所需的数据已经正确输入。</p>
+<p>将 Diagnostics 通过、Standard Device 也失败、程序版本正确、DUT 版本正确这四项确认后，选一项失败来查明原因。准备示波器和 DVM，在失败项暂停。核对 VDD、输入电平与所有 Timing。用示波器逐 Pin 检查，查找噪声或异常电平。</p>
+<h3 id="use-relaxed-values">Use Relaxed Values</h3>
+<p>临时放宽参数，观察 DUT 是否更容易通过。先放宽 VIL、VIH、VOL、VOH，再测一次。还可放宽 Timing 重新执行，观察结果是否变化。</p>
+<p class="source">原书 13-3 · PDF 第 231 页</p>
+<h3 id="try-another-test-system">Try Another Test System</h3>
+<p>条件允许时，在另一台 Test System 上复测。同样的失败说明需要调查两台机共用的因素。如果 DUT 在另一台上通过，向测试维护人员说明第一台机台上观察到的问题。</p>
+<h3 id="make-certain-opens-and-shorts-is-passing">Make Certain Opens and Shorts is Passing</h3>
+<p>Opens and Shorts 失败时，DUT 很难正常工作。若多项测试都失败，先解决 Opens and Shorts。接着再查 Input Leakage。</p>
+<h3 id="is-it-a-tester-problem">Is it a Tester Problem?</h3>
+<p>如果没有另一台 Test System 可用，且此前的各项检查都无法解释问题，可联系维护部门做完整 Tester Diagnostics。先完成前面的基本检查，再占用机台做完整诊断。</p>
+<h3 id="collect-and-review-the-datalog-results">Collect and Review the Datalog Results</h3>
+<p>把测量结果送到打印机或保存成文件，便于仔细研究。能离线阅读时，无须占用昂贵的 Tester 时间看机台屏幕。每项测试的 Pass 和 Fail 数据都要保留。</p>
+<h3 id="analyze-the-results-of-all-the-tests">Analyze the Results of All the Tests</h3>
+<p>逐项检查通过和失败的结果。留意 IDD 是否正常、Input Leakage 是否失败，以及 VOL/VOH 是否合理。如果失败来自 DC 测量，判断它属于边缘失败还是明显异常。</p>
+<h3 id="has-this-failure-ever-passed-before">Has this Failure Ever Passed Before?</h3>
+<p>确认这项失败测试过去是否成功运行过。若有通过时的 Datalog，把它与当前所有项目的结果逐项比较。</p>
+<h3 id="limit-your-debug-time">Limit Your Debug Time</h3>
+<p>给单一问题设定在机台上调试的时间上限。原书建议可把两到三小时作为经验上限。若已连续花费数小时，可以停下来休息，和同事讨论后再继续。</p>
+<h3 id="double-check-all-your-work">Double Check All Your Work</h3>
+<p>初次调试 Test Program 遇到失败时，尽量收集数据，再离开机台回看整个开发过程。可请另一位工程师协助复核，交流常能让排错更快。</p>
+<p class="source">原书 13-4 · PDF 第 232 页</p>
+<h2 id="section-4">Example: IIL/IIH Test Failures</h2>
+<p>以 Input Leakage（IIL/IIH）测试失败为例。这项测试 Force Voltage、Measure Current，因此 Fail 反映所测电流超限。可能是 DUT 输入电流过大，也可能是 Interface Hardware、Test System 或 Test Program 有问题。</p>
+<p>先开启 Datalog 重跑并查看确切读数，判断是刚刚超过 Limit 还是严重异常。</p>
+<h3 id="step-1-dut">Step 1 · 排查 DUT</h3>
+<p>电流过大时，从 Test Socket 移除 DUT，在空 Socket 下复测并查看 Datalog。如果电流回到零，测试通过，优先调查原 DUT。若空 Socket 仍有电流，优先排查 Interface Hardware 或 Test System。</p>
+<h3 id="step-2-interface-hardware">Step 2 · 排查 Interface Hardware</h3>
+<p>空 Socket 仍有电流时，移除 Interface Hardware。Interface Hardware 是 Pin Electronics 与 DUT 之间的部分，包括 Hand Test 的 Load Board 和 Socket、Wafer Sort 的 Probe Card，或 Auto-handler 的接口。</p>
+<p>移除接口后复测。如果电流回到零，问题很可能在接口上。如果仍有电流，再检查 Test System 硬件。</p>
+<h3 id="step-3-test-system-hardware">Step 3 · 排查 Test System Hardware</h3>
+<p>移除 Interface Hardware 后仍有电流，Test System 是主要嫌疑。若能使用其他 Test System，就把 Test Program 换到另一台上验证。否则运行 Diagnostics，或请维护人员协助。机台有硬件问题时，Diagnostics 应能提供定位依据。</p>
+<h3 id="step-4-test-program">Step 4 · 排查 Test Program</h3>
+<p>重新加载程序有两个理由。</p>
+<ol>
+<li>Test Program 和 Vector 数据存在 Tester 内存中。供电噪声、电气接触松动或其他条件可能使运行中的数据损坏。发现这种情况时，应重新加载测试软件。</li>
+<li>有些程序首次加载会询问 Wafer Sort、Package Test、Auto-handler Test 等选项。不同选项可能用各自的 Tester-to-DUT Pin Mapping。程序也可能询问封装是 64-pin 还是 84-pin，或者器件是否有 ROM 或 RAM 等配置。重新加载时核对每项回答。</li>
+</ol>
+<p class="source">原书 13-5 · PDF 第 233 页</p>
+<p>重新加载时，确认 Test Program 的名称和 Revision 都正确。原书举例，正确名称为 L17279B，却很容易误输为 L17297B。</p>
+<h2 id="section-5">Debug Tools</h2>
+<h3 id="scope-tool">Scope Tool</h3>
+<p>多数 Test System 可以循环执行 Functional Pattern，并在指定 Vector Address 输出 Sync Marker。可在 Vector 集中的指定位置开始和停止，也可在观察波形时忽略失败。开发新程序或排查测试异常时，用示波器验证电压和 Timing 是否正确。应熟悉这项调试方法。</p>
+<h3 id="shmoo-plot">Shmoo Plot</h3>
+<p>Shmoo Plot 可以查找通过与失败的工作边界。可从 Tester 键盘运行，也可由 Test Program 调用。它有助于开发 Device Characterization Program，并采集 DC 和 Functional Test 的数据。</p>
+<h3 id="search">Search</h3>
+<p>Search 可用 Binary Search 或 Linear Search 处理 DC 和 Functional Test。它可快速查看输入、输出阈值，也可量测器件 Timing。开发 Device Characterization Program 时同样有用。</p>
+<h3 id="manipulating-tester-resources">Manipulating Tester Resources</h3>
+<p>可从工作站键盘读取并临时修改 Power Supply、Input Reference、Comparator Threshold、Timing 和 Functional Data。遇到 Fail 时，可暂停在该项、修改相应参数、用 Execute Button 重跑，再用示波器观察与 Pass/Fail 相关的信号。熟悉这些工具有助于更快定位问题。</p>
+<h3 id="viewing-test-vectors">Viewing Test Vectors</h3>
+<p>Test System 通常提供查看 Vector Memory 中 Pattern 的工具。它可用于检查 Vector 问题，也可生成部分 Vector Listing。可以在调试界面临时修改 Vector 数据，并执行测试观察结果。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch12-creating-a-test-program.html">上一章</a><a href="ch14-qualifying-and-documenting.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 13 章。</p>
+  </footer>
+</main>
+</body>
+</html>

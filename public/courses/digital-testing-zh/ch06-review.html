@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch06-dc-parameters.html">第 6 章正文</a></nav>
+  <header>
+    <p class="eyebrow">第 6 章 · Verifying DC Parameters</p>
+    <h1>练习与答案</h1>
+    <p>完成题目后，展开对应的答案。</p>
+  </header>
+<h2>章末 Review</h2><p class="source">原书 6-49 至 6-51 · 答案 PDF 261–263</p><ol class="review"><li><p>Program Flow 对哪类测试最重要？</p><ol type="a"><li>Characterization</li><li>Engineering Evaluation</li><li>Production Testing</li></ol><details><summary>查看第 1 题答案</summary><p>c。量产程序的顺序直接影响吞吐量和分档结果。</p></details></li>
+<li><p>Binning 的目的是什么？</p><details><summary>查看第 2 题答案</summary><p>把 DUT 分到合适的类别。Pass Bin 可分性能等级，Fail Bin 保留失败原因并便于追踪趋势。</p></details></li>
+<li><p>Test Summary 通常列出什么？</p><details><summary>查看第 3 题答案</summary><p>测试总数、Pass/Fail 数、各 Bin 数与百分比、Lot 或 Run 编号、操作员、温度和测试类型。</p></details></li>
+<li><p>谁会用 Test Summary，分别用来做什么？</p><details><summary>查看第 4 题答案</summary><p>Product Engineer 追踪 Yield 和趋势，成本核算人员估算制造成本，生产团队追踪测试数量和库存。</p></details></li>
+<li><p>规格中的 TBD 表示什么？</p><details><summary>查看第 5 题答案</summary><p>To Be Determined，表示该限值尚待确定。</p></details></li>
+<li><p>Static IDD 测试的电流方向通常是什么？</p><ol type="a"><li>Positive Current</li><li>Negative Current</li><li>a 或 b</li><li>以上皆非</li></ol><details><summary>查看第 6 题答案</summary><p>a。DPS 向 DUT 提供电流。</p></details></li>
+<li><p>多数情况下 Dynamic IDD 与 Static IDD 相比有什么变化？</p><ol type="a"><li>更小</li><li>更大</li><li>相等</li><li>以上皆非</li></ol><details><summary>查看第 7 题答案</summary><p>b。器件切换时通常另外产生充放电电流。</p></details></li>
+<li><p>Static IOL 测试前，输出要先置为 Logic 1。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 8 题答案</summary><p>b。应置为 Logic 0。</p></details></li>
+<li><p>执行 IOH 测量时，电流方向是什么？</p><ol type="a"><li>Positive Current</li><li>Negative Current</li><li>a 或 b</li><li>以上皆非</li></ol><details><summary>查看第 9 题答案</summary><p>b。Logic 1 的输出向 Tester Source 电流。</p></details></li>
+<li><p>VOL/IOL 规格为 0.4 V、4 mA，输出等效电阻最大允许多少？</p><ol type="a"><li>50 Ω</li><li>100 Ω</li><li>取决于 VDD</li><li>以上皆非</li></ol><details><summary>查看第 10 题答案</summary><p>b。0.4 V / 4 mA = 100 Ω。</p></details></li>
+<li><p>Input Leakage（EL/EH）验证什么？</p><ol type="a"><li>Input Capacitance</li><li>Input Threshold</li><li>Input Resistance</li><li>以上皆非</li></ol><details><summary>查看第 11 题答案</summary><p>c。按工作点来理解，测量反映输入的等效漏电阻。</p></details></li>
+<li><p>IIL/IIH 用 Parallel Measure 有什么好处？</p><details><summary>查看第 12 题答案</summary><p>多个 Pin 同时测量，速度比逐 Pin 切换快，同时可保留每 Pin 结果。</p></details></li>
+<li><p>带 Pull-up 或 Pull-down 的 Resistive Input 不适合用哪种方法验证 IIL/IIH？</p><ol type="a"><li>Serial</li><li>Ganged</li></ol><details><summary>查看第 13 题答案</summary><p>b。总电流无法证明每个 Pin 都满足规定的电流窗口。</p></details></li>
+<li><p>IOZ 适用于哪些 Pin？可多选。</p><ol type="a"><li>纯输入 Pin</li><li>纯输出 Pin</li><li>Three-state Output</li><li>Bi-directional Pin</li><li>规格指定的 IOZ 测试 Pin</li></ol><details><summary>查看第 14 题答案</summary><p>c、d、e。按规格验证能进入 High Z 的规定输出。</p></details></li>
+<li><p>做 IOZ 前应把输出置于何种状态？</p><ol type="a"><li>Logic 1</li><li>Logic 0</li><li>High Z</li><li>Bi-directional</li></ol><details><summary>查看第 15 题答案</summary><p>c。Disable 输出使其进入 High Z。</p></details></li>
+<li><p>执行 VI Test 时采用下面哪项操作？</p><ol type="a"><li>Force Negative Voltage</li><li>Force Positive Voltage</li><li>Measure Negative Current</li><li>以上皆非</li></ol><details><summary>查看第 16 题答案</summary><p>d。用 PMU Force Negative Current，再测该 Pin 的电压。</p></details></li>
+<li><p>IOS 需要什么 Preconditioning？</p><details><summary>查看第 17 题答案</summary><p>先把被测输出置为 Logic 1。</p></details></li>
+</ol>
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch06-dc-parameters.html">第 6 章正文</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 第 6 章及书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

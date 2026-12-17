@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 4 章 · 练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch04-device-specifications.html">第 4 章正文</a><a href="index.html#datasheets">Datasheet</a></nav>
+  <header>
+    <p class="eyebrow">第 4 章 · Device Specifications</p>
+    <h1>练习与答案</h1>
+    <p>先用 <a href="ch04-device-specifications.html#operating-range">教材的 Operating Range</a> 和 <a href="ch04-device-specifications.html#dc-table">DC Characteristics</a> 完成题目，再展开答案。</p>
+  </header>
+  <nav class="contents" aria-label="练习目录"><a href="#workbook">Workbook Exercise</a><a href="#review">章末 Review</a></nav>
+
+  <section id="workbook">
+    <h2>Workbook Exercise</h2>
+    <p class="source">题目：原书 4-10 至 4-14 · 答案：书末答案第 2 页（PDF 第 258 页）</p>
+    <p>用 Commercial 档位确定 VDD。原书希望你练习从 Device Specification 读取 Test Program 所需的条件，各项测试的完整方法会在后续章节展开。</p>
+
+    <h3>VOH/IOH</h3>
+    <p>规格摘录：VDD = Min、IOH = −5.2 mA 时，VOH Min = 2.4 V。将输出置为 Logic 1 后测试。</p>
+    <ol>
+      <li>VDD 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加的 IOH 应为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>测量输出电压。若测量值低于 <span class="blank" aria-label="填空"></span> V，判为 Fail。</li>
+    </ol>
+    <details><summary>查看 VOH/IOH 答案</summary>
+      <ol><li>4.75 V。</li><li>−5.2 mA。</li><li>2.4 V。</li></ol>
+      <p>讲解：Commercial 的 VDDMIN 为 5 V × 0.95。把这一供电条件和规定的 IOH 同时施加，再用 VOH 的 Min 判断结果。</p>
+    </details>
+
+    <h3>VOL/IOL</h3>
+    <p>规格摘录：VDD = Min、IOL = 8.0 mA 时，VOL Max = 0.4 V。将输出置为 Logic 0 后测试。</p>
+    <ol>
+      <li>VDD 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加的 IOL 应为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>测量输出电压。若测量值高于 <span class="blank" aria-label="填空"></span> V，判为 Fail。</li>
+    </ol>
+    <details><summary>查看 VOL/IOL 答案</summary>
+      <ol><li>4.75 V。</li><li>8.0 mA。</li><li>0.4 V。</li></ol>
+      <p>讲解：本题查的是 VOL 的 Max。输出在 Sink 所要求的电流时，仍须把电压压在 0.4 V 或以下。</p>
+    </details>
+
+    <h3>VIL/VIH</h3>
+    <p>规格摘录：VIH = 2.2 V 至 VDD，VIL = 0.0 V 至 0.8 V。在 VDDMIN 和 VDDMAX 各执行一次 Functional Test。</p>
+    <ol>
+      <li>VDD 分别设为 <span class="blank" aria-label="填空"></span> V 和 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>输入高电平 VIH 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>输入低电平 VIL 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+    </ol>
+    <details><summary>查看 VIL/VIH 答案</summary>
+      <ol><li>4.75 V 和 5.25 V。</li><li>2.2 V。</li><li>0.8 V。</li></ol>
+      <p>讲解：用保证能识别为 Logic 1 的最低输入和保证能识别为 Logic 0 的最高输入，分别验证两档供电下能否正常识别。</p>
+    </details>
+
+    <h3>IIL/IIH</h3>
+    <p>规格摘录：VSS ≤ Vin ≤ VDD，执行输入漏电流测试。高电平用 VDDMAX，低电平用 VSS。</p>
+    <ol>
+      <li>VDD 应设为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>对输入施加高电平时，Vin 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加高电平并测量电流。若测量值大于 <span class="blank" aria-label="填空"></span>，判为 Fail。</li>
+      <li>对输入施加低电平时，Vin 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加低电平并测量电流。若测量值小于 <span class="blank" aria-label="填空"></span>，判为 Fail。</li>
+    </ol>
+    <details><summary>查看 IIL/IIH 答案</summary>
+      <ol><li>5.25 V。</li><li>5.25 V。</li><li>+10 µA。</li><li>0.0 V。</li><li>−10 µA。</li></ol>
+      <p class="note">原书 Workbook 答案第 3、5 小题印作 +10 mA、−10 mA。此处按原书 4-5、4-12 的规格表及书末 Review 第 6 题使用 µA。</p>
+    </details>
+
+    <h3>IOZ</h3>
+    <p>规格摘录：VSS ≤ Vout ≤ VDD，Outputs Disabled。先令输出进入 High Z。高电平用 VDDMAX，低电平用 VSS。</p>
+    <ol>
+      <li>VDD 应设为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>对输出施加高电平时，Vout 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加高电平并测量电流。若测量值大于 <span class="blank" aria-label="填空"></span>，判为 Fail。</li>
+      <li>对输出施加低电平时，Vout 应设为 <span class="blank" aria-label="填空"></span> V。</li>
+      <li>施加低电平并测量电流。若测量值小于 <span class="blank" aria-label="填空"></span>，判为 Fail。</li>
+    </ol>
+    <details><summary>查看 IOZ 答案</summary>
+      <ol><li>5.25 V。</li><li>5.25 V。</li><li>+10 µA。</li><li>0.0 V。</li><li>−10 µA。</li></ol>
+      <p class="note">原书 Workbook 答案第 3、5 小题印作 +10 mA、−10 mA。此处按原书 4-5、4-13 的 IOZ 规格表使用 µA。</p>
+    </details>
+
+    <h3>IDD Dynamic Current</h3>
+    <p>题中规格摘录：VDD = Max，Iout = 0 mA，f = 66 MHz。Commercial IDD Max = 120 mA，Military IDD Max = 150 mA。</p>
+    <ol>
+      <li>VDD 应设为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>输出电流负载 Iout 应设为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>测 IDD 时持续运行 Functional Test Loop。其频率应为 <span class="blank" aria-label="填空"></span>。</li>
+      <li>若测得 IDD 大于 <span class="blank" aria-label="填空"></span>，判为 Fail。</li>
+    </ol>
+    <details><summary>查看 IDD Dynamic Current 答案</summary>
+      <ol><li>5.25 V。</li><li>0.0 mA。</li><li>66 MHz。</li><li>+120 mA。</li></ol>
+      <p>讲解：按 Commercial 规格取上限，并在循环持续运行时读取 IDD。</p>
+    </details>
+  </section>
+
+  <section id="review">
+    <h2>章末 Review</h2>
+    <p class="source">题目：原书 4-15 · 答案：书末答案第 3 页（PDF 第 259 页）</p>
+    <ol class="review">
+      <li>常用的标准 TTL 输入电平是哪一组？
+        <ol type="a">
+          <li>VIL = 1.5 V（VDD × 0.3），VIH = 3.5 V（VDD × 0.7），VDD = 5.0 V。</li>
+          <li>VIL = 0.4 V，VIH = 2.0 V。</li>
+          <li>VIL = 0.8 V，VIH = 2.4 V。</li>
+          <li>以上皆非。</li>
+        </ol>
+        <details><summary>查看第 1 题答案</summary><p><strong>d。</strong> VIL Max = 0.8 V，VIH Min = 2.0 V，参见原书 2-9。教材示例 SRAM 的 VIH Min 单独规定为 2.2 V。</p></details>
+      </li>
+      <li>哪项 DC Test 会向输入 Pin 施加电压，再测量电流？
+        <details><summary>查看第 2 题答案</summary><p><strong>IIH/IIL。</strong> 分别在规定的高、低输入电压下测量输入电流。</p></details>
+      </li>
+      <li>查第 4 章 256 × 4 SRAM 的示例规格。Commercial 档位的 IDD 最大允许值是多少？
+        <details><summary>查看第 3 题答案</summary><p><strong>120 mA。</strong> 原书答案误指第 2 章，规格表位于原书 4-5。</p></details>
+      </li>
+      <li>输出处于 Logic 0 时，用哪项测试验证输出电压符合要求？
+        <ol type="a"><li>VIL</li><li>VOL</li><li>IOZL</li><li>以上皆非</li></ol>
+        <details><summary>查看第 4 题答案</summary><p><strong>b · VOL。</strong> 施加规定的 IOL 后，检查输出低电平电压是否超过 VOL Max。</p></details>
+      </li>
+      <li>查示例 SRAM 的 Operating Range。Commercial 档位的工作温度范围是多少？
+        <details><summary>查看第 5 题答案</summary><p><strong>0 °C 至 70 °C。</strong></p></details>
+      </li>
+      <li>按示例规格做 IIL/IIH Test 时，电流 Limits 是多少？
+        <details><summary>查看第 6 题答案</summary><p><strong>−10 µA 和 +10 µA。</strong> 见原书 4-5 的 DC Characteristics。</p></details>
+      </li>
+      <li>判断：示例 256 × 4 SRAM 规格中的 IOL 和 IOH 数值相等。
+        <ol type="a"><li>正确</li><li>错误</li></ol>
+        <details><summary>查看第 7 题答案</summary><p><strong>b · 错误。</strong> IOL = +8.0 mA，IOH = −5.2 mA，绝对值也不同。书末答案将这题误编号为 5，本页沿用题面编号 7。</p></details>
+      </li>
+    </ol>
+  </section>
+  <footer>
+    <nav aria-label="返回讲义"><a href="ch04-device-specifications.html">返回第 4 章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源：Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 4 章与书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

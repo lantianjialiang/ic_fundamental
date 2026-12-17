@@ -16,6 +16,16 @@ export type ChangeEntry = {
 
 export const CHANGELOG: ChangeEntry[] = [
   {
+    id: '2026-12-17-digital-testing-book-zh',
+    date: '2026-12-17',
+    title: loc('新增《数字半导体测试基础》中文课程', 'Added a Chinese digital semiconductor testing course'),
+    body: loc(
+      '从首页「核心必修」打开 Guy Perry 教材的中文版课程。课程按原书顺序提供 16 章正文，以及独立的练习与答案、术语表和 Datasheet。',
+      'Open the Chinese edition of Guy Perry’s textbook from Core Essentials on the homepage. The course includes 16 chapters in the original order, separate exercises and answers, a glossary, and datasheets.',
+    ),
+    lessons: [],
+  },
+  {
     id: '2026-12-11-pe-tug-of-war',
     date: '2026-12-11',
     title: loc('管脚电子补上“DUT 与电流负载的拉锯”', 'Pin electronics: the DUT versus the current load'),

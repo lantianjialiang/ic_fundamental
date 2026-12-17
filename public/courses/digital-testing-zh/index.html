@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数字半导体测试基础 · 中文讲义</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="IC Monk"><a href="../../index.html#/">返回 IC Monk 首页</a></nav>
+  <header>
+    <p class="eyebrow">IC Monk · 数字测试基础</p>
+    <h1>数字半导体测试基础</h1>
+    <p>Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03（1999 年 9 月）。</p>
+  </header>
+  <section aria-labelledby="chapters">
+    <h2 id="chapters">章节</h2>
+    <p>按原书顺序编排。<a href="glossary.html">Glossary</a></p>
+    <p class="note">各章单独成页。电路图与时序图采用重绘版。第 2 章附设备实物照片，第 7 章的 Datalog 可复制，原书 Pin 表头可展开查看。</p>
+    <div class="table-scroll" role="region" aria-label="课程目录" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">原书</th><th scope="col">IC Monk</th><th scope="col">正文</th><th scope="col">练习</th></tr></thead>
+        <tbody>
+<tr><th scope="row">第 1 章</th><td>F01</td><td><a href="ch01-basics.html">电学与数字逻辑基础</a></td><td>原书无章末 Review</td></tr>
+<tr><th scope="row">第 2 章</th><td>F02</td><td><a href="ch02-semiconductors-and-ate.html">晶圆、封装与测试设备</a></td><td>原书无章末 Review</td></tr>
+<tr><th scope="row">第 3 章</th><td>F03</td><td><a href="ch03-introduction-to-test.html">DUT、PMU 与 Pin Electronics</a></td><td><a href="ch03-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 4 章</th><td>F04</td><td><a href="ch04-device-specifications.html">器件规格书</a></td><td><a href="ch04-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 5 章</th><td>F05</td><td><a href="ch05-opens-and-shorts.html">用 PMU 测开路与短路</a></td><td><a href="ch05-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 6 章</th><td>F06</td><td><a href="ch06-dc-parameters.html">DC 参数验证</a></td><td><a href="ch06-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 7 章</th><td>F07</td><td><a href="ch07-functional-parameters.html">Functional Test</a></td><td><a href="ch07-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 8 章</th><td>F08</td><td><a href="ch08-ac-parameters.html">AC 参数测试</a></td><td><a href="ch08-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 9 章</th><td>F09</td><td><a href="ch09-device-characterization.html">器件表征</a></td><td><a href="ch09-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 10 章</th><td>F10</td><td><a href="ch10-test-vector-development.html">开发 Test Vector</a></td><td><a href="ch10-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 11 章</th><td>F11</td><td><a href="ch11-test-program-development.html">测试程序开发要点</a></td><td><a href="ch11-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 12 章</th><td>F12</td><td><a href="ch12-creating-a-test-program.html">编写测试程序</a></td><td><a href="ch12-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 13 章</th><td>F13</td><td><a href="ch13-troubleshooting.html">排错</a></td><td><a href="ch13-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 14 章</th><td>F14</td><td><a href="ch14-qualifying-and-documenting.html">验证和记录测试程序</a></td><td><a href="ch14-review.html">练习与答案</a></td></tr>
+<tr><th scope="row">第 15 章</th><td>F15</td><td><a href="ch15-cmos-latch-up.html">CMOS Latch-up</a></td><td>原书无章末 Review</td></tr>
+<tr><th scope="row">第 16 章</th><td>F16</td><td><a href="ch16-scan-testing.html">Scan Test 原理</a></td><td>原书无章末 Review</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="datasheets">
+    <h2>Datasheet</h2>
+    <p>教材未标注示例 SRAM 的厂商或型号。第 4、6–8、10 章涉及的 SRAM 内容按各章教学条件阅读。厂商 Datasheet 用于对照真实器件和测量条件。</p>
+    <dl>
+      <dt>教材示例 · 256 × 4 SRAM</dt>
+      <dd>附逻辑框图、SOJ Pinout、DC / AC 规格、测试负载和原书脚注。<a href="assets/datasheets/ch04-textbook-256x4-sram.pdf">本地 PDF（原书 4-4 至 4-7）</a></dd>
+      <dt>Pyramid Semiconductor · P4C423</dt>
+      <dd>256 × 4 CMOS SRAM，独立 I/O，24-pin DIP。可对照 VOH / IOH 与 VOL / IOL；Commercial 供电容差为 ±10%，VIH min 为 2.1 V。厂商文档 SRAM108 Rev OR，2005 年 10 月修订。<a href="assets/datasheets/Pyramid-P4C423-SRAM108.pdf">本地 PDF</a> · <a href="https://pyramidsemiconductor.com/data/doc/P4C423.pdf">厂商原件</a></dd>
+      <dt>Cypress Semiconductor · CY7C123</dt>
+      <dd>256 × 4 CMOS SRAM，独立输入与输出，具有 CS1、CS2、WE 和 OE。可对照逻辑框图、控制信号和 Pinout。供电容差为 ±10%。Cypress 发行，1992 年 12 月修订。<a href="assets/datasheets/Cypress-CY7C123.pdf">本地 PDF</a> · <a href="https://www.datasheetarchive.com/pdf/download/distributors/Datasheets-12/DSA-230495.pdf?h=853faae7716983f91d646c3cb9e25135%3Acf44fd221975eb86630800c8a44e5c53c018dcf0558d9c5354c6ad1cd4%3A72aa23065d785a02859178f873b41349">Datasheet Archive 原件</a></dd>
+      <dt>Texas Instruments · SN74HC74</dt>
+      <dd>第 1、8 章的 D Flip-Flop 与 Setup/Hold 对照。阅读正沿捕获、异步 Preset/Clear 与 Clock-to-Q 的实际规格。SCLS094F，2021 年 6 月修订。<a href="assets/datasheets/TI-SN74HC74.pdf">本地 PDF</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74hc74.pdf">厂商原件</a></dd>
+      <dt>Texas Instruments · SN74HC125</dt>
+      <dd>第 6–8 章的 Three-state Buffer 对照。阅读 Output Enable、IOZ 和 Enable/Disable Timing 的测量条件。SCLS104F，2021 年 4 月修订。<a href="assets/datasheets/TI-SN74HC125.pdf">本地 PDF</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74hc125.pdf">厂商原件</a></dd>
+      <dt>Texas Instruments · SN74LVC1G07</dt>
+      <dd>第 7 章 Open Drain 的实物对照，也可查看第 15 章所讨论的 Latch-up 在实际 Datasheet 中如何记录。SCES296AG，2025 年 10 月修订。<a href="assets/datasheets/TI-SN74LVC1G07.pdf">本地 PDF</a> · <a href="https://www.ti.com/product/SN74LVC1G07">厂商资料</a></dd>
+      <dt>Nexperia · 74HCT238</dt>
+      <dd>原书第 9 章 Datalog 所标的 HCT238 系列。用于对照 3-to-8 Decoder 的 Pinout、Enable 和 TTL-compatible Input 规格。离线版为经销商镜像中的 Nexperia Rev. 7，2021 年 9 月。<a href="assets/datasheets/Nexperia-74HC-HCT238.pdf">本地 PDF</a> · <a href="https://www.nexperia.com/product/74HCT238D">厂商资料</a></dd>
+    </dl>
+  </section>
+</main>
+</body>
+</html>

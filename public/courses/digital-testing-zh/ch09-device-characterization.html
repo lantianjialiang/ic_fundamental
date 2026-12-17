@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 9 章 · Device Characterization</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch09-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 9 章 · IC Monk F09</p><h1>Device Characterization</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Test Vectors and Characterization</a><a href="#section-3">The Binary Search</a><a href="#section-4">Binary Search Test Applications</a><a href="#section-5">The Linear Search</a><a href="#section-6">Common Characterization Parameters</a><a href="#section-7">The Test System Datalogger</a><a href="#section-8">Use of Test System Tools</a><a href="#section-9">Shmoo Plots</a><a href="#section-10">Threshold/Level Search</a></nav>
+<p class="source">原书 9-1 · PDF 第 197 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明 Device Characterization 要考虑的问题、使用的方法和工具，以及常见的表征参数。</p>
+<p>Device Characterization 用于查找器件可以正常工作的极限。常用工具有 Binary Search、Linear Search 和 Shmoo Plot。电压、电流和 Timing 都可以是表征对象。</p>
+<p>要表征某个参数，首先必须能得到 Pass 或 Fail。例如表征 VIL 时，先给全部输入施加 0 V，再执行 Functional Pattern，器件应该通过。随后把 VIL 设为 2 V 再执行，预期测试失败。已有一个通过点、一个失败点，就可以在两者之间搜索 VIL 的实际阈值。</p>
+<h2 id="section-2">Test Vectors and Characterization</h2>
+<p>表征时必须让器件执行能暴露工作极限的功能。很多时候，要为单个器件功能专门设计 Test Pattern，才能取得有意义的数据。用于一般 Functional Test 的 Pattern 未必适合表征。用现有 Vector 进行表征前，必须清楚它实际验证的功能，尤其是在表征 AC 参数时。</p>
+<h2 id="section-3">The Binary Search</h2>
+<p>Binary Search 也称 Successive Approximation。它在较大区间内查找一个特定值，方法是每次把候选范围分成两半。</p>
+<p>先测区间中点，判断中点相对于待求值的大小。中点小于待求值时，保留上半区间；中点大于待求值时，保留下半区间。重复操作，直至剩余范围小于所需的 Measurement Resolution，也就是希望区分的最小步长。</p>
+<p>例如，在 1 到 9 之间找出未知数 4。先比 5，得到 5 &gt; 4，保留 1 到 5。然后比 3，3 不大于 4，保留 3 到 5。再比 4，结果不大于待求值，保留 4 到 5。最后比 4.5，因 4.5 &gt; 4，保留 4 到 4.5。若分辨率取 1，这时区间宽度已经小于 1，报告结果 4。</p>
+<p class="source">原书 9-2 · PDF 第 198 页</p>
+<figure><img src="assets/figures/ch09-fig-01.svg" alt="Strobe 在 0 至 50 ns 区间内试探，一次次收窄从 Fail 到 Pass 的区间，测得约 16 ns。"><figcaption>图 9-1 · Binary Search，Output Edge 示例。</figcaption></figure>
+<h2 id="section-4">Binary Search Test Applications</h2>
+<p>Test Program 常用 Binary Search 把电压、电流和时间等模拟量转换成可记录的数值。先将搜索范围定到同时涵盖 Pass 区与 Fail 区，接着用每次测试的结果决定向哪边继续。</p>
+<p>例如量测某个输出的 Propagation Delay，搜索的每一步都执行 Functional Test，只比较目标输出的指定跃迁，即低到高或高到低。例程在涵盖通过和失败的时间范围内移动 Compare Strobe，找到由 Fail 变为 Pass 的位置。用搜到的时间减去触发该输出的输入信号的编程时间，即得到 Propagation Delay。见图 9-1。</p>
+<p class="source">原书 9-3 · PDF 第 199 页</p>
+<h3 id="calculating-ac-measurements-from-binary-search-results">Calculating AC Measurements from Binary Search Results</h3>
+<p>用 Binary Search 表征 AC Timing 时，常需通过公式换算结果。搜索例程只会移动信号边沿，本身并不知道参考信号的时刻。</p>
+<p>Setup Time 是参考信号到达规定电压点以前，数据必须已经有效的时间。例如考察 Data Bus 到 Clock 上升沿的 Setup。搜索时移动数据信号的 Leading Edge，例程报告仍可通过的最后位置。<strong>Setup Time = 参考边沿时刻 − Binary Search 结果。</strong></p>
+<p>量测 Hold Time 时移动数据的 Trailing Edge。<strong>Hold Time = Binary Search 结果 − 参考边沿时刻。</strong></p>
+<p>量测 Propagation Delay 时移动 Output Strobe。<strong>Propagation Delay = Binary Search 结果 − 参考边沿时刻。</strong></p>
+<h2 id="section-5">The Linear Search</h2>
+<p>Linear Search 也可用于 Device Characterization。它与 Binary Search 的主要差别是沿同一方向逐步改变电压、电流或 Timing。</p>
+<p>以 VIL 为例，先给全部输入施加 0 V，执行 Functional Pattern，预期通过。随后每次把电压增加一个步长并重跑，直至 Failure。将最后一次通过的电压报告为 VIL 上边界。Schmitt Trigger 一类测试需要使用沿一个方向逐步扫描的方法。Linear Search 平均比 Binary Search 慢，通常在确有需要时使用。</p>
+<h2 id="section-6">Common Characterization Parameters</h2>
+<div class="table-scroll" role="region" aria-label="常见 Device Characterization 参数" tabindex="0">
+<table>
+<thead><tr><th scope="col">参数</th><th scope="col">表征目标</th></tr></thead>
+<tbody>
+<tr><th scope="row">VDDMIN</th><td>最低工作 VDD。</td></tr>
+<tr><th scope="row">VDDMAX</th><td>最高工作 VDD。</td></tr>
+<tr><th scope="row">VIL</th><td>仍能被正确识别为 Logic 0 的最高输入电压。可按 Pin Group 或单 Pin 搜索。</td></tr>
+<tr><th scope="row">VIH</th><td>仍能被正确识别为 Logic 1 的最低输入电压。可按 Pin Group 或单 Pin 搜索。</td></tr>
+<tr><th scope="row">VOL / VOH</th><td>在指定 IOL / IOH 负载下量测相应低／高输出电压。可按 Pin Group 或单 Pin 进行。</td></tr>
+<tr><th scope="row">IOL / IOH</th><td>在给定 VOL / VOH 时查找相应低／高输出电流，逐 Pin 进行。</td></tr>
+<tr><th scope="row">Setup Time</th><td>参考信号跃迁以前，数据必须保持有效的最短时间。</td></tr>
+<tr><th scope="row">Hold Time</th><td>参考信号跃迁之后，数据必须保持有效的最短时间。</td></tr>
+<tr><th scope="row">Propagation Delay</th><td>从参考信号跃迁到输出有效所需的时间。</td></tr>
+<tr><th scope="row">Minimum Pulse Width</th><td>器件仍能正常工作所需的最小 Pulse Width。</td></tr>
+<tr><th scope="row">Maximum Operating Frequency</th><td>压缩各 Timing 间隔，找出最高工作频率。因信号的互相关系与相对位置，这项工作可能需要详细规划。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">原书 9-4 · PDF 第 200 页</p>
+<h3 id="defining-characterization-parameters">Defining Characterization Parameters</h3>
+<p>Device Characterization 需要仔细规划。先读 Device Specification，列出待表征的参数。DC 电压、电流和输入输出阈值通常较易安排。某项 AC 参数对器件应用可能很关键，但数字 Test System 有时无法测量。有的 AC 参数定义也不便构成 Pass/Fail 测试。</p>
+<p>对于复杂测试，要先画 Timing Diagram，彻底理解测法再编写代码。每项测试都必须能找到 Pass 区与 Fail 区，并给出有意义的数据。对 Timing 关系或 Device Function 有疑问时，与 Design Engineer 核实。</p>
+<p class="source">原书 9-5 · PDF 第 201 页</p>
+<h2 id="section-7">The Test System Datalogger</h2>
+<p>每套 Test System 都有报告 Pass/Fail 的方法。报告还可能包含 Test Name、通过和失败的 Tester Pin、Program Statement Number 等内容。Datalogger 是重要工具，在 Characterization 中可以用它报告确切测量值。</p>
+<p>应先理解机台的 Datalogger 如何工作。不同 Test System 采集结果的方法各异，在某些条件下，记录机制会影响所写入的结果。</p>
+<div class="table-scroll" role="region" aria-label="HCT238 的 PMU 短路测试 Datalog" tabindex="0">
+<table>
+<caption>图 9-2 · HCT238 的 Shorts Test Datalog（原书示例重排）</caption>
+<thead><tr><th scope="col">Pin Set</th><th scope="col">Pin</th><th scope="col">Measured Voltage</th></tr></thead>
+<tbody>
+<tr><td>addr[0]</td><td>1</td><td>−0.6510 V</td></tr><tr><td>addr[1]</td><td>2</td><td>−0.6520 V</td></tr><tr><td>addr[2]</td><td>3</td><td>−0.6540 V</td></tr>
+<tr><td>enable_12[0]</td><td>4</td><td>−0.6520 V</td></tr><tr><td>enable_12[1]</td><td>5</td><td>−0.6530 V</td></tr><tr><td>enable3[0]</td><td>6</td><td>−0.6510 V</td></tr>
+<tr><td>youts[0]</td><td>15</td><td>−0.6530 V</td></tr><tr><td>youts[1]</td><td>14</td><td>−0.6540 V</td></tr><tr><td>youts[2]</td><td>13</td><td>−0.6520 V</td></tr><tr><td>youts[3]</td><td>12</td><td>−0.6510 V</td></tr>
+<tr><td>youts[4]</td><td>11</td><td>−0.6500 V</td></tr><tr><td>youts[5]</td><td>10</td><td>−0.6530 V</td></tr><tr><td>youts[6]</td><td>9</td><td>−0.6520 V</td></tr><tr><td>youts[7]</td><td>7</td><td>−0.6570 V</td></tr>
+</tbody>
+</table>
+</div>
+<p>Datalog 条件：1998 年 2 月 22 日 13:07:06，S/N 285，测试名称 Shorts，资源 PMU，Force −100.00 µA，上限 −0.1000 V，下限未列出，结果 Pass。</p>
+<h2 id="section-8">Use of Test System Tools</h2>
+<p>有可用的标准 Tester Tool 时，优先使用。现成工具通常执行较快，已投入实际使用，能加快 Device Characterization。大多数 Test System 可提供 Shmoo Plot、Level Search、Binary Search、Linear Search 和 Datalog 等工具。见图 9-2。</p>
+<p class="source">原书 9-6 至 9-7 · PDF 第 202–203 页</p>
+<h2 id="section-9">Shmoo Plots</h2>
+<p>Shmoo Plot 将改变一项或多项 Tester Resource 后的测试结果显示出来。常见形式为二维图，X 和 Y 各表示一个测试参数。图 9-3 的 Y 轴 VDD 由 5.5 V 扫到 3.5 V，共 21 点。X 轴 VIL 从 2.0 V 扫到 0.0 V，共 51 点。每一个 X/Y 组合都执行一次测试，本例执行 Functional Test。原图通过用美元符号，失败用句点。逐点扫描可能耗时较长。</p>
+<figure><img src="assets/figures/ch09-fig-03.svg" alt="VDD 从 5.5 V 到 3.5 V，VIL 从 2 V 到 0 V。右侧较低 VIL 区域通过，左侧较高 VIL 区域失败。"><figcaption>图 9-3 · VDD vs. VIL Shmoo Plot。ST_turbo.tp，Statement 2204，S/N 3，1998-08-13 19:25:50。</figcaption></figure>
+<p>多数 Shmoo Tool 支持 Tracking Parameter，让其他 Tester Resource 随主 X/Y 参数一起变化。测试 CMOS 时，应让 VIH 跟踪 VDD，避免 VDD 降到 VIH 以下而触发 Latch-up。作 Timing Plot 时，可能还需要让输入或输出 Timing 跟随 Clock Edge 的移动。</p>
+<p>图 9-4 展示 Shmoo Plot 中的 Hole。Hole 指在器件工作区间内部发生失败，但该区间两侧又可以正常工作。</p>
+<figure><img src="assets/figures/ch09-fig-04.svg" alt="与图 9-3 同轴，在通过区内部有一块由失败点组成的 Hole。"><figcaption>图 9-4 · VDD vs. VIL Shmoo Plot 中的 Hole。ST_turbo.tp，Statement 2204，S/N 4，1998-08-13 23:32:04。</figcaption></figure>
+<p>两次扫描均使用 Normal Mode 和 EVM Pattern。LM 起止地址均为 0，EVM 起始 0、结束 64215，SCAN 起始 0。X、Y 与 V Offset 均为 0。原始当前设置为 VDD 4.500 V、VIL 0.800 V。X、Y 扫描步长分别为 −40 mV、−100 mV。</p>
+<p class="source">原书 9-8 · PDF 第 204 页</p>
+<h2 id="section-10">Threshold/Level Search</h2>
+<p>图 9-5 是标准 Binary Level Search 的结果。软件工具用来找出输入、输出阈值，再将结果格式化输出。生成这种 Characterization Data 只须编写很少的代码。</p>
+<div class="table-scroll" role="region" aria-label="输入输出阈值" tabindex="0">
+<table>
+<caption>图 9-5 · ST_TURBO 输入和输出阈值（V）</caption>
+<thead><tr><th scope="col">Test</th><th scope="col">Pin</th><th scope="col">VDDMIN 4.500 V</th><th scope="col">VDDNOM 5.000 V</th><th scope="col">VDDMAX 5.500 V</th></tr></thead>
+<tbody>
+<tr><td>VIL</td><td>87</td><td>1.266</td><td>1.346</td><td>1.430</td></tr><tr><td>VIH</td><td>87</td><td>1.332</td><td>1.436</td><td>1.544</td></tr>
+<tr><td>VIL</td><td>88</td><td>1.242</td><td>1.340</td><td>1.432</td></tr><tr><td>VIH</td><td>88</td><td>1.332</td><td>1.436</td><td>1.544</td></tr>
+<tr><td>VOL</td><td>23</td><td>0.028</td><td>0.036</td><td>0.028</td></tr><tr><td>VOH</td><td>23</td><td>4.396</td><td>4.872</td><td>5.380</td></tr>
+<tr><td>VOL</td><td>24</td><td>0.024</td><td>0.026</td><td>0.028</td></tr><tr><td>VOH</td><td>24</td><td>4.396</td><td>4.868</td><td>5.380</td></tr>
+<tr><td>VOL</td><td>30</td><td>0.022</td><td>0.025</td><td>0.027</td></tr><tr><td>VOH</td><td>30</td><td>4.376</td><td>4.868</td><td>5.376</td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">原书 9-9 · PDF 第 205 页</p>
+<h3 id="output-propagation-delay-binary-search-results">Output Propagation Delay · Binary Search Results</h3>
+<p>图 9-6 是对 Output Propagation Delay 执行 Binary Search 所得的结果。Search Utility 找到输出信号发生跃迁的时间，再按各输出格式化打印结果。</p>
+<div class="table-scroll" role="region" aria-label="输出传播延迟的二分搜索结果" tabindex="0">
+<table>
+<caption>图 9-6 · Output Propagation Delay Search</caption>
+<thead><tr><th scope="col">Pin Name</th><th scope="col">Tester Pin</th><th scope="col">Mode</th><th scope="col">Original</th><th scope="col">Begin</th><th scope="col">Measured</th><th scope="col">End</th><th scope="col">Fail Vector</th></tr></thead>
+<tbody>
+<tr><td>dbus[7]</td><td>7</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>20.1 ns</td><td>80.0 ns</td><td>10</td></tr>
+<tr><td>dbus[6]</td><td>9</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>20.3 ns</td><td>80.0 ns</td><td>9</td></tr>
+<tr><td>dbus[5]</td><td>10</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>19.9 ns</td><td>80.0 ns</td><td>8</td></tr>
+<tr><td>dbus[4]</td><td>11</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>20.0 ns</td><td>80.0 ns</td><td>7</td></tr>
+<tr><td>dbus[3]</td><td>12</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>19.5 ns</td><td>80.0 ns</td><td>6</td></tr>
+<tr><td>dbus[2]</td><td>13</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>19.6 ns</td><td>80.0 ns</td><td>5</td></tr>
+<tr><td>dbus[1]</td><td>14</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>19.2 ns</td><td>80.0 ns</td><td>4</td></tr>
+<tr><td>dbus[0]</td><td>15</td><td>EDGE</td><td>45.0 ns</td><td>1.0 ns</td><td>19.6 ns</td><td>80.0 ns</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+
+  <footer><nav aria-label="继续阅读"><a href="ch08-ac-parameters.html">上一章</a><a href="ch10-test-vector-development.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 9 章。</p>
+  </footer>
+</main>
+</body>
+</html>

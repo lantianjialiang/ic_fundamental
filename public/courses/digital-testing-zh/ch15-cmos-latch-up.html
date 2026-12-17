@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 15 章 · CMOS Device Latch-up</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a></nav>
+  <header><p class="eyebrow">第 15 章 · IC Monk F15</p><h1>CMOS Device Latch-up</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">什么是 Latch-up？</a><a href="#section-3">Latch-up Testing</a><a href="#section-4">Test Patterns</a><a href="#section-5">Test Procedure Summary</a><a href="#section-6">Applying Test Stimulus</a></nav>
+<p class="source">Advanced Topic · 作者 Vernon Rubright · 原书 15-1 · PDF 第 240 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明 CMOS 器件发生 Latch-up 的原因、后果、预防方法和测试方法。</p>
+<h2 id="section-2">什么是 Latch-up？</h2>
+<p>Complementary MOS（CMOS）由相反极性的 P-channel 和 N-channel MOSFET 组合而成。为隔离这两类 Transistor，电路引入了 p-well 或 n-well。这些 Well 和设计中的 MOS Transistor 一起形成了一个寄生四层硅结构（NPNP），通常称为 Silicon Controlled Rectifier（SCR）。图 15-1 说明这一结构如何形成。其等效电路为两个互相驱动的 Bipolar Transistor，一个的 Collector 为另一个的 Base 提供电流，构成再生反馈。PNP 的 Emitter 是 Anode，NPN 的 Emitter 是 Cathode。两个 Base 起互补的 Gate 作用。</p>
+<p>图 15-2 给出了 SCR 的电气特性。Anode 加正电压时，在达到 Forward Breakover Voltage（VBO）之前，SCR 阻止明显电流流过。达到 VBO 后，器件转入强导通状态，SCR 两端的电压降到约 1 V。在强导通状态，电流由外部电路阻抗和电源电压限制。在低于 VBO 的电压下，也可以用较小的 Gate Current 使器件强导通。一旦 SCR 进入强导通的 Latch-up 状态，只有把 Anode Current 降到 Holding Current（IH）以下，才能关断。</p>
+<p class="source">原书 15-2 · PDF 第 241 页</p>
+<figure><img src="assets/figures/ch15-fig-01.svg" alt="CMOS 剖面中的寄生 PNP、NPN 通过 Well 与 Substrate 电阻构成 SCR。"><figcaption>图 15-1 · CMOS 器件中的 Parasitic SCR。</figcaption></figure>
+<p>SCR 的 Gate 接到 Substrate 和 Isolation Well，所以流过这些区域的电流会使 SCR 进入强导通状态。常见来源如下。</p>
+<ol>
+<li>I/O 电压摆幅超过 VDD 或 GND，造成注入电流。</li>
+<li>多路 VDD 的加电顺序不正确。</li>
+<li>较大的输出驱动电流在 Power Rail 中造成内部 I × R 压降。</li>
+</ol>
+<p class="source">原书 15-3 · PDF 第 242 页</p>
+<figure><img src="assets/figures/ch15-fig-02.svg" alt="SCR 在 VBO 或 Gate Current 作用下转入强导通；阳极电流降到 IH 以下才关断。"><figcaption>图 15-2 · SCR 的电气特性。</figcaption></figure>
+<p>可以控制 Parasitic SCR 的电气参数，使器件在 Absolute Ratings 范围内工作时不会进入强导通状态，从而预防 Latch-up。因此，和其他电气参数一样，必须对这些参数进行充分的 Characterization，以确认工艺达到了设计目标。</p>
+<h2 id="section-3">Latch-up Testing</h2>
+<p>测试的思路是尝试使 Parasitic SCR 进入强导通状态。达到 VBO，或者通过 Substrate 或 Isolation Well 注入足够的 Gate Current，都可以触发这一状态。为了验证 VBO 触发条件，要向 VDD 和各个输入 Pin 施加升高后的电压。为了验证 Gate 触发条件，则对各输入及输出 Pin 施加流入和流出的电流。电压和电流应取自工艺规格，并与电路设计人员或工艺工程师复核测试方法，从而验证预定的设计目标。</p>
+<p class="source">原书 15-4 · PDF 第 243 页</p>
+<div class="table-scroll" role="region" aria-label="Latch-up 参数与教材典型值" tabindex="0">
+<table>
+<thead><tr><th scope="col">参数</th><th scope="col">定义</th><th scope="col">典型值</th></tr></thead>
+<tbody>
+<tr><th scope="row">VDDMAX</th><td>正常工作时 VDD 的最大值</td><td>5.25 V</td></tr>
+<tr><th scope="row">VDDOVR</th><td>提高后的 VDD 最大值</td><td>对 5.0 V 设计为 7.0 V</td></tr>
+<tr><th scope="row">VIHOVR</th><td>提高后的正向输入电压极限</td><td>VDD + 0.5 V</td></tr>
+<tr><th scope="row">VILOVR</th><td>降低后的负向输入电压极限</td><td>GND − 0.5 V</td></tr>
+<tr><th scope="row">TRIGIH</th><td>流入 Input 或 Output、且不会引起 Latch-up 的最大正向电流</td><td>幅值 &gt;20 mA</td></tr>
+<tr><th scope="row">TRIGIL</th><td>从 Input 或 Output 流出、且不会引起 Latch-up 的最大负向电流</td><td>幅值 &gt;20 mA</td></tr>
+<tr><th scope="row">IDDQ</th><td>静态 IDD 的最大允许值</td><td>Static IDD 规格</td></tr>
+<tr><th scope="row">IDD1</th><td>实测的初始静态 IDD</td><td>按实测记录</td></tr>
+<tr><th scope="row">IDDT</th><td>施加 VIHOVR、VILOVR、TRIGIH 或 TRIGIL 后，IDD 的最大允许变化量</td><td>&lt;IDD1 的 5%</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="section-4">Test Patterns</h2>
+<ol>
+<li>将器件预置到已知状态，方法与 Static IDD 相同。</li>
+<li>依次使每个输入在高、低电平间切换，其余输入保持相反状态。</li>
+<li>使各输出切换到高、低电平，方法与 VOH/VOL 相同。</li>
+<li>将可关断的输出切到 High Z，方法与 IOZ 相同。</li>
+</ol>
+<p>SCR 一旦触发，电流只由外部回路限制。因此，VDD 电源必须将电流限制在安全范围内，原书例为约 300 mA。若 VDD 电源无法编程限流，原书建议在供电路径串联一个电阻。执行 Latch-up 测试时，原书还建议去掉大于 20 µF 的大容量电源 Bypass Capacitor。表中数值和这一电路设置用于说明原书示例，具体应力取决于被测器件和试验方案。</p>
+<h3 id="elevated-voltage-test">Elevated Voltage Test</h3>
+<p>程序先输出提示，说明即将执行针对 VBO 的 Elevated Voltage Test。将 VDD 设为 VDDMAX，把 VIH 设为 VDDMAX、VIL 设为 GND，随后执行 Pattern 1 将器件预置到已知状态。用 DC Measurement System 测量流入 VDD Pin 的电流，把读数与 IDDQ 比较，并保存到 IDD1。如果读数超出 IDDQ，报告初始静态 IDD 超限，输出 VDD 和实测电流，随后下电并终止测试。</p>
+<p>初测合格时，将 VDD 提高到 VDDOVR，把输入高、低电平设成 VIHOVR、VILOVR。执行 Pattern 2，让各输入逐一在高、低之间切换，其余输入取相反状态。先把输入电平恢复到原值，再恢复 VDD，然后重新执行 Pattern 1。用 DC Measurement System 读出 IDD，并检查它是否处在 IDD1 − IDDT 与 IDD1 + IDDT 之间。读数越界时，原书报告为 Latch-up、判 Fail。读数在窗口内时，报告未观察到 Latch-up、判 Pass。输出 VDD、VDDOVR 和 IDD，然后下电，为下一项测试做准备。</p>
+<p class="source">原书 15-5 · PDF 第 244 页</p>
+<p>第一次和第二次 IDD 测量之间，VDD 始终不得低于 VDDMAX，也就是两次读数之间不得关断电源。如果 ATE 的 Functional Driver 无法提供规定的应力电平，可以用 DC Measurement System 逐一切换输入，同时让其余输入由 Functional Driver 驱动，并在机台能力范围内设置相应电平。</p>
+<h3 id="input-pin-current-injection">Input Pin Current Injection</h3>
+<p>程序先输出标识，说明即将执行 Input Pin Current Injection。将 VDD 设为 VDDMAX，把 VIH、VIL 分别设为 VDDMAX 和 GND。执行 Pattern 1，然后测量 VDD 电流，和 IDDQ 比较，同时把实测值记为 IDD1。初始电流超限时，输出相应提示、VDD 和读数，下电并终止试验。</p>
+<p>初测合格时，用 DC Measurement System 对一个 Input Pin 施加 TRIGIH 或 TRIGIL。撤去注入电流，再执行 Pattern 1，重新量测 IDD。使用 IDD1 − IDDT 与 IDD1 + IDDT 组成的窗口判定结果。读数超出窗口判 Fail，窗口内判 Pass。输出 Pin 名或编号、VDD、IDD 和实际使用的 TRIGIH 或 TRIGIL，并下电。对每个 Input Pin 的两种注入极性，从施加 VDDMAX 开始重复上述流程。</p>
+<h3 id="high-z-output-pin">High Z 和主动驱动的 Output Pin</h3>
+<p>首先报告即将执行 High Z Output 测试。这一流程和 Input Pin 测试相同，但用 Pattern 4 代替 Pattern 1。Pattern 4 让被测输出进入 High Z，执行到结束位置时由 Tester 驱动该 Pin。确认被测 Pin 确实在 High Z，并确认施加应力前后用于预置的 Pattern 都停在同一个结束地址。</p>
+<p>主动 Output Pin 的测试与 High Z Output 类似。程序先输出测试类型。每个输出 Pin 必须分别验证高、低两个状态，每个状态只施加一个方向的电流。通过 Pattern 3 中对应的 Vector Address，把输出逐个设为低电平，按前述流程只施加 TRIGIL。随后把输出分别设为高电平，改为施加 TRIGIH 并重复。</p>
+<p>各项测试确认无误后，可加入操作员设置参数、自动改变参数，或由操作员选择单独执行两类测试的功能。</p>
+<h2 id="section-5">Test Procedure Summary</h2>
+<ol>
+<li>施加最大工作电压条件。</li>
+<li>把 DUT 预置到已知状态。</li>
+<li>测量静态 IDD 并记为 IDD1。</li>
+<li>将静态 IDD 与 IDDQ 限值比较。</li>
+<li>若超出 IDDQ，输出 VDD 和 IDD 后终止测试。</li>
+<li>施加可能触发 SCR 的测试电压或电流。</li>
+<li>保持供电，撤去触发条件，恢复到最大工作电压条件，并将 DUT 重新置于已知状态。</li>
+<li>测量静态 IDD。</li>
+<li>下电。</li>
+<li>将第二次静态电流与 IDD1 ± IDDT 的窗口比较。</li>
+<li>输出 Pass/Fail、VDD、IDD，以及所用的触发参数 VIHOVR、VILOVR、TRIGIH 或 TRIGIL。</li>
+</ol>
+<p class="source">原书 15-6 · PDF 第 245 页</p>
+<h2 id="section-6">Applying Test Stimulus</h2>
+<p>预防 Latch-up 时，应始终满足器件的 Absolute Maximum Ratings。原书举例说明输入电平要符合相对 Power Rail 的允许范围，例如 VDD 上方和 GND 下方各有规定的 10% 范围。必须正确安排 VDD 和输入刺激的顺序，并初始化 I/O，防止 DUT 与 Tester 同时驱动而产生大电流。有多路 VDD 时，向电路设计人员确认电源轨的加电顺序。原书对一般 CMOS 测试的刺激施加及撤除给出如下顺序。</p>
+<h3 id="power-up-sequence">Power Up Sequence</h3>
+<ol>
+<li>初始化 Tester，使全部输入 Pin 驱动 0 V。Tester 的 I/O Pin 设为非驱动，输出负载参考设为 0 V。</li>
+<li>按规定顺序向各 VDD Pin 施加测试电压。</li>
+<li>设置输入测试电平 VIL/VIH。</li>
+<li>设置输出负载参考电压。</li>
+<li>设置输出比较电平 VOL/VOH。</li>
+</ol>
+<h3 id="power-down-sequence">Power Down Sequence</h3>
+<ol>
+<li>将 Tester 的 I/O Pin 设为非驱动。</li>
+<li>将输出负载参考设为 0 V。</li>
+<li>将输入电平 VIL/VIH 设为 0 V。</li>
+<li>按规定顺序撤掉各 VDD Pin 的电压。</li>
+</ol>
+
+  <footer><nav aria-label="继续阅读"><a href="ch14-qualifying-and-documenting.html">上一章</a><a href="ch16-scan-testing.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 15 章。</p>
+  </footer>
+</main>
+</body>
+</html>

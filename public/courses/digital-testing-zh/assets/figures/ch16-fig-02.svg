@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="485" viewBox="0 0 1000 485" role="img" aria-labelledby="title">
+<title id="title">Scan-enabled Synchronous Logic Circuit</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="context-stroke"/></marker></defs>
+<style>text{font:17px system-ui,'Microsoft YaHei',sans-serif;fill:#172838}.heading{font-size:20px;font-weight:700}.teal{fill:#006357}.purple{fill:#604898}.logic,.feedback,.scan,.clock{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.logic{stroke:#426280}.feedback{stroke:#6090ae}.scan{stroke:#08796d}.clock{stroke:#7963ac;stroke-dasharray:6 5}.arrow{marker-end:url(#a)}.box{fill:#fff;stroke:#a6b9c9;stroke-width:1.5}</style>
+<rect width="1000" height="485" rx="14" fill="#f3f7f8"/>
+<rect class="box" x="212" y="95" width="279" height="262" rx="14"/>
+<text class="heading" x="352" y="207" text-anchor="middle">Combinational Logic</text>
+<text x="352" y="235" text-anchor="middle">当前输入及状态 → 下一状态</text>
+<text x="18" y="203">Primary Inputs</text>
+<path class="logic arrow" d="M146 219 H212"/>
+<path class="logic arrow" d="M491 108 H889"/><text x="884" y="93" text-anchor="end">Primary Outputs</text>
+<path class="feedback arrow" d="M830 328 V43 H181 V131 H212"/>
+<text x="458" y="30" text-anchor="middle">Secondary-state Variables · 状态反馈</text>
+<text x="18" y="429" class="purple">System Clock</text>
+<path class="clock" d="M141 425 H680 V159"/><rect class="box" x="705" y="139" width="79" height="42" rx="6"/><text class="heading" x="744" y="166" text-anchor="middle">M1</text><path class="feedback" d="M784 158 H830"/><circle cx="830" cy="158" r="3.4" fill="#6090ae"/><path class="clock arrow" d="M680 173 H705"/><rect class="box" x="558" y="138" width="75" height="45" rx="6"/><text x="595" y="167" text-anchor="middle">MUX</text><path class="logic arrow" d="M491 146 H558"/><path class="logic arrow" d="M633 158 H705"/><path class="clock" d="M595 183 V191 H654"/><rect class="box" x="705" y="223" width="79" height="42" rx="6"/><text class="heading" x="744" y="250" text-anchor="middle">M2</text><path class="feedback" d="M784 242 H830"/><circle cx="830" cy="242" r="3.4" fill="#6090ae"/><path class="clock arrow" d="M680 257 H705"/><rect class="box" x="558" y="222" width="75" height="45" rx="6"/><text x="595" y="251" text-anchor="middle">MUX</text><path class="logic arrow" d="M491 230 H558"/><path class="logic arrow" d="M633 242 H705"/><path class="clock" d="M595 267 V275 H654"/><rect class="box" x="705" y="307" width="79" height="42" rx="6"/><text class="heading" x="744" y="334" text-anchor="middle">Mn</text><path class="feedback" d="M784 326 H830"/><circle cx="830" cy="326" r="3.4" fill="#6090ae"/><path class="clock arrow" d="M680 341 H705"/><rect class="box" x="558" y="306" width="75" height="45" rx="6"/><text x="595" y="335" text-anchor="middle">MUX</text><path class="logic arrow" d="M491 314 H558"/><path class="logic arrow" d="M633 326 H705"/><path class="clock" d="M595 351 V359 H654"/><path class="clock" d="M143 455 H654 V192"/><text x="18" y="460" class="purple">Scan Select</text>
+<path class="scan arrow" d="M146 389 H526 V340 H558"/><text x="18" y="394" class="teal">Scan Data In</text>
+<path class="scan arrow" d="M797 326 V283 H528 V256 H558"/>
+<path class="scan arrow" d="M797 242 V199 H528 V172 H558"/>
+<path class="scan arrow" d="M797 158 H904"/><text x="897" y="191" text-anchor="end" class="teal">Scan Data Out</text>
+<circle cx="797" cy="326" r="3.4" fill="#08796d"/><circle cx="797" cy="242" r="3.4" fill="#08796d"/><circle cx="797" cy="158" r="3.4" fill="#08796d"/>
+<text x="748" y="389" text-anchor="middle">Memory Elements</text></svg>

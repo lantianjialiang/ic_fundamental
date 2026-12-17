@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch05-opens-and-shorts.html">第 5 章正文</a></nav>
+  <header>
+    <p class="eyebrow">第 5 章 · Opens and Shorts - PMU Method</p>
+    <h1>练习与答案</h1>
+    <p>完成题目后，展开对应的答案。</p>
+  </header>
+<h2>章末 Review</h2><p class="source">原书 5-5 · 答案 PDF 260</p><ol class="review"><li><p>Opens and Shorts 测试前应怎样设置器件 Pin？</p><ol type="a"><li>设为 VDD</li><li>设为 Ground</li><li>悬空</li><li>以上皆非</li></ol><details><summary>查看第 1 题答案</summary><p>b。按例程将 Pin 设在 Ground。被测 Pin 随后切到 PMU。</p></details></li>
+<li><p>用 PMU 执行 Opens and Shorts 时可施加哪种电流方向？</p><ol type="a"><li>Positive Current</li><li>Negative Current</li><li>a 或 b</li><li>以上皆非</li></ol><details><summary>查看第 2 题答案</summary><p>c。两种极性都可用；分别检查相应的保护路径时两次都执行。</p></details></li>
+<li><p>正文的 Datalog 中，Pin 2 为什么 Fail？</p><ol type="a"><li>开路</li><li>短路</li></ol><details><summary>查看第 3 题答案</summary><p>a。读数到 −3.0 V，符合开路触及 Voltage Clamp。</p></details></li>
+<li><p>正文的 Datalog 中，Pin 4 为什么 Fail？</p><ol type="a"><li>开路</li><li>短路</li></ol><details><summary>查看第 4 题答案</summary><p>b。读数接近 0 V。</p></details></li>
+<li><p>Pin 2 的读数 −3.0 V 由什么决定？</p><ol type="a"><li>PMU Voltage Clamp</li><li>Pin 短接</li><li>PMU 最大电压量程</li><li>以上皆非</li></ol><details><summary>查看第 5 题答案</summary><p>a。本例设定的 Voltage Clamp 是 −3.0 V。</p></details></li>
+</ol>
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch05-opens-and-shorts.html">第 5 章正文</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 第 5 章及书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

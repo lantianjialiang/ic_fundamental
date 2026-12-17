@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 6 章 · DC Parameters</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch06-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 6 章 · IC Monk F06</p><h1>DC Parameters</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Basic Terms</a><a href="#section-3">Binning</a><a href="#section-4">Program Flow</a><a href="#section-5">Test Summary</a><a href="#section-6">DC Tests and the Hidden Resistance</a><a href="#section-7">VOH/IOH</a><a href="#section-8">VOL/IOL</a><a href="#section-9">IDD Gross Current</a><a href="#section-10">IDD Static Current</a><a href="#section-11">IDD Dynamic Current</a><a href="#section-12">Input Currents (IIL/IIH)</a><a href="#section-13">Resistive Inputs · Pull-ups and Pull-downs</a><a href="#section-14">Output Fanout</a><a href="#section-15">High Impedance Currents (IOZL/IOZH)</a><a href="#section-16">Input Clamp (VI)</a><a href="#section-17">Output Short Circuit Current (IOS)</a></nav>
+<p class="source">原书 6-1 · PDF 第 75 页</p>
+<h2 id="section-1">Objectives</h2>
+<ul>
+<li>Ohm’s Law。</li>
+<li>各类 DC Test。</li>
+<li>各项测试的目的、方法、优缺点。</li>
+<li>由量测结果换算被测电阻。</li>
+<li>各项测试的排错方法和要点。</li>
+</ul>
+<h2 id="section-2">Basic Terms</h2>
+<p>本节先给出 DC Test 中的两个术语，完整词条见 <a href="glossary.html">Glossary</a>。</p>
+<ul>
+<li><strong>Hot Switching</strong>。在触点仍有电流时断开 Relay，或者在两端有压差时闭合 Relay，导致闭合瞬间有电流流过。这样的操作会损伤触点，可通过安排正确的编程顺序避免。</li>
+<li><strong>Latch-up</strong>。Signal Pin、电源或 Ground 电压不当时，CMOS 内部可能进入持续大电流状态。这可能削弱器件或造成严重失效。</li>
+</ul>
+<p class="source">原书 6-2 · PDF 第 76 页</p>
+<h2 id="section-3">Binning</h2>
+<p>Binning 按测试结果对 DUT 分类。Hard Binning 由外部硬件把测完的器件分送到实际 Tube 或 Tray。Soft Binning 则用软件计数器统计各类 Pass 和 Fail。Hard Bin 数目受 Handler 限制，Soft Bin 通常可配置更多。原书示例如下。</p>
+<table>
+<thead>
+<tr>
+<th>Bin</th>
+<th>分类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>100 MHz 良品</td>
+</tr>
+<tr>
+<td>02</td>
+<td>75 MHz 良品</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Opens and Shorts Reject</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Gross IDD Reject</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Gross Functional Reject</td>
+</tr>
+<tr>
+<td>03</td>
+<td>75 MHz Functional Reject</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Functional VIL/VIH Reject</td>
+</tr>
+<tr>
+<td>06</td>
+<td>DC VOL/VOH Reject</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Dynamic/Static IDD Reject</td>
+</tr>
+<tr>
+<td>04</td>
+<td>IIL、IIH 或 IOZ Leakage Reject</td>
+</tr>
+</tbody>
+</table>
+<p>自动分拣至少需要良品和不良品两种测试结果。程序通过硬件接口把 Bin 信息送给 Auto-handler。原书用 Bin Light 作为示例信号，Handler 收到 End-of-Test 后读取它，再把器件放到对应 Tray 或 Tube。</p>
+<p class="source">原书 6-3 · PDF 第 77 页</p>
+<h2 id="section-4">Program Flow</h2>
+<p>不少 DC Test 需要先用 Vector 把器件置到指定 Logic State，这个步骤叫 Preconditioning。若器件本身无法执行该逻辑，后面的 DC 读数就无法按预期状态解释。因此原书流程把 Gross Functional 放在依赖预置状态的 DC Test 前，确认功能及 Preconditioning Vector 可以运行。</p>
+<p>量产特别重视 Program Flow，因为要考虑 Throughput、需收集的数据量、Speed Grading 和多个 Pass Bin。流程图应写清 Pass/Fail 分支和 Bin，覆盖全部测试要求。运行一段时间后查看生产汇总，必要时在依赖关系许可的范围内把高失败率项目提前，把较少失败的项目后移。</p>
+<figure><img src="assets/figures/ch06-fig-01.svg" alt="从 Opens and Shorts、Gross IDD、Gross Functional 到后续测试和分档的流程图。"><figcaption>图 6-1 · Test Flow Diagram。</figcaption></figure>
+<p class="source">原书 6-4 · PDF 第 78 页</p>
+<h2 id="section-5">Test Summary</h2>
+<p>Test Summary 给出测量总数、通过及失败数、各类失败数。汇总中的这些数据可用于追踪 Yield。量产还常需在保留当前计数的情况下取一次阶段汇总。原书示例的温度为 25 °C，Lot 285-8089，日期 10/12/98。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">数量</th>
+<th style="text-align: right;">百分比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tested</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Pass Bin 1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30%</td>
+</tr>
+<tr>
+<td>Pass Bin 2</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50%</td>
+</tr>
+<tr>
+<td>Total Fail</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr>
+<td>Continuity Short</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr>
+<td>Continuity Open</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr>
+<td>Gross IDD @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>Gross Functional @ VDDMIN</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7%</td>
+</tr>
+<tr>
+<td>Gross Functional @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>100 MHz Functional @ VDDMIN</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>100 MHz Functional @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>75 MHz Functional @ VDDMIN</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr>
+<td>75 MHz Functional @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>VIL/VIH Functional @ VDDMIN</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr>
+<td>VIL/VIH Functional @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>VOL/VOH DC Static @ VDDMIN</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr>
+<td>Dynamic IDD @ VDDMAX</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1%</td>
+</tr>
+<tr>
+<td>Static IDD @ VDDMAX</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2%</td>
+</tr>
+<tr>
+<td>IIL/IIH @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr>
+<td>IOZL/IOZH @ VDDMAX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Power Supply Alarms</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Average Static IDD</td>
+<td style="text-align: right;">26.8 µA</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>图 6-2 的空白百分比按书中记录保留。100 MHz 档失败后仍可按较低速度分档，因此此行应结合流程理解。</p>
+<p class="source">原书 6-5 至 6-6 · PDF 第 79–80 页</p>
+<h2 id="section-6">DC Tests and the Hidden Resistance</h2>
+<p>许多 DC Test 是 Force Current 并比较 Voltage Limit，或 Force Voltage 并比较 Current Limit。两种测法都在检查硅中指定通路对电流的阻碍。器件内的通路在不同状态下可能导通、部分导通，或处于非导通状态。由施加条件和预期读数，可以算出该工作点上的等效 Resistance。</p>
+<p>调试时可用已知电阻代替 DUT，检查机台、Test Program 和 Load Board。断开被测 DUT Pin，将电阻接在该 Test Socket 端子和适当的 VDD/VCC 或 VSS/Ground 之间，再对照理论值读数。</p>
+<h3 id="ohms-law">Ohm’s Law</h3>
+<p>原书用 R 表示 Resistance，E 表示 Voltage，I 表示 Current。计算分别采用 R = E / I、E = I × R、I = E / R。例，低电平输出在 VDDMIN 和 IOL = 8.0 mA 时要求 VOL ≤ 0.4 V。规格直接给的是电压、电流条件，但等效下拉电阻可换算为 <strong>0.4 V / 0.008 A = 50 Ω</strong>。用已知电阻做等效 DUT 可以把硬件或程序误差与器件缺陷区分开。</p>
+<p class="source">原书 6-7 至 6-10 · PDF 第 81–84 页</p>
+<h2 id="section-7">VOH/IOH</h2>
+<p>VOH 是 Logic 1 时输出的 Minimum Voltage。IOH 表示输出在 Logic 1 时的 Source 能力。书中的 256 × 4 SRAM 要求 VDD = 4.75 V、IOH = −5.2 mA 时，VOH Min = 2.4 V。测试验证输出可在规定负载电流下维持高电平，也就是输出上拉通路的电阻足够低。</p>
+<h3 id="vohioh-serialstatic-test-method">VOH/IOH · Serial/Static Test Method</h3>
+<p>也可用动态方法验证，见第 7 章。静态测法先把输出预置到 Logic 1，然后接 PMU、施加 IOH、读取 Voltage，和 VOH Minimum 比较。对每个输出重复。若一段 Pattern 不能使所有输出达到高电平，则采用多段 Preconditioning。VDDMIN 为最不利供电，IOH 是负电流，应设 Voltage Clamp。</p>
+<ol>
+<li>施加 VDDMIN。</li>
+<li>设置 Voltage Clamp，将待测输出置于 Logic 1。</li>
+<li>Force 规定的 IOH，等待原书示例的 1–5 ms。</li>
+<li>Measure Voltage，低于 +2.4 V 判 Fail。</li>
+</ol>
+<p>上述步骤对应图 6-3。</p>
+<h3 id="vohioh-resistance-calculation">VOH/IOH Resistance Calculation</h3>
+<p>等效电阻的压差为 VDD − VOH，电流用 IOH 幅值。R = (4.75 − 2.4) V / 5.2 mA ≈ 452 Ω。因此用不大于约 452 Ω 的电阻从 VDD 接到待测节点，可在测试装置中模拟这一静态通过条件。</p>
+<figure><img src="assets/figures/ch06-fig-04.svg" alt="VOH 测试的等效上拉电阻与 PMU 负电流路径。"><figcaption>图 6-4 · VOH/IOH Resistance Calculation。</figcaption></figure>
+<h3 id="vohioh-troubleshooting-and-key-points">VOH/IOH · Troubleshooting and Key Points</h3>
+<h4 id="vohioh-serialstatic-datalog">VOH/IOH Serial/Static Datalog</h4>
+<p>全部 Pin 的 Force Range 为 10 mA，Measure Range 为 8 V，Min 为 2.40 V。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th style="text-align: right;">IOH</th>
+<th style="text-align: right;">VOH</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">−5.2 mA</td>
+<td style="text-align: right;">4.30 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">−2.0 mA</td>
+<td style="text-align: right;">2.34 V</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">−5.2 mA</td>
+<td style="text-align: right;">3.96 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">−5.2 mA</td>
+<td style="text-align: right;">3.95 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">−8.0 mA</td>
+<td style="text-align: right;">3.85 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>6</td>
+<td style="text-align: right;">−8.0 mA</td>
+<td style="text-align: right;">−0.782 V</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table>
+<p>打开 Datalog，必要时对照 Golden DUT。电压达标则 Pass。略低于 Limit 且出现在正确的 Logic 1 状态时，原书例为 Pin 2，应检查输出电阻和 Fixture 串联电阻，可用等效电阻复核系统。若输出实际为 Logic 0，负向电流可能使 Pin 低于 Ground 并使下方保护二极管导通，读数约 −0.7 V。原书用 Pin 6 举例。应核对预置向量，把 DC 所用的各个预置序列放入先行的 Gross Functional 验证。此项是输出高态、VDDMIN 下的 DC Force Current / Measure Voltage，判限来自 Device Specification。</p>
+<p class="source">原书 6-11 至 6-14 · PDF 第 85–88 页</p>
+<h2 id="section-8">VOL/IOL</h2>
+<p>VOL 是 Logic 0 时允许的 Maximum Voltage。IOL 表示低态输出的 Sink 能力。书中 SRAM 在 VDD = 4.75 V、IOL = +8.0 mA 时要求 VOL Max = 0.4 V。测试目的是确保流入输出的规定电流不会把低电平抬高到规格以上。</p>
+<h3 id="voliol-serialstatic-test-method">VOL/IOL · Serial/Static Test Method</h3>
+<p>可以静态或动态验证。静态测法逐输出进行，必要时使用多组 Pattern。VDDMIN 是最不利供电，IOL 为正电流，并须有 Voltage Clamp。</p>
+<ol>
+<li>施加 VDDMIN，将输出预置到 Logic 0。</li>
+<li>设置 Voltage Clamp，接通 PMU 并施加指定的 IOL。</li>
+<li>等待 PMU Delay，原书例为 1–5 ms。读取 Voltage，超过 +0.4 V 判 Fail。</li>
+</ol>
+<p>上述步骤对应图 6-5。</p>
+<h3 id="voliol-resistance-calculation">VOL/IOL Resistance Calculation</h3>
+<p>低态通路电阻为 VOL / IOL。原书示例 0.4 V / 8.0 mA = 50 Ω，验证可用不大于 50 Ω 的电阻将被测端子接向 Ground，以替代 DUT 输出。</p>
+<figure><img src="assets/figures/ch06-fig-06.svg" alt="VOL 测试的等效下拉通路与 PMU 正电流路径。"><figcaption>图 6-6 · VOL/IOL Resistance Calculation。</figcaption></figure>
+<h3 id="voliol-troubleshooting-and-key-points">VOL/IOL · Troubleshooting and Key Points</h3>
+<p>启用 Datalog，若有标准件则用它对照。低态读数在限值内为 Pass。读数略高且 DUT 实际在 Logic 0 时，检查 DUT 下拉电阻和测试接口串联电阻。原书例为 Pin 2，预置已成功，可用电阻替代 DUT 检查机台。若输出不在正确状态，读数可能到达 Voltage Clamp，原书例为 Pin 6。先把预置向量放进 Gross Functional 中验证，再检查结果。</p>
+<h4 id="voliol-serialstatic-datalog">VOL/IOL Serial/Static Datalog</h4>
+<p>原书 Datalog 的 Voltage Range 均为 8 V，Max 均为 400 mV。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>IOL / Range</th>
+<th style="text-align: right;">VOL</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>12.0 mA / 20 mA</td>
+<td style="text-align: right;">130 mV</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>12.0 mA / 20 mA</td>
+<td style="text-align: right;">421 mV</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4.0 mA / 10 mA</td>
+<td style="text-align: right;">125 mV</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4.0 mA / 10 mA</td>
+<td style="text-align: right;">90 mV</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>5</td>
+<td>8.0 mA / 10 mA</td>
+<td style="text-align: right;">205 mV</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>6</td>
+<td>8.0 mA / 10 mA</td>
+<td style="text-align: right;">5.52 V</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table>
+<p>此项用 PMU 静态施加 IOL 并读回 VOL，要求输出处于 Logic 0、供电为 VDDMIN，判限来自 Device Specification。</p>
+<p class="source">原书 6-15 至 6-18 · PDF 第 89–92 页</p>
+<h2 id="section-9">IDD Gross Current</h2>
+<p>原书用 IDD 表示 CMOS 的 Supply Current，用 ICC 表示 TTL 的 Supply Current。Gross 表示把条件或判限放宽，目的是在首次上电后快速判断是否适合继续。测试常紧接 Opens and Shorts 执行，在 Wafer Test 特别有用。若过大电流可能损伤硬件，测试失败后立即下电并剔除 DUT。</p>
+<h3 id="test-method-for-gross-idd-currents">Test Method for Gross IDD Currents</h3>
+<p>测从 VDD Pin 流入的总电流。此时常还没有执行 Functional Test，严格预置未必成功，故使用较宽的判限。把全部输入设低或设高，或执行简单 Reset。低、高输入可取 0 V、VDD，解除输出负载，以免额外输出电流误判。先测一批样品后确定合适限值。原书举例可使用规格限的两到三倍，或在规格仍为 TBD 时以样本均值的两到三倍作为工程初值。</p>
+<ol>
+<li>用 DPS 或 PMU 施加 VDDMAX，设置 Current Clamp 和 Pass/Fail Limits。</li>
+<li>将输入统一置高或置低，或执行 Reset。Pattern 停止后等 5–10 ms。</li>
+<li>测 VDD Pin 电流，读数越界判 Fail。此步骤对应图 6-7。</li>
+</ol>
+<p>例程 Datalog 为 DPS1 Force/Range 5.25 V / 10 V、Measure/Range 8.7 mA / 50 mA、Min −1 mA、Max +45 mA，结果 Pass。</p>
+<h3 id="gross-idd-resistance-calculation">Gross IDD Resistance Calculation</h3>
+<p>VDD 到 VSS 的等效电阻下界是 5.25 V / 45 mA ≈ 117 Ω。在 Test Socket 的 VDD 到 Ground 接入该电阻，可检验读数是否接近 45 mA。</p>
+<figure><img src="assets/figures/ch06-fig-08.svg" alt="5.25 V、45 mA 对应约 117 Ω。"><figcaption>图 6-8 · Gross IDD Resistance Calculation。</figcaption></figure>
+<h3 id="gross-idd-troubleshooting-and-key-points">Gross IDD · Troubleshooting and Key Points</h3>
+<p>用 Datalog 区分正常、电流超上限、电流低于下限三种结果，有 Golden DUT 时做对照。移除 DUT 再测，空 Socket 应接近零。若仍有电流，可逐步排除 Load Board 等接口，直到找到额外用电路径。也可用已知电阻验证量测。零电流不一定显示为 0.0。原书举例，在 20 mA Range 上，0.01 mA 读数可能仅是量测分辨率。Gross IDD 的准确预置要求低于 Static 或 Dynamic IDD，条件通常由测试开发决定。</p>
+<p class="source">原书 6-19 至 6-22 · PDF 第 93–96 页</p>
+<h2 id="section-10">IDD Static Current</h2>
+<p>Static 是测试期间 DUT 处于稳定状态。原书示例为 VDD 5.25 V、各输入 = VDD、Iout = 0，Static IDD Max +22 µA。测试验证最低功耗的规定逻辑状态下供电电流是否合格。这对电池供电特别重要，也有助于查 CMOS 工艺问题。</p>
+<h3 id="static-idd-current-test-method">Static IDD Current · Test Method</h3>
+<p>执行指定 Test Vector 把 DUT 带到已知状态，通常为最低 IDD 的状态。保持静止，再测入 VDD 的电流并与规格比对。VIL、VIH、VDD、Vector、Output Load 都会影响结果，应按规格配置。最低电流的预处理步骤应向 Design Engineer 确认。步骤未知时，可试验不同 Vector 找到合适序列，保持执行条件一致。小电流测量可能需要更长 Settling Time，外部 Bypass Capacitor 也会影响读数，有时可经 Relay 断开后量测。</p>
+<ol>
+<li>通过 DPS 或 PMU 施加 VDDMAX。</li>
+<li>执行并停止 Preconditioning Pattern，等 1–5 ms。</li>
+<li>量测流入各 VDD Pin 的电流，超出静态 IDD 规格即 Fail。此步骤对应图 6-9。</li>
+</ol>
+<p>VDDMAX 是原书这一例的最不利供电。正的单电源通常供给正电流。示例 Datalog 为 VDD1 Force/Range 5.25 V / 10 V、Measure/Range 19.20 µA / 25 µA、Max +22 µA，结果 Pass。</p>
+<h3 id="static-idd-resistance-calculation">Static IDD Resistance Calculation</h3>
+<p>等效 Resistance 为 (VDD − VSS) / IDD。5.25 V / 22 µA ≈ 238,636 Ω。可在 VDD 与 Ground 间接此等效电阻，对照测量系统的读数。</p>
+<figure><img src="assets/figures/ch06-fig-10.svg" alt="5.25 V、22 µA 对应约 238636 Ω。"><figcaption>图 6-10 · Static IDD Resistance Calculation。</figcaption></figure>
+<h3 id="static-idd-troubleshooting-and-key-points">Static IDD · Troubleshooting and Key Points</h3>
+<p>打开 Datalog，按区间内、超上限、低于下限区分结果，并取 DUT Standard 对照。移除 DUT 后，Static IDD 应通过。如果空 Socket 仍有电流，逐段找出额外消耗路径，或用已知电阻验证测量精度。小电流异常时可增加 PMU Delay，必要时断开外部 Bypass Capacitor，且用同一个 DUT 重复多次确认稳定性。输入电平、Pull-up/Pull-down、VDD、Vector、输出电流与电容都会影响 CMOS 的 IDD。</p>
+<h3 id="iddq">IDDQ</h3>
+<p>IDDQ 在不同逻辑状态下量测静态电流，覆盖比只测一个 Static IDD 状态更广。原书举例在 Functional Vector 中取 6–12 个不同停止点，每个点执行一次静态测量。Vector 应尽量让内部 Gate 在各状态之间变化，再在每个停止点检查 IDD Leakage。这样可以检测前述测试可能遗漏的细小 Core Defect。</p>
+<p class="source">原书 6-23 至 6-26 · PDF 第 97–100 页</p>
+<h2 id="section-11">IDD Dynamic Current</h2>
+<p>Dynamic 表示 DUT 正在随 Clock 或内部活动变化状态。该测试确认持续工作时的 Supply Current 未超过规格。本章例为 Commercial 档 VDD 5.25 V、fMAX = 66 MHz、Dynamic IDD Max 18 mA。第 4 章 Workbook 的 120 mA 属于另一组原书示例数据。</p>
+<h3 id="dynamic-idd-test-method">Dynamic IDD · Test Method</h3>
+<p>通常在 DUT 最大工作频率下持续执行 Test Vector，同时用 PMU 或 DPS 量测 VDD 电流。按规格设置 VIL、VIH、VDD、频率、Vector 和 Output Load。DPS 在低电流范围精度不足时可改用 PMU，通常会增加时间。向 Design Engineer 确定所需预置与运行序列。外部 Bypass Capacitor 也可能影响读数。</p>
+<ol>
+<li>通过 DPS 或 PMU 施加 VDDMAX。</li>
+<li>执行连续 Pattern，等待 5–10 ms。</li>
+<li>在 DUT 持续执行时测 VDD 电流，超动态判限为 Fail，随后停止 Pattern。此步骤对应图 6-11。</li>
+</ol>
+<p>原书示例 Datalog 为 VDD1 Force/Range 5.25 V / 10 V、Measure/Range 12.4 mA / 25 mA、Max +18 mA，结果 Pass。</p>
+<h3 id="dynamic-idd-resistance-calculation">Dynamic IDD Resistance Calculation</h3>
+<p>VDD 和 Ground 间的等效电阻下限是 5.25 V / 18 mA ≈ 292 Ω。用这个电阻替代 DUT 可验证测量是否接近 18 mA。</p>
+<figure><img src="assets/figures/ch06-fig-12.svg" alt="5.25 V、18 mA 对应约 292 Ω。"><figcaption>图 6-12 · Dynamic IDD Resistance Calculation。</figcaption></figure>
+<h3 id="dynamic-idd-troubleshooting-and-key-points">Dynamic IDD · Troubleshooting and Key Points</h3>
+<p>查看 Datalog 及标准件，区分通过、超上限、低于下限。空 Socket 应接近零，若仍有异常，逐段隔离硬件，或用电阻模拟 DUT。必要时调整 PMU Delay、隔离 Bypass Capacitor，并反复测试同一颗 DUT 查重复性。测量需要 Preconditioning 与测量期间持续运行的 Pattern，规格可能只给电流限值。输入电平、供电、电阻及电容负载、Vector 和工作频率都影响 CMOS 的 Dynamic IDD。</p>
+<p class="source">原书 6-27 至 6-33 · PDF 第 101–107 页</p>
+<h2 id="section-12">Input Currents (IIL/IIH)</h2>
+<p>IIL 是 Input Pin 加低电压后流过的电流，IIH 是加高电压后流过的电流。原书 SRAM 规格为 VSS ≤ Vin ≤ VDD = 5.25 V，IIL/IIH = −10 至 +10 µA。IIL 主要验证 Pin 到 VDD 的路径，IIH 主要验证 Pin 到 VSS 的路径。可据此确定输入等效漏电阻够高，也可检查 CMOS 工艺问题。</p>
+<h3 id="iiliih-serialstatic-test-method">IIL/IIH · Serial/Static Test Method</h3>
+<p><strong>IIL。</strong> 加 VDDMAX，所有输入用 Pin Driver 先置 Logic 1。断开被测 Pin 的 Driver，由 PMU 将该 Pin 拉到 VSS，等 1–5 ms 后量测。电流小于 −10 µA 判 Fail，然后换下一 Pin。</p>
+<figure id="fig-6-13"><img src="assets/figures/ch06-fig-13.svg" alt="IIL 测量中，PMU 在受测输入施加 0.0 V 并量测电流，其余输入保持 Logic 1。"><figcaption>图 6-13 · IIL Serial/Static Test。按原书 6-28 页的 PMU 接线与限值重绘。</figcaption></figure>
+<p><strong>IIH。</strong> 加 VDDMAX，所有输入先置 Logic 0。断开被测 Pin 的 Driver，由 PMU 将该 Pin 拉到 VDDMAX，等 1–5 ms 后量测。电流大于 +10 µA 判 Fail，然后换下一 Pin。</p>
+<figure id="fig-6-14"><img src="assets/figures/ch06-fig-14.svg" alt="IIH 测量中，PMU 在受测输入施加 5.25 V 并量测电流，其余输入保持 Logic 0。"><figcaption>图 6-14 · IIH Serial/Static Test。按原书 6-29 页的 PMU 接线与限值重绘。</figcaption></figure>
+<p>通常对纯 Input Pin 做此项测试。实际范围依 Device Specification。Datalog 表中 Force Range 为 8 V，Measure Range 为 20 µA，且每项列出 −10 至 +10 µA 的 Limits。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th style="text-align: right;">Force 5.250 V</th>
+<th>结果</th>
+<th style="text-align: right;">Force 0.000 V</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">+1.00 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">0.00 nA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">+20.40 µA</td>
+<td>Fail</td>
+<td style="text-align: right;">0.00 nA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">+1.00 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">−1.00 nA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">+1.00 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">−18.60 µA</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="iiliih-resistance-calculation">IIL/IIH Resistance Calculation</h3>
+<p>按 Ohm’s Law，将 VDD 或 VSS 加到输入，再读取流向另一侧电源轨的漏电。等效路径上压差为 5.25 V，最大漏电流幅值为 10 µA，故最小等效 Resistance 为 525 kΩ。图 6-15 的计算用于按该量级验证 PMU 和 Fixture。</p>
+<h3 id="iiliih-parallel-test-method">IIL/IIH · Parallel Test Method</h3>
+<p>每个 Pin 有独立 PMU。各 PMU 同时 Force VDDMAX，等待原书示例 1–5 ms，再分别量测并判 IIH；所有 Pin 同时 Force VSS，再按同样方法判 IIL。它节省串行切换时间，又保留单 Pin 结果。但各输入同时停在同一电平，Pin 与 Pin 之间的泄漏更难暴露，且需要 per-pin PMU。</p>
+<figure><img src="assets/figures/ch06-fig-16.svg" alt="per-pin PMU 同时在各输入端施加电压、独立量测该端电流。"><figcaption>图 6-16 · Parallel IIL/IIH。</figcaption></figure>
+<h3 id="iiliih-ganged-test-method">IIL/IIH · Ganged Test Method</h3>
+<p>用一个 PMU 连接全部被测 Input。先 Force VDDMAX，等待 1–5 ms，读取总电流判 IIH。再统一 Force VSS，判 IIL。在原书图 6-17 的方法中，用单 Pin 规格限来筛总电流。Fail 时再改成 Serial Method 定位。这种粗筛速度快、无须 per-pin PMU，适用于漏电极小的高阻输入。它不能确定各 Pin 各自的读数，正负泄漏也可能互相抵消。对带 Pull-up、Pull-down 或明显电阻通路的 Input，不能用这种总电流判定。</p>
+<h3 id="iiliih-troubleshooting-and-key-points">IIL/IIH · Troubleshooting and Key Points</h3>
+<p>开 Datalog，和标准件比较，区分合格、超限但仍在 Measure Range、达到 Range 边界三种情况。先在空 Socket 复测，正常时电流接近零。若仍有电流，逐段隔离测试接口。</p>
+<p>Pin 4 在 0 V 下读到 −18.60 µA，仍在量程内，表明 VDD 到该 Pin 的泄漏可能偏大。可检视工艺差异或静电损伤，并用已知电阻验证仪表。Pin 2 在 5.25 V 下读到 +20.40 µA，已到 20 µA Range 的满量程附近，表明有明显流向 VSS 的电流，需要进一步确认。此项用 FVMI 验证 VDD 和 0 V 两端点的输入高阻，通常取 VDDMAX。</p>
+<p class="source">原书 6-34 至 6-36 · PDF 第 108–110 页</p>
+<h2 id="section-13">Resistive Inputs · Pull-ups and Pull-downs</h2>
+<p>有些输入内部带主动 Pull-up、Pull-down 或电阻通路，规格可能给 80–120 µA 的窗口。本例每 Pin 预期约 100 µA，因此要逐 Pin 判定，可用 Serial 或 per-pin Parallel Method。各 Pin 电流叠加后不适于 Ganged 判定。输入电平改变还可能通过这些电阻影响 IDD。测试的目的在于验证到 VDD 或 Ground 的电阻通路正确，常用双端 Limits。</p>
+<figure><img src="assets/figures/ch06-fig-resistive-inputs.svg" alt="Pull-up 从输入接到 VDD，Pull-down 从输入接到 VSS。"><figcaption>原书 6-34 · CMOS Input Structures。</figcaption></figure>
+<h2 id="section-14">Output Fanout</h2>
+<p>Fanout 指一个 Output Pin 在电压和电流规格下可驱动多少个 Input Pin。系统设计要同时了解各输入的电压和电流需求，以及输出的驱动能力。因此 Test Program 要在规格规定的负载下验证下表条件。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>按原书示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VOH</td>
+<td>VCC = 4.75 V，IOH = −2.6 mA，VOH ≥ 2.4 V</td>
+</tr>
+<tr>
+<td>VOL</td>
+<td>VCC = 4.75 V，IOL = 24.0 mA，VOL ≤ 0.4 V</td>
+</tr>
+<tr>
+<td>IIL</td>
+<td>Vin = 0.4 V，IIL = −800 µA</td>
+</tr>
+<tr>
+<td>IIH</td>
+<td>Vin = 2.4 V，IIH = 150 µA</td>
+</tr>
+</tbody>
+</table>
+<p>TTL 的高态 Fanout 为 ⌊2.6 mA / 150 µA⌋ = 17，低态为 24 mA / 800 µA = 30，取两者较小的 17。CMOS Input 的 DC 漏电通常较小，DC Fanout 可能很大，但输入数越多，总电容也越大。Output 必须在规定时间内把总电容充到 VIH、放到 VIL。测试时也会遇到机台输入电容。</p>
+<figure><img src="assets/figures/ch06-fig-18.svg" alt="一个 TTL Output 同时驱动多个 TTL Input，高态允许 17 路，低态允许 30 路。"><figcaption>图 6-18 · Device Fanout Capability。原书本节有一处把图号写作 6-19。</figcaption></figure>
+<p class="source">原书 6-37 至 6-41 · PDF 第 111–115 页</p>
+<h2 id="section-15">High Impedance Currents (IOZL/IOZH)</h2>
+<p>IOZL 是 Output 已在 High Z 时，外加低电压读到的电流，对应检查通向 VDD 的漏电。IOZH 是外加高电压后的漏电，对应通向 VSS 的路径。它验证 Three-state Output 和 Bi-directional Pin 能关闭且 Off-state Leakage 不超过规格，也可发现 CMOS 工艺问题。原书本节示例在 Output Disabled、VSS ≤ Vout ≤ 5.25 V 下规定 −2 至 +2 µA。第 4 章示例用 ±10 µA，两个例程各用自己的限值。</p>
+<h3 id="iozliozh-serialparallel-ganged">IOZL/IOZH · Serial、Parallel 与 Ganged</h3>
+<p>串行方法先建立 VDD，执行 Pattern 将输出关断至 High Z，再用 PMU 逐 Pin 施加高、低电压并读电流，与 Device Specification 中的 IOZ Limits 比较。核查 VDD、外加 VOZ 和判限，设置 Current Clamp。Serial 可定位各 Pin，缺点是较慢。</p>
+<p>Parallel Method 要用每 Pin 一个 PMU。Pattern 建立 High Z 后，先同时施加低电压并分 Pin 量测，再同时施加高电压并分 Pin 量测。它快且可单独定位，但需要对应硬件。原书说明输出端不做 Ganged Measurement。CMOS 常按 VDDMAX 供电，并将被测输出分别置于 0 V、VDDMAX。</p>
+<figure><img src="assets/figures/ch06-fig-19.svg" alt="输出预置为 High Z 后，PMU 施加低、高电压并量测泄漏。"><figcaption>图 6-19 · Parametric Tristate Leakage Test。</figcaption></figure>
+<h3 id="ioz-resistance-calculation">IOZ Resistance Calculation</h3>
+<p>输出已关断时，等效漏电阻可由压差除以漏电流上限得到。图 6-20 的示例是 5.25 V / 2 µA = 2.625 MΩ。低于此值时，漏电可能超限。原书举例，某些 CMOS 三态输出在 Off State 下有 20–50 MΩ 的等效电阻。</p>
+<p>原书 Datalog 的 Force Range 为 8 V，Measure Range 为 10 µA，每项 Limits 为 −2 至 +2 µA。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th style="text-align: right;">Force 5.250 V</th>
+<th>结果</th>
+<th style="text-align: right;">Force 0 V</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">+1.0 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">0</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">+10.2 µA</td>
+<td>Fail</td>
+<td style="text-align: right;">0</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">+1.0 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">−1.0 nA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">+1.0 nA</td>
+<td>Pass</td>
+<td style="text-align: right;">−7.8 µA</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ioz-troubleshooting-and-key-points">IOZ · Troubleshooting and Key Points</h3>
+<p>开启 Datalog 并复测 Standard DUT，区分区间内、超限但可正常量测、超测量范围。移除 DUT 后复测应接近零，异常时逐段隔离硬件。Pin 4 在 0 V 时为负向漏电，检查 VDD 到 PMU 的路径，也可用适合的等效电阻验证量测。Pin 2 在 5.25 V 时异常大，除 DUT 缺陷或 Load Board 寄生连接外，还要核对预置，输出可能还在驱动 Logic 0。应在接通 PMU 之前观察预置后的 Pin，判断能否看到有效高、低态。Gross Functional 中要包含所用的 Preconditioning Vector。此项验证给定 VDDMAX、电压和 High Z 条件下的漏电，用 FVMI，限值以规格为准，只测允许关断的输出。</p>
+<p class="source">原书 6-42 至 6-44 · PDF 第 116–118 页</p>
+<h2 id="section-16">Input Clamp (VI)</h2>
+<p>VI 是原书所示 TTL Input 在 PMU 抽取负向电流时的输入电压。测试验证接在输入 Transistor Emitter 与 Ground 之间的 Clamp Diode。先加 VCCMIN 并设置 Voltage Clamp，再逐 Input Pin Force −18 mA 并 Measure Voltage，低于 −1.5 V 判 Fail。图 6-21 中所列步骤、Datalog 和后文均采用负向电压，原书同页样例规格表把它印成 +1.5 V。</p>
+<h3 id="vi-serialstatic-test-method-and-resistance-calculation">VI · Serial/Static Test Method and Resistance Calculation</h3>
+<p>原书用 −15 至 −20 mA 范围举例，使用一个 PMU 分别对各 TTL Input 施加所指定的负电流。由此使到 Ground 的二极管正向导通。由 R = |V| / |I| 换算限值，取 1.5 V、18 mA 时约 83.3 Ω。大于这项等效电阻会使读数比负向 Limit 更负。</p>
+<h3 id="vi-troubleshooting-and-key-points">VI · Troubleshooting and Key Points</h3>
+<p>开 Datalog 并用标准 DUT 比较。判定区分通过、在量程内但超限、达到 Clamp 或 Range 边界。示例 Force −18.0 mA / 20 mA，Voltage Range 2 V，Min −1.50 V。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th style="text-align: right;">读数</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">−0.843 V</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">−1.641 V</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">−2.048 V</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">−0.876 V</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p>Pin 2 略微超限，可检查器件工艺问题，并用 Input 到 Ground 的电阻替代验证。Pin 3 接近原书所示 2 V Range 的满量程端，不能据此读出真实崩溃幅度。VI 为逐 Pin 的 TTL DC 静态测试，用 PMU Force Current / Measure Voltage，Limits 来自规格。</p>
+<p class="source">原书 6-45 至 6-48 · PDF 第 119–122 页</p>
+<h2 id="section-17">Output Short Circuit Current (IOS)</h2>
+<p>IOS 是 Output 被短到指定电位时的电流。原书例要求 VDD = 5.25 V、Vout = 0 V，带符号限值 −85 至 −30 mA。每次只短一个输出且不超过 1 秒。具体 Pin、最长时间和 Clamp 要从器件 Notes 或 Maximum Ratings 确认。</p>
+<p>此项量测 Logic 1 输出承受重负载时的 Source Capability，可估算等效输出电阻，也可用于估计给电容负载充电的速度。先让被测 Output 到 Logic 1，PMU 逐 Pin Force 0 V，读取流入 PMU 的电流，按规格进行双端判定。</p>
+<h3 id="avoid-hot-switching">Avoid Hot Switching</h3>
+<p>若 DUT 仍驱动 VOH，而 PMU 已设 0 V，则闭合 Relay 的瞬间会出现大电流。原书用以下顺序减少切换冲击。</p>
+<ol>
+<li>设置 PMU 为 Force 0 Current / Measure Voltage，接到 DUT 输出，读取并保存实际 VOH。</li>
+<li>断开 PMU，编程为 Force 刚测得的 VOH。两侧电位相近后接通。</li>
+<li>在已连接状态下将编程电压改到 0 V，测 IOS，按判限判断。</li>
+<li>将 PMU 恢复到先前的 VOH，再断开。对所需 Output 逐个重复。</li>
+</ol>
+<p>一般原则是 Relay 断开或闭合前应尽量使触点两端等电位，并避免承载较大电流时切换。</p>
+<figure><img src="assets/figures/ch06-fig-22.svg" alt="VDDMAX 下输出驱动高，PMU 施加 0 V 并测负向 IOS。"><figcaption>图 6-22 · Output Short Circuit Current。</figcaption></figure>
+<p>原书示例在施加电压后等待 1–5 ms。Datalog 的各项设置一致，Force 为 0.000 V，Force Range 为 8 V，Measure Range 为 100 mA，Min 为 −85.0 mA、Max 为 −30.0 mA。</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th style="text-align: right;">IOS</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align: right;">−52.4 mA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">−28.5 mA</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">−61.6 mA</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">−92.3 mA</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">−0.0 mA</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ios-resistance-calculation">IOS Resistance Calculation</h3>
+<p>图 6-23 的等效阻值取 VDD / |IOS|。最低允许电流幅值 30 mA，对应最大电阻 175 Ω。最大电流幅值 85 mA，对应最小电阻约 61.8 Ω，原书写 61.7 Ω。阻值过大，幅值不到 30 mA；阻值过小，幅值超过 85 mA。以带符号的读数表述时，前者超出 −30 mA 的上限，后者低于 −85 mA 的下限。</p>
+<h3 id="ios-troubleshooting-and-key-points">IOS · Troubleshooting and Key Points</h3>
+<p>开 Datalog，和标准件比较，区分 Pass、电流幅值过大、电流幅值过小。IOS 一般排在 Functional 和 VOL/VOH 后面。正常负载下能驱动并不证实短路条件下也达标，且仍需确认预置正确。</p>
+<p>原书将 Pin 2 的上限 Fail 归因于电流幅值太小、可能是输出路径电阻过高。也要考虑 Fixture 的串联电阻，可用电阻验证系统。Pin 4 低于有符号下限，表明电流幅值过大。Pin 5 读数接近零，应查输出是否仍为 Logic 0。在 DUT 与 PMU 同为 0 V 时，几乎没有被测电流。该项用 FVMI，通常有双端 Limits，按规格逐 Output 执行。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch05-opens-and-shorts.html">上一章</a><a href="ch07-functional-parameters.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 6 章。</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch07-functional-parameters.html">第 7 章正文</a></nav>
+  <header>
+    <p class="eyebrow">第 7 章 · Verifying Functional Parameters</p>
+    <h1>练习与答案</h1>
+    <p>完成题目后，展开对应的答案。</p>
+  </header>
+<h2>章末 Review</h2><p class="source">原书 7-55 至 7-57 · 答案 PDF 264–266</p><ol class="review"><li><p>VDD 为 5.0 V ±10%，VDDMIN 是多少？</p><details><summary>查看第 1 题答案</summary><p>4.5 V。</p></details></li>
+<li><p>VDD 为 5.0 V ±5%，Functional Test 应用哪组电源电压？</p><ol type="a"><li>5.00 V</li><li>4.75 V 和 5.52 V</li><li>4.50 V 和 5.50 V</li><li>4.57 V 和 5.25 V</li><li>以上皆非</li></ol><details><summary>查看第 2 题答案</summary><p>e。正确值为 4.75 V 和 5.25 V。</p></details></li>
+<li><p>AC Output Load 用于模拟输出连接到一个或多个器件输入时遇到的负载。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 3 题答案</summary><p>a。AC Timing 需在规定负载下测。</p></details></li>
+<li><p>用何种方法验证 VIL/VIH？</p><ol type="a"><li>DC Test</li><li>Functional Test</li><li>AC Timing Test</li><li>以上皆非</li></ol><details><summary>查看第 4 题答案</summary><p>b。按规定输入电平运行 Pattern，并由输出比较确认逻辑解释正确。</p></details></li>
+<li><p>验证 VIL/VIH 时如果失败，Datalog 报的是哪类 Pin？</p><ol type="a"><li>Input Pin</li><li>Output Pin</li><li>Power Pin</li><li>以上皆非</li></ol><details><summary>查看第 5 题答案</summary><p>b。Comparator 在输出端看到错误。</p></details></li>
+<li><p>VIH 设 2.0 V 而测试失败，哪项排错调整可使它通过？</p><ol type="a"><li>VIH 降低 0.4 V</li><li>VIH 提高到 VDD</li><li>VDD 升高 0.4 V</li><li>以上皆非</li></ol><details><summary>查看第 6 题答案</summary><p>b。暂时提高 VIH 到 VDD，借此判断输入电平裕量。</p></details></li>
+<li><p>指定 VOL/VOH Comparator 和 IOL/IOH 负载，功能测试通过，就证明本次测试的四项参数满足规格。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 7 题答案</summary><p>a。前提是电源、负载、Strobe 和其他规定条件正确。</p></details></li>
+<li><p>功能化 VOL/VOH 失败时，可以增大周期、降低测试频率再跑来排错。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 8 题答案</summary><p>a。放慢可区分电平不达标与未完成转换。</p></details></li>
+<li><p>Functional Z-State Test 用负载提供中间电平。下列哪一个适用于原书例子？</p><ol type="a"><li>5.0 V</li><li>2.0 V</li><li>3.0 V</li><li>0.4 V</li><li>以上皆可</li></ol><details><summary>查看第 9 题答案</summary><p>b。2.0 V 位于 VOL 与 VOH 的比较窗内。</p></details></li>
+<li><p>Gross Functional Test 的目的是什么？</p><details><summary>查看第 10 题答案</summary><p>在宽松条件下确认器件基本功能正常，验证后续会用到的 Pattern。</p></details></li>
+<li><p>Equation-based Timing 有什么好处？</p><details><summary>查看第 11 题答案</summary><p>改变一个变量即可联动一组 Timing，同时保留边沿关系，便于调试、速度档和不同测试模式。</p></details></li>
+<li><p>Open Drain 输出不能做什么？选最完整的答案。</p><ol type="a"><li>驱动 Logic 0</li><li>驱动 Logic 1</li><li>Source Current</li><li>b 和 c</li></ol><details><summary>查看第 12 题答案</summary><p>d。不能驱动 Logic 1，也不能主动 Source 电流。</p></details></li>
+<li><p>“输入控制信号采用 RO”里的 RO 是什么意思？</p><details><summary>查看第 13 题答案</summary><p>Return to One。Vector 为 0 时波形从高拉低再回到高，Vector 为 1 时保持高。答案页的 RQ 是排印笔误。</p></details></li>
+<li><p>哪个 Format 可在同一次执行中保证同时验证 Setup 和 Hold？</p><details><summary>查看第 14 题答案</summary><p>SBC（Surround by Complement），也称 XOR Format。</p></details></li>
+<li><p>数据仅在 T0 变化时采用的是哪种 Format？</p><ol type="a"><li>DNRZ</li><li>RZ</li><li>RO</li><li>以上皆非</li></ol><details><summary>查看第 15 题答案</summary><p>d。它是 NRZ。</p></details></li>
+<li><p>SBC/XOR 中，若 Vector 数据为 Logic 0，画出波形。</p><details><summary>查看第 16 题答案</summary><p>高 → 低 → 高。低电平是两条编程边沿之间的有效数据段。</p></details></li>
+<li><p>哪种 Format 控制 Driver FET Switch，在 High Z 与 Drive 间切换？</p><details><summary>查看第 17 题答案</summary><p>ZD/DZ，即 Impedance-to-Drive 或 Drive-to-Impedance。</p></details></li>
+<li><p>已知工作频率，怎样求 Test Cycle Time？</p><details><summary>查看第 18 题答案</summary><p>T = 1 / f。例，10 MHz 对应 100 ns。</p></details></li>
+<li><p>Functional Opens and Shorts 相比 DC Opens and Shorts 的优势是什么？</p><details><summary>查看第 19 题答案</summary><p>速度更快，降低量产测试时间和成本。</p></details></li>
+<li><p>Functional Opens and Shorts 中由什么资源施加电流？</p><ol type="a"><li>PMU</li><li>Programmable Dynamic Load</li><li>只施加电压</li><li>以上皆非</li></ol><details><summary>查看第 20 题答案</summary><p>b。由 Programmable Dynamic Load 施加。</p></details></li>
+<li><p>Functional Opens and Shorts 通过 Pin Electronics 的 Comparator 检测开路和短路。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 21 题答案</summary><p>a。Comparator 依据中间电压窗口判定。</p></details></li>
+</ol>
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch07-functional-parameters.html">第 7 章正文</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 第 7 章及书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 16 章 · Principles of Scan Testing</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a></nav>
+  <header><p class="eyebrow">第 16 章 · IC Monk F16</p><h1>Principles of Scan Testing</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">What is Scan Testing?</a><a href="#section-3">LSSD Technique</a><a href="#section-4">Scan Test Equipment</a></nav>
+<p class="source">Advanced Topic · 作者 Vernon Rubright · 原书 16-1 · PDF 第 246 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明以下内容。</p>
+<ul>
+<li>Scan Testing 的目的。</li>
+<li>Scan Testing 的优势。</li>
+<li>哪些器件能从 Scan Testing 受益。</li>
+<li>Scan Test Circuitry。</li>
+<li>Scan Testing 所需的设备。</li>
+</ul>
+<h2 id="section-2">What is Scan Testing?</h2>
+<p>对某些器件，Scan Testing 能缩短测试开发时间和测试执行时间。它依赖在器件内部加入专用测试电路，这种做法称为 Scan Design。Scan Design 是一种结构化的设计方法，可以显著降低生成 Functional Test 的复杂度。它把电路拆开来分别验证。图 16-1 用时钟驱动的 Synchronous Logic Circuit 的通用模型说明这一点。</p>
+<p class="source">原书 16-2 · PDF 第 247 页</p>
+<figure><img src="assets/figures/ch16-fig-01.svg" alt="Primary Inputs 和 M1 到 Mn 的反馈进入 Combinational Logic，后者产生 Primary Outputs 和各 Memory Element 的下一状态。"><figcaption>图 16-1 · Synchronous Logic Circuit。状态反馈使测试生成变得困难。</figcaption></figure>
+<p>模型中的主要部分是 Combinational Logic，以及由 System Clock 控制的一组 Memory Element M1、M2、…、Mn。Combinational Logic 的输入包括来自器件外部的 Primary Inputs，以及由 Memory Element 反馈回来的 Secondary-state Variables。因此，器件的 Primary Outputs 由当前外部输入和 Memory Element 当前所保存的状态共同决定。</p>
+<p>Memory Element 的下一状态同样取决于 Primary Inputs 和它们当前记录的状态。测试生成困难，正是因为下一状态依赖当前状态。测试设备只能直接控制器件的 Primary Inputs，也只能直接观察 Primary Outputs。两部分互相依赖，既不能分别直接控制，也不能分别直接观察，因此很难确定应先测哪一部分。</p>
+<p>Scan Design 通过降低这种电路的测试复杂度来解决问题。它提供以下能力。</p>
+<ol>
+<li>将全部 Memory Element 与其余电路隔离后单独测试。</li>
+<li>使 Secondary-state Variables 的下一状态可设为任意值，与当前状态无关。</li>
+<li>直接观察从 Combinational Logic 送往 Memory Element 的输出。</li>
+</ol>
+<p class="source">原书 16-3 · PDF 第 248 页</p>
+<p>如图 16-2，在各 Memory Element 之间建立 Scan Path，就能实现上述设计。实际做法是在每个 Memory Element 前放一个二选一 Multiplexer，由共用的 Scan Select 控制。Scan Select 关闭时，Multiplexer 将 Combinational Logic 的输出连到 Memory Element 的输入，电路按 Normal Mode 运行。打开 Scan Select 时，各 Memory Element 重组为一条隔离的串入串出 Shift Register。</p>
+<figure><img src="assets/figures/ch16-fig-02.svg" alt="Scan Select 控制各 Memory Element 前的 MUX，选择组合逻辑的下一状态，或选择来自 Scan Data In 和前一级 Q 的串行数据。"><figcaption>图 16-2 · 具备 Scan 功能的 Synchronous Logic Circuit。</figcaption></figure>
+<p>串行数据从 Scan Data In 输入，从 Scan Data Out 输出。在 Scan Mode 下，按顺序从 Scan Data In 输入所需状态，再用 System Clock 对 Shift Register 打时钟，就可以把各 Memory Element 预置为所需状态。测试策略如下。</p>
+<p class="source">原书 16-3 至 16-4 · PDF 第 248–249 页</p>
+<ol>
+<li>选择 Scan-path Mode，让 Memory Element 接成 Shift Register。利用 Scan Data In、Scan Data Out 和 System Clock 检查各个 Memory Element 的状态及工作是否正确。可使用以下测试。
+<ol>
+<li><strong>Flush Test</strong>。先把全部 Memory Element 初始化为 Logic 0，再用 Scan Path 的 System Clock 将一个 Logic 1 从 Scan Data In 一路移到 Scan Data Out。还可把背景改为全 Logic 1，将一个 Logic 0 移过整条链。这个序列用来确认每一级都能处于两种逻辑状态。</li>
+<li><strong>Shift Test</strong>。将 00110011… 移过整条 Shift Register。该序列让每个 Memory Element 经历当前状态与下一状态的全部组合。</li>
+</ol>
+</li>
+<li>为 Combinational Logic 确定一组测试。生成这些测试时假定可以完全控制所有输入，包括 Primary Inputs 和从 Memory Element 来的输入。也假定可以直接观察所有输出，包括 Primary Outputs 和送往 Memory Element 的输出。</li>
+<li>按以下方式实施每项测试。
+<ol>
+<li>选择 Scan-path Mode，把测试状态移入 Memory Element，同时给 Primary Inputs 施加相应的外部输入。</li>
+<li>切到 Normal Mode，用 Clock 将 Combinational Logic 的稳定输出响应捕获到 Memory Element。</li>
+<li>切回 Scan-path Mode，用 Clock 将 Memory Element 中的内容移出。将移出的值和在 Primary Outputs 上直接观察的值分别与期望响应比较。</li>
+</ol>
+</li>
+</ol>
+<p>这就是 Scan Design 把复杂测试拆开的方式。Scan Path 让电路各主要部分可按步骤分别验证。Memory Element 可以用第 1 步的标准方法测试。因而测试生成的主要任务是为 Combinational Logic 生成测试。这方面已有广泛研究，可使用各种 Logic Simulator 或 Fault Simulator。</p>
+<h2 id="section-3">LSSD Technique</h2>
+<p>已有多种实现 Scan 的电路设计技术，其中 IBM 开发的 Level Sensitive Scan Design（LSSD）受到较多关注。LSSD 旨在降低电路运行对 Rise Time、Fall Time 等 Clock Edge AC 参数的依赖。这些参数在设计阶段较难仿真，在制造环境中也不易监控。</p>
+<p>这项技术提供两路可直接控制的时钟。一路控制 Memory Element 接受数据，另一路控制它们的输出。直接控制两路 Clock 的时序，可以避免 Primary Inputs 或 Secondary Inputs 在 Combinational Logic 中传播时可能引起的 Race。</p>
+<h2 id="section-4">Scan Test Equipment</h2>
+<p>VLSI 电路中可能有大量 Memory Element，因此 Scan-path Shift Register，也就是 Scan Chain，可能很长。常把 Memory Element 分成多条 Scan Chain，以简化并加快测试。</p>
+<p>Scan Pattern 用串行数据表示电路状态，达到数百万个 Vector 并不罕见。标准 Functional Test Pattern Memory 为高速并行的 Pin-wide 数据设计，用它存储 Scan 数据成本较高。</p>
+<p class="source">原书 16-5 · PDF 第 250 页</p>
+<p>面向 Scan Test 的 ATE 配有两类 Functional Test Pattern Memory。一类存放 Parallel（Pin-wide）数据，一类存放 Serial（Scan）数据。每个 Tester Channel 可以由程序指定使用 Parallel 或 Serial Pattern Memory。原书的 Serial Memory 一般为 2 bits 宽，分别对应串行输入和串行输出，而且可以由程序配置为不同的深宽比例。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch15-cmos-latch-up.html">上一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 16 章。</p>
+  </footer>
+</main>
+</body>
+</html>

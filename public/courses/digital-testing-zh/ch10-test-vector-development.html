@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10 章 · Test Vector Development</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch10-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 10 章 · IC Monk F10</p><h1>Test Vector Development</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Test Vectors</a><a href="#section-3">Example Vector File</a><a href="#section-4">Working with the Design Engineer</a><a href="#section-5">Creating Vectors by Hand</a><a href="#section-6">Tester Options (Memory Considerations)</a><a href="#section-7">Test Vector Examples</a><a href="#section-8">Simulation Data</a><a href="#section-9">Simulation for Test</a></nav>
+<p class="source">原书 10-1 · PDF 第 207 页</p>
+<h2 id="section-1">Objectives</h2>
+<ul>
+<li>生成 Test Vector 时需考虑的问题。</li>
+<li>常用的生成方法和工具。</li>
+<li>处理 Simulation Data。</li>
+</ul>
+<h2 id="section-2">Test Vectors</h2>
+<p>Test Vector 也称 Test Pattern 或 Truth Table，用输入与输出状态表示 DUT 应实现的逻辑功能。常用 0、1 表示输入，L、H、Z 表示输出期望状态，X 表示该 Pin 既不驱动也不比较。也可以采用其他字符，只要 Test System 能按每个字符执行相应的动作。</p>
+<p>Test Vector 序列存放在 Vector Memory 中，每行是一个 Test Cycle 的原始数据。取出的 Input Data 与 Timing、Signal Format 和电压设置组合，由 Pin Electronics 的 Driver 施加给 DUT。Pin Electronics Card 的 Comparator 在 Strobe 时检查 DUT 输出，与 Vector Memory 中记录的期望状态比较。这叫 Stored Response，因为期望响应预先保存在 Vector Memory 中。</p>
+<p>除 DUT 数据外，Test Vector 也可包含发给 Test System 的指令。例如可逐 Vector 改变 Timing 或 Signal Format。Input Driver 能逐 Cycle 接通或断开，Output Comparator 也能在指定 Cycle 打开或关闭比较。不少 Test System 还支持 Branch、Loop、Vector Repeat 和 Subroutine 等 Microcode。各机台的指令写法不一，Test Program 迁移到别的 Tester 品牌时，Vector Translator 也要处理这些差异。</p>
+<p>复杂器件的 Test Vector 通常从设计阶段的 Simulation Data 提取。需要按目标 Test System 的要求重排，有时还要进一步加工才能正确执行。单个 Test Vector 序列可包含数百万个 Cycle。Design Engineer、Test Engineer 或 Simulation Engineer 都可能负责生成 Vector 或仿真数据。做好这项工作需要充分理解 DUT 和 Test System。</p>
+<h2 id="section-3">Example Vector File</h2>
+<p>这个例子先定义 Pattern Name 与每个字符的含义，再使用三个 Time Set，分别叫 Reset、Write 和 Read。具体 Timing Value 由主 Test Program 关联到这些 Time Set，Vector File 中只选用相应的 Time Set。一些 Test System 支持 Time Set Name，另一些只能用数字索引。</p>
+<p class="source">原书 10-2 · PDF 第 208 页</p>
+<p>I/O 数据使用全部 Vector 字符，包括输入 0/1、输出 L/H、Three-state Output 的 Z，以及代表 Don’t Care 或 Mask 的 X。Microcode 负责附加控制。Normal 表示运行一个 Cycle，Repeat 25 表示将该 Vector 执行 25 个 Cycle，Halt 表示终止序列。Microcode 增强了 Pattern 的控制能力，具体语法属于目标 Tester 的编程语言。</p>
+<div class="table-scroll" role="region" aria-label="ST_TURBO 向量字符定义" tabindex="0">
+<table><caption>ST_TURBO · Character Definition</caption><thead><tr><th>字符</th><th>状态</th><th>Driver</th><th>Comparator</th><th>动作</th></tr></thead>
+<tbody><tr><td>0</td><td>Logic 0</td><td>On</td><td>Off</td><td>Input</td></tr><tr><td>1</td><td>Logic 1</td><td>On</td><td>Off</td><td>Input</td></tr><tr><td>L</td><td>Logic 0</td><td>Off</td><td>On</td><td>Output</td></tr><tr><td>H</td><td>Logic 1</td><td>Off</td><td>On</td><td>Output</td></tr><tr><td>Z</td><td>Float</td><td>Off</td><td>On</td><td>Output</td></tr><tr><td>X</td><td>Don’t Care</td><td>Off</td><td>Off</td><td>Ignore</td></tr></tbody></table>
+<table><caption>ST_TURBO · Vector File</caption><thead><tr><th>Memory Location</th><th>Input Signals</th><th>Output Signals</th><th>I/O Signals</th><th>Time Set</th><th>Microcode</th></tr></thead>
+<tbody>
+<tr><td>0 · Start_loc</td><td>11010</td><td>XXXXX</td><td>XXXXX</td><td>Reset</td><td>Normal</td></tr>
+<tr><td>1</td><td>01010</td><td>XXXXX</td><td>ZZZZZ</td><td>Reset</td><td>Repeat 25</td></tr>
+<tr><td>2</td><td>11010</td><td>HHXXL</td><td>01010</td><td>Write</td><td>Normal</td></tr>
+<tr><td>3</td><td>01111</td><td>LHLLL</td><td>LHLHL</td><td>Read</td><td>Normal</td></tr>
+<tr><td>4</td><td>11000</td><td>LHHHL</td><td>10101</td><td>Write</td><td>Normal</td></tr>
+<tr><td>5</td><td>01101</td><td>HLLLH</td><td>HLHLH</td><td>Read</td><td>Normal</td></tr>
+<tr><td>6</td><td>11000</td><td>LHHXX</td><td>11111</td><td>Write</td><td>Normal</td></tr>
+<tr><td>7 · Stop_loc</td><td>11111</td><td>HLXXL</td><td>HHHHH</td><td>Read</td><td>Halt</td></tr>
+</tbody></table>
+</div>
+<h2 id="section-4">Working with the Design Engineer</h2>
+<p>设计人员最了解器件功能，也常常负责生成 Vector。Test Engineer 应尽早和设计人员讨论测试细节，复核 Timing 和电压条件，并详细确定 Test Vector 的生成方式。可以把本章的 Simulation for Test 指南提供给设计人员，同时说明目标 Test System 可用的资源及其限制。</p>
+<h2 id="section-5">Creating Vectors by Hand</h2>
+<p>多数器件设计所需的 Vector 数量超出逐行编写能承受的规模。若必须手工生成，应尽量自动化，例如用 Macro，或编写 C 或 Pascal 程序。可以先按器件功能分组，再为每个功能编写独立的例程，例如 Write/Read Bus、Reset、Read/Write Port 和 Send/Receive Data。</p>
+<p class="source">原书 10-3 · PDF 第 209 页</p>
+<h2 id="section-6">Tester Options (Memory Considerations)</h2>
+<p>Test Pattern 从 Test System 内的高速 Vector Memory 执行。Vector Memory 的容量决定需要重新装载前可以执行多少向量。原书举例，一些机台的 Memory Depth 是 4096，另一些机台的 Vector Memory 容量达到 1 MB 甚至更大。测试途中重新装载会消耗机台时间。有大量 Test Vector 的器件，可能不适合在 Vector Memory 很小的系统上测试。</p>
+<h2 id="section-7">Test Vector Examples</h2>
+<figure id="its9000"><figcaption>图 10-1 · Schlumberger ITS 9000 Test Vectors</figcaption><pre class="listing"><code>#pattern chkbrd, "chkbrd.e9k"
+PINDEF_TABLE = 256x4_pins;
+TIMING "ram_timings";
+chk_st;
+; 地址  DATA IN  DATA OUT  CS1/ CS2 WE/ OE/
+; Write Checkerboard
+INC write { 00 5 x 0 1 0 1 }
+INC write { 01 A x 0 1 0 1 }
+INC write { 02 5 x 0 1 0 1 }
+INC write { 03 A x 0 1 0 1 }
+INC write { 04 5 x 0 1 0 1 }
+INC write { 05 A x 0 1 0 1 }
+INC write { 06 5 x 0 1 0 1 }
+INC write { 07 A x 0 1 0 1 }
+INC write { 08 5 x 0 1 0 1 }
+INC write { 09 A x 0 1 0 1 }
+INC write { 0A 5 x 0 1 0 1 }
+INC write { 0B A x 0 1 0 1 }
+INC write { FF A x 0 1 0 1 }
+; Read Checkerboard
+INC read  { 00 F 5 0 1 1 0 }
+INC read  { 01 F A 0 1 1 0 }
+INC read  { 02 F 5 0 1 1 0 }
+INC read  { 03 F A 0 1 1 0 }
+INC read  { 04 F 5 0 1 1 0 }
+INC read  { 05 F A 0 1 1 0 }
+INC read  { 06 F 5 0 1 1 0 }
+INC read  { 07 F A 0 1 1 0 }
+INC read  { 08 F 5 0 1 1 0 }
+INC read  { 09 F A 0 1 1 0 }
+INC read  { 0A F 5 0 1 1 0 }
+HALT read { FF F A 0 1 1 0 }</code></pre></figure>
+<p class="source">原书 10-4 · PDF 第 210 页</p>
+<p>图 10-1 是 Schlumberger ITS 9000 的 Vector File，展示了 256 × 4 SRAM 的 Checkerboard Pattern。第一列是 Address Bus 的 Hex 数据，地址从 0 增至 255。原书的示例本身删去了部分 Vector 语句。第二列是 DATA IN，也用 Hex 表示。交替写入 5₁₆ 和 A₁₆，便在 SRAM 内形成 Checkerboard。第三列是 DATA OUT，同样用 Hex 表示。Write Cycle 时该字段是 x，表示不比较输出。Read Cycle 时出现 5₁₆ 和 A₁₆，表示要对输出进行相应比较。</p>
+<p>第四、五列为 CS1/ 和 CS2，第六列为 WE/，最后一列为 OE/。read 和 write 用来选择 Time Set。write 包含把数据写入 SRAM 所需的 Timing 与 Format，read 包含读出数据所需的 Timing 与 Format。</p>
+<p class="source">原书 10-5 · PDF 第 211 页</p>
+<figure><figcaption>图 10-2 · LTX Trillium Delta Master Test Vectors</figcaption><pre class="listing"><code>PATTERN Trillium_Example;
+HEADER
+<p signal="" names="" map="" to="" channel="" order="">%Xin20M_pd, Xin32K_pd, %StopClockb_pd, ClkBypass_pd, PwrDownb_pd,
+Xout20M_pd, Xout32K_pd, %BAckb_pd, Runb_pd,
+Exceptionb_pd, SysOutb_pd, GCLK80_pd,
+%XEnb_pd, MemORdb_pd, MemOWrb_pd, %Wrb_pd, ALEb_pd;</p>
+<p format="" character="" definitions="">FORMAT 0/1 = DRON, NRZ,NORM, ,BOTH, ,PAT ;
+FORMAT Z/R = DRON, RZ,NORM, ,BOTH, ,PAT ;
+FORMAT C/S = DRON, SBC,NORM, ,BOTH, ,PAT ;
+FORMAT r/o = DRON, RO,NORM, ,BOTH, ,PAT ;
+FORMAT L/H = DROFF, , ,ACTIVE_EDGE,NORM,NORM,PAT ;
+FORMAT x/X = DROFF, , , ,BOTH, ,PAT ;
+FORMAT ?/# = DRON, NRZ,NORM, ,BOTH, ,PAT ;</p>
+<p XX="" SCPXX="" BRESGC="" XMM="" WA="" ii="" tlwoo="" AuxyCL="" Eee="" rL="" nn="" okruu="" cncsLK="" nmm="" bE="">{ 23 pBDtt kbeOK8 bOO _b }
+{ 02 Cyo23 b_pu80 <em>RW p</em> }</p>
+<p>DATA_PATTERN Trillium_Example, 0, 0;
+trill_start:
+0X XXX0X XXXXXX XXX zz * 0
+0X 11X0X XXXXXL XXX zz * 0 , rpt 3
+1X 11X1X XXXXXL XXX zz * 0
+0X 1100X HXXLLH XXX zz * 0
+1X 1101X HXXLLL XXX zz * 0
+0X 1100X HXXLLH XXX zz * 0
+1X 1101X HXXLLL XXX zz * 0
+0X 1100X HXXLLH XXX zz * 0
+1X 1101X HXXLLL XXX zz * 0
+0X 1110X HXXLLH XXX zz * 0
+1X 1111X HXXLLL XXX zz * 0
+0X 1110X HXXXHH XXX zz * 0
+0X 1110X HXXLLH XXX XX * 0
+1X 1111X HXXLLL XXX XX * 0
+0X 1110X HLLHHH XXX XX * 0
+0X 1110X HLLLLH XXX XX * 0
+tril_stop::
+1X 1111X HLLLLL HXH HH * 0
+end;</code></pre></figure></p>
+<p class="source">原书 10-6 · PDF 第 212 页</p>
+<p>图 10-2 是 LTX Trillium Delta Master 的简单 Test Pattern。Pattern 中每种字符的定义都列在文件的开头，其中也包括 RZ、SBC 等 Signal Format。</p>
+<figure><figcaption>图 10-3 · Schlumberger Sentry Series 20 Test Vectors</figcaption><pre class="listing"><code>SET MODULE 4095,SPM;
+REM DYNAMIC IDD/IPP TEST VECTORS;
+REM
+ACVCSCVHHH HVVVVAAVVV VVVGGHHHHC HHVVVVRHHH HMMAVVVGCC
+MOPOHOCCCC CIIIIGGNNP PDDNNSSSSO DREDRSOEEE E23GNPDNOO
+PRPROLLLLL LDDDDNNNNP PDDDDTTTTL IENIETWNNN NI NNPDDRR
+BN N 0KKKK K0123DD AAAAE RSDRSAEDDD DD D NN
+IE E 012 3 RRRRN E ERN012 3 EE
+AR R TTTT T TT RR
+SB T 0123 B B BT
+L L RR
+;
+LSET DA* 1000001111 1000000000 0000011111 1101111000 0000000000;
+LSET MA* 0000000000 0000000000 0000000000 0000000000 0000000000;
+ENABLE DA,MA;
+SET FC 25 1000001111 1000000000 0000000001 1001001000 0000000000;
+SET F 1000001111 1000000000 0000000001 1101101000 0000000000;
+SET FC 5 1000001111 1000000000 0000000001 1001001000 0000000000;
+SET F 1000001111 1101000000 0000000001 1101101000 0000000000;
+SET F 1000001111 1101000000 0000011111 1111111111 1000000000;
+SET FC 158 1000001111 1101000000 0000000001 1101101000 0000000000;
+SET F 1000001111 1101000000 0000000001 1101101111 1000000000;
+SET FC 351 1000001111 1101000000 0000000001 1101101000 0000000000;
+SET F 1000001111 1101000000 0000000001 1111101000 0000000000
+LCALL CONTINSUB;
+SET F 1000001111 1000000000 0000000001 1001001000 0000000000;
+LSUBR CONTINSUB CONTIN;
+ENABLE DA,MA;
+SET F 1000001111 1101000000 0000011111 1111111111 1000000000;
+SET FC 158 1000001111 1101000000 0000000001 1101101000 0000000000;
+SET F 1000001111 1101000000 0000000001 1101101111 1000000000;
+SET FC 351 1000001111 1101000000 0000000001 1101101000 0000000000;
+SET F 1000001111 1101000000 0000000001 1111101000 0000000000;
+SET F 1000001111 1000000000 0000000001 1001001000 0000000000
+LEND;
+END;</code></pre></figure>
+<p>图 10-3 是 Schlumberger Sentry Series 20 Test System 的 Test Pattern。向量字符都写成 0 或 1，阅读时需要额外查看 <code>SET D</code> 和 <code>SET M</code> 定义，才能区分输入驱动与输出比较状态。清单中的 <code>LSUBR CONTINSUB CONTIN;</code> 定义一个 Continuous Subroutine，用于 Dynamic IDD 测试。正文把例程名排作 <code>CONTTNSUB</code>，此处按图中清单保留 <code>CONTINSUB</code>。</p>
+<p class="source">原书 10-7 · PDF 第 213 页</p>
+<h2 id="section-8">Simulation Data</h2>
+<p>对器件建模并执行仿真后，可以把结果保存为表格式文本，再转换成 Test Data。仿真文件包含全部输入、输出状态，通常每行也有一个 Timestamp。</p>
+<div class="table-scroll" role="region" aria-label="Print on Strobe · Cycle-based Simulation Capture" tabindex="0"><table><caption>图 10-4 · Print on Strobe · Cycle-based Simulation Capture（Cycle Time = 5000 Units）</caption><thead><tr><th scope="col">Time</th><th scope="col">VA[23:16] [15:8] [7:1]</th><th scope="col">BVDD[15:8] [7:0]</th><th scope="col">原书右侧单线状态（按列）</th></tr></thead><tbody><tr><th scope="row">4500</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUUUUU UUUUUUUU</code></td><td><code>X X X X X U U</code></td></tr><tr><th scope="row">9500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">14500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">19500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">24500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">29500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">34500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">39500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">44500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">49500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">54500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">59500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">64500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 0 1 1 1 H L</code></td></tr><tr><th scope="row">69500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">74500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 0 1 1 1 H L</code></td></tr><tr><th scope="row">79500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">84500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">89500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">94500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">99500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr></tbody></table></div>
+<p>捕获 Simulation Data 有两种方法。Print on Strobe（Cycle-based Capture）在每个 Test Cycle 的一个指定时刻记录全部输入和输出。这样一行数据对应一个 Cycle。由于每周期只记录一次，未出现在采样点的周期内跃迁会丢失。如果所有信号都使用 NRZ，并且只在 Cycle 开头改变，则不会丢失这些信号的状态。见图 10-4。</p>
+<p class="source">原书 10-8 · PDF 第 214 页</p>
+<div class="table-scroll" role="region" aria-label="Print on Change · Event-based Simulation Capture" tabindex="0"><table><caption>图 10-5 · Print on Change · Event-based Simulation Capture（Cycle Time = 5000 Units）</caption><thead><tr><th scope="col">Time</th><th scope="col">VA[23:16] [15:8] [7:1]</th><th scope="col">BVDD[15:8] [7:0]</th><th scope="col">原书右侧单线状态（按列）</th></tr></thead><tbody><tr><th scope="row">0</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUUUUU UUUUUUUU</code></td><td><code>X X X X X U U</code></td></tr><tr><th scope="row">5000</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUUUUU UUUUUUUU</code></td><td><code>1 X X X X 0 U U</code></td></tr><tr><th scope="row">5272</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUUUUU UUUUUUUU</code></td><td><code>1 X X X X 0 X U</code></td></tr><tr><th scope="row">5373</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUUUUU UUUUUUUU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5444</th><td><code>11111111 11111111 1111111</code></td><td><code>UUUUXXUX UUUUUUUU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5445</th><td><code>11111111 11111111 1111111</code></td><td><code>XXUUXXXX UUUUUUUU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5446</th><td><code>11111111 11111111 1111111</code></td><td><code>XXXXXXXX UUUUUUUU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5448</th><td><code>11111111 11111111 1111111</code></td><td><code>XXXXXXXX XXXUUUUU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5454</th><td><code>11111111 11111111 1111111</code></td><td><code>XXXXXXXX XXXXXXXU</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5455</th><td><code>11111111 11111111 1111111</code></td><td><code>XXXXXXXX XXXXXXXX</code></td><td><code>1 X X X X 0 H U</code></td></tr><tr><th scope="row">5500</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H U</code></td></tr><tr><th scope="row">5597</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H X</code></td></tr><tr><th scope="row">5715</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">10000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">15000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">20000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">25000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 0 H H</code></td></tr><tr><th scope="row">30000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 0 H H</code></td></tr><tr><th scope="row">35000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">40000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">45000</th><td><code>11111111 11111111 1111111</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">50000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 1 1 1 1 H H</code></td></tr><tr><th scope="row">55000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 1 1 1 1 H H</code></td></tr><tr><th scope="row">55500</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H H</code></td></tr><tr><th scope="row">55636</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H Z</code></td></tr><tr><th scope="row">55878</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">60000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 0 1 1 1 H L</code></td></tr><tr><th scope="row">65000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">70000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 0 1 1 1 H L</code></td></tr><tr><th scope="row">75000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>1 0 1 1 1 H L</code></td></tr><tr><th scope="row">80000</th><td><code>00000000 00000000 0000000</code></td><td><code>ZZZZZZZZ ZZZZZZZZ</code></td><td><code>0 0 1 1 1 H L</code></td></tr></tbody></table></div>
+<p>Print on Change（Event-based Capture）在任一信号变化时记录一行，因此同一个 Test Cycle 可能对应多行 Simulation Data。这种方法保留了所有仿真信号活动的信息，也可能产生很大的仿真文件。见图 10-5。</p>
+<p>使用及转换 Simulation Data 时，还有许多需要考虑的问题。后面的 Simulation for Test 指南给出了相关建议。</p>
+<p class="source">原书 10-9 至 10-10 · PDF 第 215–216 页</p>
+<h2 id="section-9">Simulation for Test</h2>
+<p>原书注明本节可复制和分发。Test Pattern 经常从 Logic Simulation 的输出转换成目标 Test System 所需的格式。以下指南供运行仿真并准备将结果转换为 Test Vector 的工程师使用。</p>
+<h3 id="simulation-guidelines">Simulation Guidelines</h3>
+<ol>
+<li>仿真从完整初始化开始，避免依赖器件未经控制的 Power-up State。生成的 Test Vector 要能重复执行并得到一致结果。每个 Simulation File 应独立，在 DUT 上运行时无须先执行其他文件。</li>
+<li>尽可能使用正常应用本来就能使用的功能，例如 Reset，来初始化 Device Model。若内部 Flip-Flop 无法 Reset 或初始化，仿真输出可能看起来正确，器件在应用中也可能工作，但每次测试时上电状态可能不同，使 Test Pattern 间歇失败。</li>
+<li>避免直接将内部或外部节点 Force 到某个预定状态。通过 Pattern Initialization 建立节点状态。</li>
+<li>即使若干输出状态已知，也等 DUT 完成初始化后再开始输出比较。</li>
+<li>建议所有外部信号采用 Print on Change Mode，保留全部跃迁，便于后处理。</li>
+<li>记录用于识别 Input/Output 或 Three-state Signal 当前角色的信号，例如 Three-state Buffer 的内部 Enable。用该信号明确何时由 Test System 驱动、比较或忽略。</li>
+<li>仿真与测试采用相同的频率和 Timing。在器件的 Test Frequency 下分别仿真 Best Case 和 Worst Case，对比结果，避免输出数据跨到错误的 Cycle。</li>
+<li>器件需要多路 Clock 时，尽量采用相同频率或整数倍关系。机台可能可以同时提供 4 MHz 与 8 MHz，却不能按要求同时提供 4 MHz 与 7 MHz。</li>
+<li>仿真可以异步运行，许多 Digital Test System 则按同步 Cycle 工作。后处理必须切分波形，因此仿真刺激宜按 Cycle 组织。</li>
+<li>尽可能避免运行中频繁切换 Time Set，并以 DUT 的输入 Clock 作为输入信号的 Timing Reference。</li>
+<li>用 HEX 导出前，先确认转换工具能否处理。有些软件不支持 HEX，需要先将数据转成 Binary。</li>
+<li>若需要 AC Parametric Characterization 验证设计规格，应按 AC Electrical Specification 组织仿真 Timing。例如测 Setup Time 时，被测信号与参考信号的跃迁应发生在同一 Cycle。</li>
+<li>为 DC 参数准备专用 Pattern。例如测 Dynamic IDD，可先用一段 Pattern 将器件带到规定状态，再持续运行相应 Pattern，并同时测量 IDD。其他 DC Pattern 包括：
+<ul>
+<li>VOL/VOH：让所有输出都能到达 Logic 0 和 Logic 1。可静态或动态执行。</li>
+<li>VIL/VIH：让所有输入都经历高、低两种电平。</li>
+<li>Static/Dynamic IDD：按要求预置器件。</li>
+<li>Functional 或 Parametric Tri-state：使全部 Bi-directional 和 Three-state Output 都能进入 High Z。</li>
+</ul>
+</li>
+<li>提供代表仿真实际输入和输出 Timing 的 Timing Diagram。</li>
+<li>如果怀疑仿真中的某一部分有问题，要告诉 Test Engineer。这样可能省去许多排错时间。</li>
+</ol>
+<p>尽可能在生成仿真之前和 Test Engineer 会面。若仿真已经完成，也应和 Test Engineer 讨论已有数据。记录 Simulation File 中每个字符的含义。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch09-device-characterization.html">上一章</a><a href="ch11-test-program-development.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 10 章。</p>
+  </footer>
+</main>
+</body>
+</html>

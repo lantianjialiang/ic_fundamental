@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a></nav>
+  <header>
+    <p class="eyebrow">数字半导体测试基础</p>
+    <h1>Glossary</h1>
+    <p>保留英文词条及缩写，按原书词条顺序查阅中文释义。</p>
+  </header>
+<h2 id="ad">A–D</h2>
+<ul>
+<li><strong>AC Testing</strong>。编程 Edge Placement、Signal Format 和规定负载，执行 Functional Pattern 以验证 Timing。</li>
+<li><strong>Assembly Verification</strong>。检查器件经封装装配后仍正确工作，项目可取自 Package Test。</li>
+<li><strong>Bi-directional Pin</strong>。可作输入、输出，也可切至 High Z。</li>
+<li><strong>Binning</strong>。把 DUT 的结果归入 Hard Bin 或 Soft Bin。</li>
+<li><strong>Clamps</strong>。限制仪器持续施加的电压或电流，保护 DUT 和测试硬件。</li>
+<li><strong>Comparators</strong>。Pin Electronics 中用于判断 DUT 输出电平的比较电路。</li>
+<li><strong>DC Testing</strong>。量测电压或电流并按读数判定，通常用 PMU。</li>
+<li><strong>Device Characterization</strong>。寻找器件可工作的极端条件与实际边界。</li>
+<li><strong>Device Specification</strong>。描述器件功能、供电、输入输出电平、电流与 Timing 的规格。</li>
+<li><strong>DPS</strong>。Device Power Supply，为 DUT 供电。原书 Glossary 的 DCC 由正文用法可知应为 VCC。</li>
+<li><strong>Drivers</strong>。提供 DUT 输入 Logic 0/1 的 Pin Electronics 电路。</li>
+<li><strong>DUT</strong>。Device Under Test，也可称 UUT。</li>
+<li><strong>Dynamic</strong>。DUT 持续切换逻辑状态，常由 Functional Vector 活动驱动。</li>
+<li><strong>Dynamic Loads</strong>。可为输出提供正、负测试电流的 Programmable Current Load。</li>
+</ul>
+<h2 id="fi">F–I</h2>
+<ul>
+<li><strong>Failure Analysis</strong>。分析器件出现失效的原因。</li>
+<li><strong>FDATA</strong>。已结合 Timing 和 Signal Format 的格式化 Vector Data。</li>
+<li><strong>Force Line</strong>。Four-wire 中承载测试电流的两条线路。另两条为 Sense。</li>
+<li><strong>Forcing</strong>。向 DUT 施加指定电压或电流。</li>
+<li><strong>Functional Testing</strong>。向 DUT 施加逻辑刺激，通过 Comparator 核对输出响应。</li>
+<li><strong>Gross Testing</strong>。用放宽的 Timing 或电平验证基本功能或粗略筛选异常。</li>
+<li><strong>Ground</strong>。电路或 ATE 的基准节点，通常对应 VSS。</li>
+<li><strong>Hot Switching</strong>。触点有明显电流或压差时切换 Relay，可能损坏触点。</li>
+<li><strong>ICC</strong>。本书常用于 TTL 的供电电流符号。</li>
+<li><strong>IDD</strong>。本书常用于 MOS 的供电电流符号。</li>
+<li><strong>IDDQ</strong>。对不同静态内部状态量测静态电源电流，以扩充检测覆盖。</li>
+<li><strong>IIH</strong>。在输入施加高电平时的输入漏电流参数。</li>
+<li><strong>IIL</strong>。在输入施加低电平时的输入漏电流参数。</li>
+<li><strong>Incoming Inspection</strong>。客户在投入使用前对来料进行检验。</li>
+<li><strong>Input Pin</strong>。从外部接收信号并形成内部逻辑状态的 Pin。</li>
+<li><strong>I/O Conflicts</strong>。ATE 与 DUT 同时驱动同一线产生的 Bus Contention。</li>
+<li><strong>IOH</strong>。输出为高时指定的 Source Current，须在该负载下满足 VOH。</li>
+<li><strong>IOL</strong>。输出为低时指定的 Sink Current，须在该负载下满足 VOL。</li>
+<li><strong>I/O Switching</strong>。双向 Pin 在输入、输出或非驱动间切换。</li>
+<li><strong>IOZH / IOZL</strong>。输出为 High Z 时，在所规定的高／低外加电平下测得的漏电流参数。</li>
+</ul>
+<h2 id="kp">K–P</h2>
+<ul>
+<li><strong>Kelvin Connection</strong>。在靠近 DUT 的位置汇合 Force Line 与 Sense Line，减少测量中线路压降的影响。</li>
+<li><strong>Latch-up</strong>。寄生导通通路形成且可保持的状态，表现为 CMOS 供电电流异常升高。</li>
+<li><strong>Margins</strong>。一个参数距失效点的可变动量。</li>
+<li><strong>Military Testing</strong>。原书指按适用军用要求，在温度范围内进行并留存严谨测试记录。</li>
+<li><strong>Negative Current</strong>。从 DUT 流向 Tester 的电流。</li>
+<li><strong>Noise Spike</strong>。短时间的电压或逻辑突变，也叫 Glitch。</li>
+<li><strong>Output Mask</strong>。在指定 Pin 或 Cycle 屏蔽输出比较。</li>
+<li><strong>Output Pin</strong>。由器件内部逻辑控制、可向外提供逻辑电平的 Pin。</li>
+<li><strong>Output Sampling</strong>。在 Strobe 确认 DUT 的输出是否超过或低于预设阈值。</li>
+<li><strong>Package Test</strong>。完成封装后的器件测试，也称 Final Test。</li>
+<li><strong>Pattern Memory</strong>。存放高速测试向量的存储器，也称 Vector Memory。</li>
+<li><strong>Pin Electronics</strong>。在 Test Head 内直接驱动或检测 DUT 的电路，也称 PE Card 或 I/O Card。</li>
+<li><strong>PMU</strong>。Precision 或 Parametric Measurement Unit，提供 FVMI 和 FIMV。</li>
+<li><strong>Power Pin</strong>。和电源或回流端相连的 Pin，包括 VDD、VCC、VSS 和 Ground。</li>
+<li><strong>Positive Current</strong>。从 Tester 流向 DUT 的电流。</li>
+<li><strong>Preconditioning</strong>。用 Vector 或资源设置使 DUT 进入预定的测试状态。</li>
+<li><strong>Pre/Post Burn-in</strong>。在 Burn-in 前后量测和比较，检查参数变化并筛除早期失效。</li>
+</ul>
+<h2 id="qt">Q–T</h2>
+<ul>
+<li><strong>QA Test</strong>。抽样检查前道测试或产品结果是否正确。</li>
+<li><strong>RVS</strong>。Reference Voltage Supply，给 Driver 与 Comparator 提供 VIL、VIH、VOL、VOH 的参考。</li>
+<li><strong>Sense Line</strong>。Four-wire 中量测远端电压的两条高阻采样线。</li>
+<li><strong>Shared Resource</strong>。必须在多个 Channel 间共享的有限硬件资源。</li>
+<li><strong>Signal Format</strong>。由 Driver 在周期内产生的波形规则，例如 NRZ、RZ。</li>
+<li><strong>Signal Pin</strong>。承担输入、输出或 High Z 的信号端，包括 Bi-directional Pin。</li>
+<li><strong>Sink</strong>。输出接收外部流入的电流，按本书约定是 Positive Current。</li>
+<li><strong>Source</strong>。输出向外提供电流，按本书约定是 Negative Current。</li>
+<li><strong>Static</strong>。在指定状态下保持不切换。</li>
+<li><strong>Test Cycle</strong>。执行一项 Vector 的时段。周期 T = 1 / f。</li>
+<li><strong>Test Patterns / Test Vectors</strong>。描述输入刺激和期望输出的一组状态，按顺序由 ATE 执行。</li>
+<li><strong>Test Philosophy</strong>。企业按覆盖、成本、产品要求和经验作出的测试方法选择。</li>
+<li><strong>Test Program</strong>。控制 ATE 施加条件、执行顺序、测量、判定和分档的程序。</li>
+<li><strong>Test System</strong>。ATE 及其测试仪器和机械接口资源。</li>
+<li><strong>Tester Channel</strong>。面向单个 DUT Pin 的驱动、比较、测量与 Timing 路径。</li>
+<li><strong>Tester Per Pin</strong>。每个 Channel 具有可分别配置的电平、时序或 PMU 等资源。</li>
+<li><strong>Three-state Output</strong>。可驱动高、低，或进入 High Z 的输出。</li>
+<li><strong>Truth Tables</strong>。逻辑状态与响应的对应表，教材有时也用来指 Vector Pattern。</li>
+</ul>
+<h2 id="uw">U–W</h2>
+<ul>
+<li><strong>UUT</strong>。Unit Under Test，在本书语境与 DUT 同义。</li>
+<li><strong>VCC / VDD</strong>。原书常分别用作 TTL 和 MOS 的供电电压符号。</li>
+<li><strong>VDDMAX / VDDMIN</strong>。保证正常工作的供电电压上限 / 下限。书末 Glossary 的两条英文定义互换，按第 4 章规格和计算校正。</li>
+<li><strong>Vector Memory</strong>。存放测试向量的高速存储器，也称 Pattern Memory。</li>
+<li><strong>VIH / VIL</strong>。分别是可保证识别为 1 的最小、可保证识别为 0 的最大输入电压。</li>
+<li><strong>VOH / VOL</strong>。在指定负载下，输出高电压的下限和输出低电压的上限。</li>
+<li><strong>VREF</strong>。Dynamic Load 的参考电压，用于确定 IOL 与 IOH 的切换点。</li>
+<li><strong>VSS</strong>。VDD 或 VCC 的回流路径所接的电源 Pin。</li>
+<li><strong>Wafer Test</strong>。封装前在晶圆上逐 Die 测试，也称 Wafer Sort。</li>
+</ul>
+
+  <footer>
+    <nav aria-label="继续阅读"><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 书末 Glossary。</p>
+  </footer>
+</main>
+</body>
+</html>

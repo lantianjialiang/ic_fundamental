@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 12 章 · Creating a Test Program</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch12-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 12 章 · IC Monk F12</p><h1>Creating a Test Program</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">从 Device Specification 制定 Test Plan</a><a href="#section-3">Designing the Test Hardware</a><a href="#section-4">Writing the Test Program</a><a href="#section-5">Load Board Test</a><a href="#section-6">Tester Diagnostics</a><a href="#section-7">Running the Program the First Time</a><a href="#section-8">Verifying the Functional Test Setup</a><a href="#section-9">A Brief Discussion on Test Vectors</a></nav>
+<p class="source">原书 12-1 · PDF 第 223 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明如何开始开发 Test Program、如何执行 Load Board Test 和 Hardware Diagnostics，以及如何调试新的 Test Program。</p>
+<h2 id="section-2">从 Device Specification 制定 Test Plan</h2>
+<p>着手写程序前，仔细读完整份 Device Specification。边读边列出每个独立测试及其确切条件。确认自己理解全部规格，特别是器件的 Timing。务必拿到最新资料；规格或 Pinout 临时变更，可能使之前作好的计划失效。条件允许时，向设计人员确认仍有疑问的地方。以下事项有助于准备。</p>
+<h3 id="take-notes">Take Notes!</h3>
+<p>阅读 Device Specification 时，把自己的想法、疑问和需要特别处理的事项记下来，用笔记本或文件夹整理已有资料。</p>
+<h3 id="power-and-ground">Power and Ground</h3>
+<p>核对 DUT 所需的电压和电流。高电流器件可能需要有专用电源层和接地层的测试硬件。需要较高 VDD 的 Pin 也可能需要与 Tester 的 Driver、Comparator 隔离。</p>
+<p>有些 Test System 有 Driven Ground 或 Buffered Ground，有些只有 Hard Ground，也有系统同时具备两种方式。应在计划初期确定所用的 Ground。若机台有 Sense Line 监控电源和地，必须正确布线，才能让 DUT 得到准确电压。还要考虑通过 Capacitor 或其他方式进行供电 Decoupling，降低 DUT 引起的电源噪声。</p>
+<h3 id="special-considerations">Special Considerations</h3>
+<p>读规格时，记下需要特殊处理的条件。例如 Open Drain Output 需要 Pull-up。高 IDD 器件可能需要额外的 VDD 或 Ground 路径。某些器件需要高电压信号进入专用测试模式，或用高电压编程 EEPROM。</p>
+<p class="source">原书 12-2 · PDF 第 224 页</p>
+<h3 id="notes-and-exceptions">Notes and Exceptions</h3>
+<p>参数可能附有例外或特别说明，要看具体细节。有的参数注明 Guaranteed by Design，无须单独测试；有的参数可能需要考虑 Fixture Noise，在测试时适当放宽。某些规格会明确允许放宽的幅度，也会给个别测试附加条件。</p>
+<h3 id="functional-test-timing">Functional Test Timing</h3>
+<p>先仔细检查 Test Specification 中的全部 Timing，再画出用于 Test Program 的 Timing Diagram。制定方案时考虑目标 Test System 的速度、精度和可用资源数量，并查阅 Tester Specification，理解机台的能力和限制。</p>
+<p>有时无法在一次执行中实现所有 Input Timing Edge、Signal Format 或全部 AC 测试。先为 Gross Functional Test 建立一套可运行的基础时序，随后逐步增加复杂度。</p>
+<p>先确定频率，即 Test Rate，以及 Clock 和 Control Signal 的位置。再找出 Clock 或 Control Signal 的有效边沿、在哪个时刻锁存输入、由哪个事件把输出送出。仔细核对输出的 Delay，让输出有足够时间在 Cycle 结束前传到 Pin。理解器件 Timing 是开发 Test Program 最关键的步骤之一，值得花足够的时间。</p>
+<p>如果 Vector 来自仿真，要检查仿真使用的 Timing。Test Program 必须再现该 Timing。仿真时序既应反映器件规格，也应能由目标 Test System 实现。</p>
+<h2 id="section-3">Designing the Test Hardware</h2>
+<p>如果进度允许，先设计和制作 Hand-test 硬件。当初期的器件与程序调试需要大改硬件时，尚未生产的 Probe Card 及接口硬件就无须跟着返工。</p>
+<p>尽量降低专用硬件的复杂度，减少外部元件和接线。生产使用会使硬件经受频繁操作，外部接线和部件会增加失效机会。应尽量利用 Tester 内置电路来完成所需测试。</p>
+<p>复核此前记录的器件特殊硬件要求。有特殊条件时，就在设计阶段解决具体问题。</p>
+<h2 id="section-4">Writing the Test Program</h2>
+<p>先录入器件 Pin 到 Tester Channel 的映射。每行记录器件 Pin、Signal Name、功能（Input、Output、I/O 或 Power）及对应 Tester Pin。</p>
+<p class="source">原书 12-3 · PDF 第 225 页</p>
+<p>定义每个 Pin 后，再按相近特性、Timing、电压或电流等建立 Pin Group。录入后检查一次，因为后续开发会反复使用这些定义。</p>
+<p>接下来编写 Opens and Shorts 和 Gross IDD Current Test，再写 Gross Functional Test。有了这些就可以开始调试。若时间允许，再加入 Input Leakage Test。</p>
+<h2 id="section-5">Load Board Test</h2>
+<p>开始测器件前先开发完整的 Load Board Test。测试范围包括所有 Pin 的 Leakage，VDD 和 Ground，以及所有外部 Relay、Resistor 等元件。Load Board Test 还须包括一项快速 Tester Diagnostics。见图 12-1。</p>
+<figure><img src="assets/figures/ch12-fig-01.svg" alt="依序验证 Tester、Load Board 电源和地、Leakage Relay、测试负载及外接硬件。"><figcaption>图 12-1 · Load Board Test Flow Diagram。</figcaption></figure>
+<p class="source">原书 12-4 · PDF 第 226 页</p>
+<h2 id="section-6">Tester Diagnostics</h2>
+<p>Load Board Test 中加入快速 Tester Diagnostics 很重要。一种基本方法是把 Input Reference Low 设为 0.8 V、Input Reference High 设为 2.0 V，再用 DC Measurement System 检查所有 Pin。</p>
+<p>还可对全部 Pin 做快速 Functional Test。将每个 Channel 的 Driver 与 Comparator 接在一起做 Self-test，就能较简单地验证通道工作是否正确。</p>
+<h2 id="section-7">Running the Program the First Time</h2>
+<h3 id="hardware-verification">Hardware Verification</h3>
+<p>测试硬件完成且 Load Board Test 已写好后，先验证硬件。确认完整的 Load Board Test 表现正确，且 Test System 通过 Hardware Diagnostics。等测试硬件和机台都正常后，再验证 DUT Test Program。</p>
+<h3 id="opens-and-shorts">Opens and Shorts</h3>
+<p>Load Board 和 Test System 通过验证后，开启 Datalogger，在空 Socket 下运行 Opens and Shorts。确认各被检 Pin 均符合开路的 Fail 表现。装入 DUT，再运行 Opens and Shorts，并在这项结束后立刻停住程序。查看 Datalog，确认读数与两端判限都留有余量。若需要调整判限，先确认调整依据。</p>
+<h3 id="gross-current-tests">Gross Current Tests</h3>
+<p>再运行程序，这次停在 Gross Current Test 完成处，并保存实测值。测量正供电 VDD 时，电流应为正。读数应符合器件预期。例如 IDD 规格为 5 mA，实测却是 48 mA，就存在待查问题。</p>
+<p>在这个阶段，Gross Current Test 的意义是提示是否存在明显问题。如果电流看起来不正确，先移除 DUT 再做一次。空 Socket 读数应为 0.0 mA。若仍有可观电流，应先找出并解决原因。</p>
+<h2 id="section-8">Verifying the Functional Test Setup</h2>
+<p>运行 DUT 的 Functional Test 之前，先让 Test Pattern 循环，用示波器查看每个 Tester Channel。检查 Timing、电压、VDD 和 Ground。每路信号都要看，条件允许时也观察 Output Strobe。若需要 Pull-up Resistor 或 Current Load，确认它们已正确接入并工作。</p>
+<h3 id="basic-functionality">Basic Functionality</h3>
+<p>现在可以运行 Gross Functional Test。打开 Functional Datalogger，启动测试，观察结果。若没有任何失败，仍需验证程序是否真的执行了预期比较。</p>
+<p class="source">原书 12-5 · PDF 第 227 页</p>
+<p>没有失败并不能证明测试做对了。取出 DUT，空 Socket 再跑一次，确认预期失败的项目都确实失败。若仍无失败，检查 Test Program，找出异常。</p>
+<p>第一次运行也可能就失败。仔细看 Datalog 中的线索。错误是否都属于同一类型，例如只有 Logic 1 或只有 Logic 0 出错？是否集中在某个 Bus？找出哪些 Pattern 段能正常运行，观察是否从起始处就失败。开头失败可能和 Vector Pattern 初始化或 Output Strobe 有关。若 Functional Test 有多个 Pattern，逐个运行以取得尽可能多的资料。将 Datalog 保存到磁盘或纸上，供离线分析。</p>
+<h3 id="leakage-tests">Leakage Tests</h3>
+<p>执行 Leakage Test，保存 Datalog 并核对读数。如果 Functional Test 和 Leakage Test 都失败，先调查 Leakage Test。解决 Leakage Failure 后，Functional Test 的表现也可能改善。</p>
+<h2 id="section-9">A Brief Discussion on Test Vectors</h2>
+<p>Vector Pattern、Timing 和 Signal Format 合在一起构成 Test Program 的核心。Design Engineer 常在器件 Functional Simulation 阶段生成 Pattern，再把它转换成 Test Program 能用的 Vector Format。如果采用这种方式且 Functional Test 失败，尽量多保存 Datalog 等资料，与 Design Engineer 一起检查失败。给对方原书第 10 章的 Simulation for Test 指南，说明 Test Program 的实际做法，并确认仿真和 Tester 使用的是同一套 Timing。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch11-test-program-development.html">上一章</a><a href="ch13-troubleshooting.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 12 章。</p>
+  </footer>
+</main>
+</body>
+</html>

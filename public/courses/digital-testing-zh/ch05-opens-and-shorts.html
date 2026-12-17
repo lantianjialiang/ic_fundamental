@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 5 章 · Opens and Shorts - PMU Method</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch05-review.html">练习与答案</a><a href="glossary.html">Glossary</a></nav>
+  <header>
+    <p class="eyebrow">第 5 章 · IC Monk F05</p>
+    <h1>Opens and Shorts - PMU Method</h1>
+  </header>
+  <nav class="contents" aria-label="本章目录">
+    <a href="#objectives">Objectives</a><a href="#purpose">测试目的</a><a href="#serial-static">Serial/Static Method</a><a href="#vdd-diode">VDD Diode</a><a href="#vss-diode">VSS Diode</a><a href="#datalog">Datalog</a><a href="#key-points">Key Points</a>
+  </nav>
+
+  <section id="objectives" data-source-page="5-1">
+    <h2>Objectives</h2>
+    <p>本章说明以下内容。</p>
+    <ul>
+      <li>为什么要做 Opens and Shorts 测试。</li>
+      <li>怎样用 Serial/Static 方法执行 DC Test。</li>
+      <li>这种测试方法有哪些优点和缺点。</li>
+    </ul>
+  </section>
+
+  <section id="purpose" data-source-page="5-1">
+    <h2>为什么要做 Opens and Shorts 测试？</h2>
+    <p>Opens and Shorts 测试也称 Continuity Test 或 Contact Test。它用于确认测试时 ATE 与 DUT 的每个 Signal Pin 都已建立电气接触，同时确认各 Signal Pin 与其他 Signal Pin、电源或 Ground 之间没有短路。</p>
+    <p>器件成本与每颗器件所需的测试时间直接相关。要降低平均测试时间，其中一个最有效的办法是尽早剔除不良器件。Opens and Shorts 测试能迅速查出 Pin 短路、Bond Wire 缺失、静电造成的 Pin 损伤以及制造缺陷等问题。</p>
+    <p>Opens and Shorts 测试也可以帮助发现测试系统本身的问题，例如 Wafer Test 的 Probe Card 或封装器件测试用的 Test Socket 接触不良。</p>
+  </section>
+
+  <section id="serial-static" data-source-page="5-1">
+    <h2>Opens and Shorts 的 Serial/Static Method</h2>
+    <p>Device Specification 或 Data Book Specification 通常没有给出 Opens and Shorts 的测试条件，但大多数常见器件可采用一组通用的典型值。本节给出这些值作为参考。</p>
+    <p>测试前，先将 DUT 的全部 Pin 接地，包括电源 Pin 和 Ground Pin。接下来，把 PMU 接到一个被测 Pin 上，施加电流，使其中一个保护二极管正向偏置，见图 5-1 和图 5-2。施加负电流会使连接到 Ground 的二极管正向导通，施加正电流则使连接到 VDD 的二极管正向导通。电流幅值取 100–500 µA 一般就足够。保护结构正向导通后，即可测量它的压降，典型值约为 0.65 V。具体读数随工艺和设计而异，0.65 V 适用于多数硅基器件的估算。</p>
+    <p>由于 PMU 采用 Force Current 模式，必须设置 Voltage Clamp，限制在 Pin 开路时 PMU 能产生的电压。Opens and Shorts 测试常用的钳位幅值为 3 V。如果被测 Pin 开路，读到的电压会达到钳位值。</p>
+    <p>Serial/Static 方法的优点是能得到 DC 实测值。发生 Fail 时，可在 Datalog 中查到准确的电压读数，据此判断是开路还是短路。缺点是必须逐 Pin 执行一次 DC 测量，测试耗时较长。</p>
+    <p>也可以用 Functional Test 完成这项检查，见第 7 章的 <a href="ch07-functional-parameters.html#functional-opens-shorts">Functional Opens and Shorts</a>。</p>
+  </section>
+
+  <section id="vdd-diode" data-source-page="5-2">
+    <h2>Opens/Shorts Test</h2>
+    <h3>Serial/Static Method · VDD Diode</h3>
+    <figure>
+      <img src="assets/figures/ch05-fig-01.svg" alt="PMU 正向施加 100 µA，测得约 0.65 V，上方 VDD Diode 导通。读数大于 1.5 V 为开路，小于 0.2 V 为短路。">
+      <figcaption>图 5-1 · 通过 VDD Diode 测试 Opens and Shorts（根据原书电路重绘）。</figcaption>
+    </figure>
+    <ol>
+      <li>将全部 Pin 接地，包括 VDD。</li>
+      <li>将 Voltage Clamp 设置为 +3.0 V。</li>
+      <li>用 PMU 逐 Pin 施加 +100 µA。</li>
+      <li>测量由此产生的电压。读数大于 +1.5 V 时判开路，读数小于 +0.2 V 时判短路。</li>
+    </ol>
+    <p>测试上方连接到 VDD 的二极管时，用 PMU 施加约 +100 µA 的正电流。将 PMU 的上限设为 +1.5 V，读数超出上限时检出开路。将下限设为 +0.2 V，读数低于下限时检出短路。这一方法用于输入和输出等 Signal Pin。VDD、VSS 等电源 Pin 的测法见下节。</p>
+  </section>
+
+  <section id="vss-diode" data-source-page="5-3">
+    <h2>Opens/Shorts Test</h2>
+    <h3>Serial/Static Method · VSS Diode</h3>
+    <figure>
+      <img src="assets/figures/ch05-fig-02.svg" alt="PMU 施加负 100 µA，测得约负 0.65 V，下方 VSS Diode 导通。读数大于负 0.2 V 为短路，小于负 1.5 V 为开路。">
+      <figcaption>图 5-2 · 通过 VSS Diode 测试 Opens and Shorts（根据原书电路重绘）。</figcaption>
+    </figure>
+    <ol>
+      <li>将全部 Pin 接地，包括 VDD。</li>
+      <li>将 Voltage Clamp 设置为 −3.0 V。</li>
+      <li>用 PMU 逐 Pin 施加 −100 µA。</li>
+      <li>测量由此产生的电压。读数大于 −0.2 V 时判短路，读数小于 −1.5 V 时判开路。</li>
+    </ol>
+    <p>测试下方连接到 VSS 的二极管时，用 PMU 施加约 −100 µA 的负电流。将 PMU 的下限设为 −1.5 V，读数低于下限时检出开路。将上限设为 −0.2 V，读数超出上限时检出短路。这一方法用于输入和输出等 Signal Pin。VDD、VSS 等电源 Pin 的内部结构不同。</p>
+    <p>Power Pin 和 Ground Pin 也可以检查是否开路，但它们的内部结构与 Signal Pin 不同。先在良品上测量这些 Pin，观察实际读数，再据此设置测试限值。</p>
+  </section>
+
+  <section id="datalog" data-source-page="5-4">
+    <h2>Datalog · PMU Opens and Shorts</h2>
+    <div class="table-scroll" role="region" aria-label="PMU Opens and Shorts 测试记录" tabindex="0">
+      <table>
+        <caption>原书 5-4 的 Datalog</caption>
+        <thead><tr><th scope="col">Pin</th><th scope="col">Force / Range</th><th scope="col">Measure / Range</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pin 1</th><td>−0.100 mA / 2 mA</td><td>−641 mV / 8 V</td><td>−1.500 V</td><td>−200 mV</td><td>Pass</td></tr>
+          <tr><th scope="row">Pin 2</th><td>−0.100 mA / 2 mA</td><td>−3.0 V / 8 V</td><td>−1.500 V</td><td>−200 mV</td><td>Fail</td></tr>
+          <tr><th scope="row">Pin 3</th><td>−0.100 mA / 2 mA</td><td>−633 mV / 8 V</td><td>−1.500 V</td><td>−200 mV</td><td>Pass</td></tr>
+          <tr><th scope="row">Pin 4</th><td>−0.100 mA / 2 mA</td><td>−4 mV / 8 V</td><td>−1.500 V</td><td>−200 mV</td><td>Fail</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>排错时，先打开 Datalog，观察实测电压。本例可能出现三种结果。</p>
+    <ol>
+      <li>读到正常二极管的正向压降，幅值约 0.65 V。</li>
+      <li>读数接近 0 V，表明可能存在短路。</li>
+      <li>读数达到 Voltage Clamp，表明可能存在开路。如果没有设置 Clamp，PMU 将把电压推到测试硬件量程所能达到的最高幅值，有可能进一步损伤 DUT。</li>
+    </ol>
+  </section>
+
+  <section id="key-points" data-source-page="5-4">
+    <h2>Opens and Shorts · Key Points</h2>
+    <p>测试的目的是查出 DUT Pin 开路或短路，并确认测试系统与 DUT 间的连接正常。</p>
+    <ul>
+      <li>用 DC Serial/Static 方法逐 Pin 测试。</li>
+      <li>Force Current，Measure Voltage。</li>
+      <li>Device Specification 通常没有规定这一项的测试条件。</li>
+      <li>逐 Pin 测量耗时长，测试成本也随之增加。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch04-device-specifications.html">上一章</a><a href="ch05-review.html">原书 5-5 · Review</a><a href="ch06-dc-parameters.html">下一章</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，原书 5-1 至 5-5。</p>
+  </footer>
+</main>
+</body>
+</html>

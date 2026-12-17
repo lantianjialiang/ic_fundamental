@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch12-creating-a-test-program.html">第 12 章正文</a></nav>
+  <header>
+    <p class="eyebrow">第 12 章 · Creating a Test Program</p>
+    <h1>练习与答案</h1>
+    <p>完成题目后，展开对应的答案。</p>
+  </header>
+<h2>章末 Review</h2><p class="source">原书 12-6 · 答案 PDF 272</p><ol class="review"><li><p>新 Test Program 调试的第一项测试是什么？</p><ol type="a"><li>Opens and Shorts</li><li>Load Board Test</li><li>Gross IDD</li><li>Gross Functional</li><li>以上皆非</li></ol><details><summary>查看第 1 题答案</summary><p>b。先验证 Load Board 和快速诊断。</p></details></li>
+<li><p>Gross IDD 的目的是什么？</p><details><summary>查看第 2 题答案</summary><p>检查是否存在明显异常的上电电流，判断继续测试是否安全。</p></details></li>
+<li><p>首次测器件之前，怎样验证 Functional Test Setup？</p><details><summary>查看第 3 题答案</summary><p>循环 Pattern，用示波器逐通道检查 Timing、Format、电平，并测 VDD/Ground。</p></details></li>
+<li><p>首次执行 Functional Test 即通过，应该怎么做？</p><ol type="a"><li>庆祝</li><li>取出 DUT 再跑一次</li><li>直接测试下一颗 DUT</li><li>以上皆非</li></ol><details><summary>查看第 4 题答案</summary><p>b。取出 DUT，改用空 Socket 重跑并核对预期的失败，验证程序确实看到了 DUT。</p></details></li>
+<li><p>若 Functional 和 Input Leakage 同时失败，先调哪项？</p><ol type="a"><li>Functional</li><li>Input Leakage</li></ol><details><summary>查看第 5 题答案</summary><p>b。先解决 Input Leakage 及其接触或量测问题。</p></details></li>
+</ol>
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch12-creating-a-test-program.html">第 12 章正文</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 第 12 章及书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

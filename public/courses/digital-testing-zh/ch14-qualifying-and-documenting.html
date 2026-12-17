@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 14 章 · Qualifying and Documenting the Test Program</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch14-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 14 章 · IC Monk F14</p><h1>Qualifying and Documenting the Test Program</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Qualification</a><a href="#section-3">Documenting the Test Program</a></nav>
+<p class="source">原书 14-1 · PDF 第 236 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明如何完成 Test Program 的 Qualification，以及如何编制 Test Documentation Package。</p>
+<h2 id="section-2">Qualification</h2>
+<h3 id="sample-device-requirements">Sample Device Requirements</h3>
+<p>Test Program 编制完成后，必须给样品逐一编号并留存。条件允许时，Test Engineer 应把几颗样品和生产样品分开保存。每颗样品都要保留完整的 Datalog，注明样品编号、Test Program Revision、所用 Test System 和测试日期。如果日后发生测试问题，这些信息对排错很有价值。</p>
+<h3 id="checking-the-margins">Checking the Margins</h3>
+<p>Margin 指从当前设置出发，一个参数可改变多少才会使测试失败。Test Program 完成后需要验证各项 Margin。尽可能使用 VLS、Shmoo 等工具。有些 Test System 能按指定百分比上调和下调所有参数。某项参数若已非常接近失效边界，量产时就可能成为 Yield 问题。应在量产前识别并解决这些问题。逐一改变电压、电流和 Timing，并保留结果以便日后查阅。</p>
+<h3 id="shmoo-the-test-vector-patterns">Shmoo the Test Vector Patterns</h3>
+<p>条件允许时，对每个 Test Pattern 生成 Shmoo Plot，检查图中是否有 Hole 或其他异常。可以分别画出 VDD 对 VIL/VIH 的 Shmoo，以及 VDD 对输出延迟的 Shmoo。将图和数据留存备用。</p>
+<h3 id="verify-binning-and-summary">Verify Binning and Summary</h3>
+<p>必须验证 Binning 和 Summary 例程。针对每种测试类型制造一次失败，确认失败发生后进入了正确的 Bin。记录每次失败，生成一份 Test Summary，并核对汇总统计。</p>
+<h3 id="temperature-testing">Temperature Testing</h3>
+<p>在器件规定的温度范围内测试。如果表现良好，原书建议把温度范围扩大 10%，然后重复测试，以便尽早发现潜在问题。记录并保留数据。工程验证须按器件及项目允许的应力范围制定具体温度点。</p>
+<p class="source">原书 14-2 · PDF 第 237 页</p>
+<h3 id="verify-testing-on-handlers-and-probers">Verify Testing on Handlers and Probers</h3>
+<p>如果器件需要执行 Wafer Test 或使用 Auto-handler 测试，要连接实际使用的外部硬件，确认其运行正确。</p>
+<h2 id="section-3">Documenting the Test Program</h2>
+<h3 id="documentation">Documentation</h3>
+<p>程序完成后，要编制一份条理清晰的文档包。原书举例使用三环活页夹。先总结测试开发过程，记下所有偏离 Test Specification 的地方，并给出支持该项偏离的 Shmoo Plot、Datalog、备忘录等材料。记录测试时间，说明任何特殊要求，例如外部硬件或非标准自动分拣方式。还要纳入 Test Engineer、Design Engineer、Product Engineer、客户等参与方之间的往来资料。</p>
+<h3 id="program-listings">Program Listings</h3>
+<p>纳入首次正式发布时的完整源代码清单。有条件时也保存编译后的清单。原书举例将电子副本存于磁带或磁盘，也可保留随时能查阅的纸质副本。</p>
+<h3 id="program-flow-chart">Program Flow Chart</h3>
+<p>提供涵盖全部测试的 Program Flow Chart，同时标明每种测试结果对应的 Bin。</p>
+<h3 id="datalogs">Datalogs</h3>
+<p>纳入带样品编号的完整 Datalog，显示全部测试的结果。还要在空 Socket 下执行程序并保存各项结果。检查应失败的比较是否确实失败，同时查看 Leakage 和供电电流读数。</p>
+<h3 id="test-specification">Test Specification</h3>
+<p>附上编制 Test Program 时实际使用的 Test Specification。</p>
+<h3 id="hardware-documentation">Hardware Documentation</h3>
+<p>测试硬件要有完整、详尽的文档，包括图纸和文字描述。文档应详细到可以在无需参照现有实物的情况下复建一套硬件。</p>
+<h3 id="standard-devices">Standard Devices</h3>
+<p>原书要求文档包配套保留至少五颗 Standard Device。逐颗编号，并保存 Datalog。</p>
+<p class="source">原书 14-3 · PDF 第 238 页</p>
+<h3 id="backups-and-archives">Backups and Archives</h3>
+<p>Test Program 必须备份到磁带、磁盘或其他存储介质上。为最终发布的软件做几份副本，文档包留一份，自己的档案再留一份。也建议保存开发过程中用到的全部文件，包括仿真文件和 Test Case。可以把这些资料压缩后备份。在每份介质上清楚标示内容，日后才能准确识别和恢复。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch13-troubleshooting.html">上一章</a><a href="ch15-cmos-latch-up.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 14 章。</p>
+  </footer>
+</main>
+</body>
+</html>

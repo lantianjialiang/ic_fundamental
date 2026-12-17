@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="460" viewBox="0 0 950 460" role="img" aria-labelledby="t">
+<title id="t">Parasitic SCR in CMOS Device</title>
+<style>text{font:17px system-ui,'Microsoft YaHei',sans-serif;fill:#172838}.head{font-size:20px;font-weight:700}.wire{fill:none;stroke:#49627b;stroke-width:2.5;stroke-linejoin:round}.guide{fill:none;stroke:#70859a;stroke-width:1.7;stroke-dasharray:5 5}</style>
+<rect width="950" height="460" rx="12" fill="#f3f7f8"/>
+<text class="head" x="262" y="40" text-anchor="middle">Input Inverter</text>
+<text class="head" x="696" y="40" text-anchor="middle">Input Protection</text>
+<path class="wire" d="M49 52 H900 M475 32 V70 M109 99 V151 M377 99 V151 M551 99 V151 M828 99 V151"/>
+<text x="92" y="90">VDD</text><text x="357" y="90">GND</text><text x="533" y="90">VDD</text><text x="810" y="90">GND</text>
+<rect x="61" y="153" width="822" height="138" rx="8" fill="#e3edf8" stroke="#8299b0"/>
+<path d="M247 153 H421 V227 Q331 256 247 227Z M688 153 H855 V227 Q778 256 688 227Z" fill="#ffe7da" stroke="#a96e56" stroke-width="1.4"/>
+<text x="330" y="221" text-anchor="middle">p-well</text><text x="772" y="221" text-anchor="middle">p-well</text>
+<text x="472" y="271" text-anchor="middle">n-substrate</text>
+<g fill="#c7def2" stroke="#6688a6">
+<rect x="280" y="153" width="37" height="28"/><rect x="359" y="153" width="38" height="28"/>
+<rect x="718" y="153" width="37" height="28"/><rect x="808" y="153" width="39" height="28"/></g>
+<g fill="#f7cbb6" stroke="#a96e56">
+<rect x="91" y="153" width="37" height="28"/><rect x="164" y="153" width="37" height="28"/>
+<rect x="533" y="153" width="37" height="28"/><rect x="612" y="153" width="37" height="28"/></g>
+<g text-anchor="middle"><text x="109" y="173">p+</text><text x="183" y="173">p+</text><text x="298" y="173">n+</text><text x="378" y="173">n+</text><text x="551" y="173">p+</text><text x="630" y="173">p+</text><text x="736" y="173">n+</text><text x="828" y="173">n+</text></g>
+<path class="wire" d="M183 151 V113 H298 V151 M630 151 V113 H736 V151"/>
+<text x="240" y="104" text-anchor="middle">内部逻辑节点</text><text x="667" y="104">Input</text>
+<path class="guide" d="M378 183 V318 M411 229 V318 M494 266 V318 M551 183 V318"/>
+<rect x="340" y="319" width="237" height="48" rx="7" fill="white" stroke="#8299b0"/>
+<path class="wire" d="M397 320 V367 M454 320 V367 M516 320 V367"/>
+<text x="369" y="349">n+</text><text x="420" y="349">p−</text><text x="478" y="349">n−</text><text x="537" y="349">p+</text>
+<text class="head" x="458" y="400" text-anchor="middle">Four-layer Device</text>
+<text x="458" y="429" text-anchor="middle">寄生 NPN 和 PNP 交叉耦合 · Cathode 接 GND，Anode 接 VDD</text>
+</svg>

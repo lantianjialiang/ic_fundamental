@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 11 章 · Test Program Development Issues</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch11-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 11 章 · IC Monk F11</p><h1>Test Program Development Issues</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Test Program 的主要目的是什么？</a><a href="#section-3">Other Considerations</a><a href="#section-4">Initializing the Program</a><a href="#section-5">Verifying the Test Setup</a><a href="#section-6">Power-on Sequencing</a><a href="#section-7">Power-off Sequencing</a></nav>
+<p class="source">原书 11-1 · PDF 第 218 页</p>
+<h2 id="section-1">Objectives</h2>
+<p>本章说明以下内容。</p>
+<ul>
+<li>Test Program 的类型。</li>
+<li>着手开发 Test Program 之前需要考虑的问题。</li>
+<li>设计 Program Flow 时需要考虑的问题。</li>
+<li>Power-up 和 Power-down 的顺序。</li>
+<li>Binning。</li>
+<li>Test Summary Report。</li>
+</ul>
+<h2 id="section-2">Test Program 的主要目的是什么？</h2>
+<h3 id="engineering">Engineering</h3>
+<p>最初的 Test Program 通常是工程工具，用于确认器件功能，也可收集器件数据。程序结构应便于修改电压、电流和 Timing。程序还可以有便于快速排错的例程，以及部分 Characterization 例程。</p>
+<h3 id="characterization">Characterization</h3>
+<p>Characterization Program 用来确定器件实际工作范围的边界，通常由 Engineering Program 扩展而来。应利用 Tester 系统软件自带的工具，常见例程包括 Shmoo Plot、Level Search 和 Timing Search。</p>
+<h3 id="production">Production</h3>
+<p>Production Test Program 的主要任务是把不良品与良品分开，可用于 Wafer Sort、Final Test 或 QA Test。程序应尽快执行，因此量产程序通常牺牲一部分工程程序的灵活性来缩短测试时间。</p>
+<p class="source">原书 11-2 · PDF 第 219 页</p>
+<h2 id="section-3">Other Considerations</h2>
+<h3 id="hardware-limitations">Hardware Limitations</h3>
+<p>详细读过 Device Specification 并画出 Test Timing Diagram 后，确认测试硬件能满足要求。检查 Test Rate，也就是最高频率，以及输入、输出和 VDD 所需的电压、电流。还要考虑 Wafer Prober、Device Handler 以及其他所需外部设备。</p>
+<h3 id="throughput">Throughput</h3>
+<p>估算用目标 Test System 测试每颗器件的用时，看看时间是否可接受。若转入高产量生产，设备的 Throughput 也必须跟得上。若达不到，可以考虑换用另一套 Test System。</p>
+<h3 id="system-availability">System Availability</h3>
+<p>确认需要测试时，目标 Test System 和连接到它的配套设备都能使用。</p>
+<h3 id="test-costs-vs.dut-cost">Test Costs vs. DUT Cost</h3>
+<p>选择目标 Test System 时必须考虑单颗器件的测试成本。用昂贵的 Test System 测试低价器件，可能在经济上不合算。</p>
+<h2 id="section-4">Initializing the Program</h2>
+<p>程序的开场菜单让操作员选择测试选项。常用选项包括 Wafer Sort、Final Test、QA Test、Characterization、温度，以及器件版本或配置。还可采集 Lot Number、Operator ID 和 Test System Number 等信息。开场菜单也可以提供设置测试硬件的操作说明。</p>
+<h2 id="section-5">Verifying the Test Setup</h2>
+<p>开始测试器件前，应先执行 Load Board Test 和快速 Diagnostics。程序应要求两项都通过后，才进入 DUT 测试流程。程序中保留随时重跑 Load Board Test 的入口也有用。</p>
+<p class="source">原书 11-3 · PDF 第 220 页</p>
+<h2 id="section-6">Power-on Sequencing</h2>
+<p>给器件上电时要注意顺序。原书以某些 CMOS 器件为例，当电压高于 VDD 或低于 Ground 超过约 0.5 V 时，可能发生 Latch-up。由此产生的内部大电流可能损坏 DUT。原书给出的顺序是先向全部电源和输入 Pin 施加 0 V，确认输入侧的 Pin Electronics Driver 已打开，再建立 VDD，然后设置 VIL/VIH，最后给外接电路或负载上电。见图 11-1。</p>
+<figure><img src="assets/figures/ch11-fig-01.svg" alt="先初始化供电和输入，再建立 VDD、输入参考电平和外部负载。"><figcaption>图 11-1 · Power On Sequence。</figcaption></figure>
+<p class="source">原书 11-4 · PDF 第 221 页</p>
+<h2 id="section-7">Power-off Sequencing</h2>
+<p>Binning 信息处理完成后，要为关断 DUT 和 Test System 做准备。按顺序下电。先断开输出负载或外部硬件，再给输入下电，最后关闭 VDD 电源，即把它设为 0 V 后断开。测试结束时也应关闭 Tester Driver。见图 11-2。</p>
+<figure><img src="assets/figures/ch11-fig-02.svg" alt="先关断外部负载，再关断输入电平和 VDD，最后结束测试。"><figcaption>图 11-2 · Power Off Sequence。</figcaption></figure>
+
+  <footer><nav aria-label="继续阅读"><a href="ch10-test-vector-development.html">上一章</a><a href="ch12-creating-a-test-program.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 11 章。</p>
+  </footer>
+</main>
+</body>
+</html>

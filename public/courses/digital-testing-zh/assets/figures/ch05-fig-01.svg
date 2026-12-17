@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="384" viewBox="0 0 1000 384" role="img" aria-labelledby="title">
+<title id="title">VDD Diode · PMU Opens and Shorts</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#08796d"/></marker></defs>
+<style>text{font-family:system-ui,'Microsoft YaHei',sans-serif;fill:#172838}.small{font-size:16px}.label{font-size:18px;font-weight:650}.heading{font-size:22px;font-weight:700}.wire{fill:none;stroke:#465966;stroke-width:2.5;stroke-linejoin:round}.accent{fill:#00685e}</style>
+<rect width="1000" height="384" rx="14" fill="#f3f7f8"/>
+<rect x="28" y="67" width="244" height="259" rx="12" fill="white" stroke="#aebdc7"/>
+<text class="heading" x="52" y="105">PMU</text>
+<text class="small" x="52" y="144">Force Current</text><text class="heading accent" x="52" y="177">+100 µA</text>
+<text class="small" x="52" y="225">Measure Voltage</text><text class="heading accent" x="52" y="256">+0.65 V</text>
+<text class="small" x="52" y="296">Voltage Clamp +3.0 V</text>
+<rect x="425" y="35" width="231" height="314" rx="12" fill="white" stroke="#aebdc7"/>
+<text class="heading" x="448" y="72">DUT</text>
+<path class="wire" d="M272 170 H313 V214 H546 M272 241 H313 V214 M546 99 V313"/>
+<circle cx="313" cy="214" r="4.5" fill="#465966"/><circle cx="546" cy="214" r="4.5" fill="#465966"/>
+<circle cx="546" cy="99" r="4" fill="#465966"/><circle cx="546" cy="313" r="4" fill="#465966"/>
+<text class="small" x="561" y="104">VDD = 0 V</text><text class="small" x="561" y="319">VSS = 0 V</text>
+<text class="small" x="279" y="159">Force</text><text class="small" x="278" y="266">Sense</text>
+<text class="small" x="335" y="248">Signal Pin</text>
+<path d="M532 178 H560 L546 151 Z M531 150 H561" fill="white" stroke="#08796d" stroke-width="3"/>
+<path d="M532 279 H560 L546 252 Z M531 251 H561" fill="white" stroke="#657883" stroke-width="3"/>
+<path d="M344 214 H490 Q521 214 521 184 V99" fill="none" stroke="#08796d" stroke-width="3" marker-end="url(#arrow)" stroke-dasharray="5 4" transform="translate(0,-12)"/>
+<text class="small accent" x="340" y="189">电流方向</text>
+<text class="heading" x="689" y="72">PMU Test Limits</text>
+<rect x="684" y="91" width="288" height="71" rx="8" fill="#fbe9e7"/>
+<rect x="684" y="171" width="288" height="71" rx="8" fill="#dff2ed"/>
+<rect x="684" y="251" width="288" height="71" rx="8" fill="#fbe9e7"/>
+<text class="label" x="705" y="119">开路 · Fail</text><text class="small" x="705" y="143">V > +1.5 V</text>
+<text class="label" x="705" y="199">Pass</text><text class="small" x="705" y="223">+0.2 V ≤ V ≤ +1.5 V</text>
+<text class="label" x="705" y="279">短路 · Fail</text><text class="small" x="705" y="304">V &lt; +0.2 V</text>
+</svg>

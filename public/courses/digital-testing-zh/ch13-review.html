@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>练习与答案</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="ch13-troubleshooting.html">第 13 章正文</a></nav>
+  <header>
+    <p class="eyebrow">第 13 章 · Troubleshooting</p>
+    <h1>练习与答案</h1>
+    <p>完成题目后，展开对应的答案。</p>
+  </header>
+<h2>章末 Review</h2><p class="source">原书 13-6 至 13-7 · 答案 PDF 273–274</p><ol class="review"><li><p>发现 Failure 后怎样开始调试？</p><details><summary>查看第 1 题答案</summary><p>开启 Datalog，观察具体 Pin、实测值、条件、Cycle 和失败范围。</p></details></li>
+<li><p>如果所有 DUT 都表现出同样故障，下一步怎么办？</p><ol type="a"><li>找同事讨论</li><li>测试已知良品</li><li>立即呼叫维护</li><li>以上皆非</li></ol><details><summary>查看第 2 题答案</summary><p>b。用已知良品复测，同时核对程序和 Setup。</p></details></li>
+<li><p>若每项测试都失败，先调哪个？</p><details><summary>查看第 3 题答案</summary><p>先调 Opens and Shorts，随后查 IIL 和 IIH。</p></details></li>
+<li><p>若只有 VIL/VIH Functional Test Fail，最可能是什么问题？</p><details><summary>查看第 4 题答案</summary><p>优先检查输入电平及 DUT 侧噪声，并考虑器件能力。可在调试中将 VIH 提高约 0.4 V、VIL 降低约 0.4 V，观察结果是否变化。</p></details></li>
+<li><p>调试时了解整个 Test Program Flow 是否重要？</p><ol type="a"><li>是</li><li>否</li></ol><details><summary>查看第 5 题答案</summary><p>a。</p></details></li>
+<li><p>解释你对上一题的回答。</p><details><summary>查看第 6 题答案</summary><p>必须知道接触验证、Preconditioning 等先后依赖，才能决定先查哪项以及上游异常怎样影响后续。</p></details></li>
+<li><p>Functional Test 失败时，哪些设置可以尝试放宽？</p><ol type="a"><li>Input Level</li><li>Output Level</li><li>Timing</li><li>以上全部</li></ol><details><summary>查看第 7 题答案</summary><p>d。分别改变并记录结果。</p></details></li>
+<li><p>Scope Tool 的用途是什么？</p><details><summary>查看第 8 题答案</summary><p>循环执行指定 Pattern 并产生同步信号，以便在示波器上观察 DUT 的电平、Format 和 Timing。</p></details></li>
+<li><p>Search Utility 通常提供哪两种搜索？</p><details><summary>查看第 9 题答案</summary><p>Binary Search 与 Linear Search。</p></details></li>
+<li><p>Shmoo Plot 信息丰富，但可能执行很久。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 10 题答案</summary><p>a。每个扫描点都需要运行测试。</p></details></li>
+<li><p>学会调试中操控 Tester Resource 能提高开发或 Debug 效率。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 11 题答案</summary><p>a。可快速验证单变量假设。</p></details></li>
+<li><p>多数测试平台允许从键盘调试界面临时修改 Vector Memory 的内容。</p><ol type="a"><li>正确</li><li>错误</li></ol><details><summary>查看第 12 题答案</summary><p>a。这里沿用原书的 ATE 工具语境。</p></details></li>
+</ol>
+  <footer>
+    <nav aria-label="继续阅读"><a href="ch13-troubleshooting.html">第 13 章正文</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03。 第 13 章及书末 Answers to Review Questions。</p>
+  </footer>
+</main>
+</body>
+</html>

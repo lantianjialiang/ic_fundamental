@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 7 章 · Functional Test</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<main>
+  <nav aria-label="讲义导航"><a href="index.html">讲义目录</a><a href="glossary.html">Glossary</a><a href="index.html#datasheets">Datasheet</a><a href="ch07-review.html">练习与答案</a></nav>
+  <header><p class="eyebrow">第 7 章 · IC Monk F07</p><h1>Functional Test</h1></header>
+  <nav class="contents" aria-label="本章目录"><a href="#section-1">Objectives</a><a href="#section-2">Functional Test、Fault 和 DFT · 原书 7-1 至 7-11</a><a href="#section-3">Test Cycle、输入电平与 Signal Format · 原书 7-12 至 7-17</a><a href="#section-4">Output Data、Comparator、Strobe 与负载 · 原书 7-18 至 7-25</a><a href="#section-5">Vector Data 和执行步骤 · 原书 7-26 至 7-29</a><a href="#section-6">Clocked Inverter 例子 · 原书 7-30 至 7-36</a><a href="#section-7">Functional Opens and Shorts · 原书 7-37 至 7-41</a><a href="#section-8">VIL/VIH 与带负载的 VOL/VOH · 原书 7-42 至 7-49</a><a href="#section-9">Functional Z-State 与 Open Drain / Open Source · 原书 7-50 至 7-54</a></nav>
+<h2 id="section-1">Objectives</h2>
+<ul>
+<li>了解 Functional Test 的基本过程。</li>
+<li>认识 Fault 和 DFT。</li>
+<li>确认执行 Functional Test 所需的条件。</li>
+<li>开发输入和输出信号。</li>
+<li>掌握本章介绍的各种 Functional Test 方法。</li>
+</ul>
+<h2 id="section-2">Functional Test、Fault 和 DFT · 原书 7-1 至 7-11</h2>
+<h3 id="introduction-to-functional-testing-7-1">Introduction to Functional Testing · 原书 7-1</h3>
+<p>Functional Testing 分为两个阶段。首先是 Functional Verification 和 Characterization。新设计用 Application Vectors（也称 Parallel Vectors）执行预期操作，核对实物与设计，识别需要修改的逻辑，并以多个工作条件确认器件特性。设计通过验证后进入 Manufacturing Test。量产用 Application Vectors 和 Scan Vectors 筛选制造造成的故障，所选 Pattern 必须在缺陷覆盖和测试时间之间取得平衡。</p>
+<p>Functional Test 以输入组合和时序刺激 DUT，由 ATE 比较实际输出与期望响应。DC 参数成立和功能正确是两项独立证据。可以从设计仿真、人工编写或 ATPG 得到 Pattern。由于实际电路的内部状态通常不可直接接触，故障必须在当前 Vector 下被激活并传播到可观测输出，才会表现为可检测的 Failure。</p>
+<h3 id="detecting-faults-7-2">Detecting Faults · 原书 7-2</h3>
+<p>Fault Coverage = Pattern 检出的 Fault 数 ÷ 纳入分析的 Fault 总数 × 100%。</p>
+<p>设计工程师用 EDA Simulator 建立模型，先运行输入向量并保存无故障响应，再逐点注入一个 Stuck-at Fault，重新运行同一组向量。若至少一个可观察输出与参考响应不同，就计为检出。未造成可观察差异的 Fault 需要换另一组向量，或借助 DFT 改善可观测性。</p>
+<h3 id="stuck-at-fault-analysis-7-3">Stuck-At Fault Analysis · 原书 7-3</h3>
+<p>Stuck-at 模型将某个节点固定为 0 或 1，再比较无故障与有故障电路的响应。以 AND 为例，被测输入 stuck-at-0 时，把两个输入都预置为 1，正常输出为 1，故障输出为 0；要发现某一输入 stuck-at-1，可把它设 0 且把其余输入设 1。Fault Coverage 是 Pattern 检测到的模型故障数与考虑的模型故障总数之比。用能观测实际工艺缺陷的 Pattern 补足模型覆盖之外的风险。</p>
+<figure><img src="assets/figures/ch07-fig-01.svg" alt="AND Gate 的 Stuck-at 故障分析"><figcaption>图 7-1 · AND Gate 的 Stuck-at 故障分析</figcaption></figure>
+<p>短接 VDD 和短接 Ground 分别以 Stuck-at-1 和 Stuck-at-0 模拟。图 7-1 的 AND Gate 中，要检测输出 Stuck-at-0，令 A = B = 1。要检测输出 Stuck-at-1，则选正常输出为 0 的向量。还需根据实际缺陷考虑 Open、Bridging 和 Resistive Short。提高 Fault Coverage 时要一并考虑 Simulation Time、Vector Size、Test Cost 和不良品流出的成本。</p>
+<h3 id="what-is-dft-7-4">What is DFT? · 原书 7-4</h3>
+<p>Design for Test 是加入电路以改善可测性的逻辑。它可提高测试质量和向量开发效率，降低制造测试成本与仿真时间。Design for Debuggability（DFD）则帮助工程师在 First Silicon 到手后更早定位问题。</p>
+<h3 id="ad-hoc-and-structured-dft">Ad-Hoc and Structured DFT</h3>
+<p>Ad-Hoc DFT 针对某个设计增加 Control 或 Observation Test Point。例如，30-bit Counter 在 100 MHz 下遍历 2³⁰ 个状态要花 10 秒以上。增加测试逻辑后可把它拆为三个 10-bit Counter，每段约 10 µs，合计约 30 µs。选择方案时要衡量附加电路及其面积。Structured DFT 采用可重复使用的 Scan、BIST 或 Boundary Scan 方法。</p>
+<table>
+<thead>
+<tr>
+<th>DFT 方法</th>
+<th>如何改善测试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scan</td>
+<td>在 Test Mode 将 Flip-Flop 连接成可移位的链。先 Shift In 初始化内部状态，在功能条件下 Capture，再 Shift Out 观察结果。多链可减少深度，但会增加通道需求</td>
+</tr>
+<tr>
+<td>BIST</td>
+<td>片内 Pattern Generator 与 Response Compactor 执行测试，ATE 配置和读取结果。对 Memory、Logic 的具体算法由设计定义</td>
+</tr>
+<tr>
+<td>Boundary Scan / JTAG</td>
+<td>TAP 使用 TCK、TMS、TDI、TDO 访问寄存器，可通过 Boundary Cell 控制或观察 I/O，常用于互连验证；TRST 是可选 Reset</td>
+</tr>
+<tr>
+<td>Design for Test 配合 ATE</td>
+<td>提前核对 Pattern 深度、Scan 通道、速度、可用时钟和调试资源。验证预处理、Scan Enable 和非测试状态下的逻辑路径</td>
+</tr>
+</tbody>
+</table>
+<h3 id="non-scan-logic-7-5">Non-Scan Logic · 原书 7-5</h3>
+<p>输入经 Block A 和 Flip-Flop 才到 Block B。Block B 的响应又必须经过下一组 Flip-Flop 和 Block C 才能从 Primary Output 读到。Block A 的输入可直接驱动，Block C 的输出可直接观察。Block B 两端均深埋在内部，任何一级发生错误都可能在相同的 Primary Output 表现为 Fail。</p>
+<figure><img src="assets/figures/ch07-fig-02.svg" alt="Non-Scan Logic 的数据路径"><figcaption>图 7-2 · Non-Scan Logic 的数据路径</figcaption></figure>
+<h3 id="scan-logic-7-6">Scan Logic · 原书 7-6</h3>
+<p>Scan 将 Flip-Flop 或 Latch 串成一条或多条 Shift Register，供 ATPG 当作 Virtual Inputs 和 Outputs。先串行移入数据并将其并行施加到组合逻辑，再并行捕获响应，最后串行移出比较。Full Scan 的可控性和可观测性较高，原书给出的历史示例面积开销可达 20%。Partial Scan 只选取部分状态元件，以面积和故障覆盖为取舍。</p>
+<figure><img src="assets/figures/ch07-fig-03.svg" alt="Scan Chain 与并行 Capture"><figcaption>图 7-3 · Scan Chain 与并行 Capture</figcaption></figure>
+<h3 id="scan-timing-7-7">Scan Timing · 原书 7-7</h3>
+<p>Shift In、Parallel Capture 和 Shift Out 用不同的工作阶段控制。图 7-4 把移位时钟数标为链中元件数减一。实施时应按链的起止状态、有效沿和 Scan Protocol 确定脉冲数。Muxscan 在状态元件前用 Mux 选择 Functional Data 或 Scan Data，选择信号称为 Scan Enable 或 Scan Select。IBM 的 LSSD 用两级 Latch 和分相时钟控制移位。原书亦提到使用独立时钟的 Dual-clock Scan。</p>
+<figure><img src="assets/figures/ch07-fig-04.svg" alt="Scan Shift 与 Capture 的时序关系"><figcaption>图 7-4 · Scan Shift 与 Capture 的时序关系</figcaption></figure>
+<h3 id="bist-7-8">BIST · 原书 7-8</h3>
+<p>BIST 在片内产生刺激，并压缩被测逻辑的响应。Counter 或 LFSR 可生成向量，CUT 的并行响应由 MISR 压缩为 Signature，最后从 DUT Pin 移出交给 ATE 比较。Fail Bit 有时也可作为诊断线索。ATE 所需的 Vector Memory 较少，片上测试可用高于外部接口的速度。Memory、Microprocessor、Microcontroller 及接口封装起来的 Core 均可考虑这种方式。总测试时间仍受片内所需 Clock Cycle 数影响。</p>
+<figure><img src="assets/figures/ch07-fig-05.svg" alt="Pattern Generator、CUT 和 Response Compactor"><figcaption>图 7-5 · Pattern Generator、CUT 和 Response Compactor</figcaption></figure>
+<h3 id="jtag-7-9-7-10">JTAG · 原书 7-9 至 7-10</h3>
+<p>JTAG 在 1980 年代中期成立，IEEE 1149.1 于 1990 年获批。板级测试着重检查芯片间互连，确认器件装在正确位置、方向正确，焊点无 Open 或 Short。TAP 经 TCK 和 TMS 控制状态，TDI 输入串行数据，TDO 输出数据，TRSTN 是可选 Reset。TAP Controller、Instruction Register 和可选 Data Register 管理对 Boundary Scan Register 的访问。</p>
+<figure><img src="assets/figures/ch07-fig-06.svg" alt="JTAG Architecture 与 TAP 信号"><figcaption>图 7-6 · JTAG Architecture 与 TAP 信号</figcaption></figure>
+<p>Normal Mode 从 PI 到 Core，再到 PO。Scan Mode 从 SI 串行移到 SO，可将数据并行送入或读取 Core。Boundary Cell 也可采样 PI 后移出，或把移入的数据送到 PO。这样可以控制 I/O Pin 而不必运行 Core Logic，方便驱动一组输出为高或低以测 VOH 或 VOL，也可观察输入 Buffer 对 VIL、VIH 的响应。</p>
+<figure><img src="assets/figures/ch07-fig-07.svg" alt="Boundary Scan Register 的数据路径"><figcaption>图 7-7 · Boundary Scan Register 的数据路径</figcaption></figure>
+<h3 id="dft-and-ate-considerations-7-11">DFT and ATE Considerations · 原书 7-11</h3>
+<ul>
+<li>Scan、BIST 和 JTAG 的 Tester Timing 一般集中在 Clock Pin。</li>
+<li>ATPG 向量可能占满 Scan Memory。核对 ATE 的每条链长度上限和所有向量所需容量。</li>
+<li>多条链并行可缩短测试。BIST 执行许多时钟时可使用 ATE 的 Repeat Vector Opcode，节省 Vector Memory。</li>
+<li>JTAG 可参与 VIL、VIH、VOL、VOH、IOZ 测试。DFT 可提高 Fault Coverage、简化向量开发，并帮助调试 First Silicon。</li>
+</ul>
+<h3 id="basic-terms-7-12">Basic Terms · 原书 7-12</h3>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>在本章中的用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Pattern</td>
+<td>规定施加的输入状态和应观察到的输出状态，亦称 Test Vector 或 Truth Table。常以 0、1 等字符表示。</td>
+</tr>
+<tr>
+<td>Signal Format</td>
+<td>Pin Electronics Driver 所产生的波形类别，例如 NRZ、DNRZ、RZ、RO、SBC。</td>
+</tr>
+<tr>
+<td>Output Strobe</td>
+<td>以 Tester Cycle 为基准指定输出何时比较的 Timing Marker，可逐 Pin 设置。</td>
+</tr>
+<tr>
+<td>Sample Time</td>
+<td>在 Cycle 内采样输出的时间位置。</td>
+</tr>
+<tr>
+<td>Output Compare Mask</td>
+<td>忽略指定输出比较，可按 Pin 和 Cycle 设定。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="functional-test-requirements">Functional Test Requirements</h3>
+<p>需要给 ATE 配置 VDD、VIL/VIH、VOL/VOH、IOL/IOH、VREF、Test Rate、输入边沿与 Format、输出 Strobe，以及 Vector Memory 的起始与结束位置。Vector File 提供逻辑状态，Test Program 把它们和硬件所需的电平、波形、时序设置组合起来。执行时，系统逐 Pin、逐 Cycle 比较，任何参与判定的输出在状态、电压或时序上不达标即 Fail。</p>
+<h2 id="section-3">Test Cycle、输入电平与 Signal Format · 原书 7-12 至 7-17</h2>
+<h3 id="the-test-cycle-7-13">The Test Cycle · 原书 7-13</h3>
+<p>T0 是周期起点，周期 T = 1/f。每个周期中，Pattern 规定 Logic State，Timing 指定事件时刻，Format 决定输入的波形及边沿，Driver 经 RVS 设定的 VIL/VIH 送入 DUT。把周期放在能容纳刺激、DUT 响应、Strobe 及 ATE 最小间隔的位置。展开后的 FDATA 将 Vector、Format、Timing 合在一起。</p>
+<figure><img src="assets/figures/ch07-fig-08.svg" alt="Test Vector、Timing 和信号格式组成执行波形"><figcaption>图 7-8 · Test Vector、Timing 和信号格式组成执行波形</figcaption></figure>
+<h3 id="input-data-7-14">Input Data · 原书 7-14</h3>
+<p>输入由 Vector Data、Timing、Signal Format、VIL/VIH 和适用的 Time Set 组成。0 和 1 来自 Vector Memory，实际电压由 Test Head 中的 Driver 依据参考电平输出。较复杂的边沿由 Main Test Program 的 Timing 与 Format 语句指定。硬件可为每个 Pin 提供独立时钟边沿，也可能要求一组信号共享 Timing Resource。</p>
+<h3 id="input-signal-formats-7-15-7-16">Input Signal Formats · 原书 7-15 至 7-16</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Vector 数据为 0</th>
+<th>Vector 数据为 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NRZ</td>
+<td>从 T0 驱动低并保持</td>
+<td>从 T0 驱动高并保持</td>
+</tr>
+<tr>
+<td>DNRZ</td>
+<td>到指定 Delay Edge 后驱动低</td>
+<td>到同一 Delay Edge 后驱动高</td>
+</tr>
+<tr>
+<td>RZ</td>
+<td>保持低</td>
+<td>低 → 高 → 低</td>
+</tr>
+<tr>
+<td>RO</td>
+<td>高 → 低 → 高</td>
+<td>保持高</td>
+</tr>
+<tr>
+<td>SBC / XOR</td>
+<td>高 → 低 → 高</td>
+<td>低 → 高 → 低</td>
+</tr>
+<tr>
+<td>ZD / DZ</td>
+<td>按时序在 High Z 和 Drive 0 间切换</td>
+<td>按时序在 High Z 和 Drive 1 间切换</td>
+</tr>
+</tbody>
+</table>
+<p>RO 可产生低有效 OE/ 一类脉冲，RZ 常用于高有效时钟或 CS2。SBC 用反码包围有效数据，前后都有变化，因此同一 Vector Run 可以同时施加 Setup 和 Hold 边界。若 ATE 不支持 SBC，原书用 RZ 跑一次验证逻辑 1，再用 RO 验证逻辑 0。Bi-directional Pin 用 Drive/Inhibit 或 ZD/DZ 控制 Driver 何时接入，须避开 DUT 仍驱动的时间段。</p>
+<figure><img src="assets/figures/ch07-fig-09.svg" alt="输入信号由数据、Timing 和 Format 组合形成"><figcaption>图 7-9 · 输入信号由数据、Timing 和 Format 组合形成</figcaption></figure>
+<h3 id="developing-input-signal-timings-7-17">Developing Input Signal Timings · 原书 7-17</h3>
+<p>先定 Cycle，识别决定采样的 Control Signal Active Edge，按 Data 的 Setup 和 Hold 要求排出前后边沿。时钟与 Control Pulse 选 RZ 或 RO，需要两边界的 Data 用 SBC，其他普通数据可选 NRZ 或 DNRZ。</p>
+<figure><img src="assets/figures/ch07-fig-10.svg" alt="Control Edge 前后的 Setup Time 与 Hold Time"><figcaption>图 7-10 · Control Edge 前后的 Setup Time 与 Hold Time</figcaption></figure>
+<h2 id="section-4">Output Data、Comparator、Strobe 与负载 · 原书 7-18 至 7-25</h2>
+<h3 id="output-data-7-18">Output Data · 原书 7-18</h3>
+<p>输出测试组合 DUT 的预期 Vector Data、Output Strobe、VOL/VOH、IOL/IOH 和 Time Set。比较器按 Strobe 给定时刻读取 Pin，最终由期望字符解释读数。</p>
+<h3 id="testing-outputs">Testing Outputs</h3>
+<table>
+<thead>
+<tr>
+<th>期望字符</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L</td>
+<td>Strobe 时 Vout ≤ VOL</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Strobe 时 Vout ≥ VOH</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>通过负载使 High Z 的 Pin 落在比较器的中间窗口，按平台设置判定</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Mask 该次输出比较</td>
+</tr>
+</tbody>
+</table>
+<h3 id="testing-valid-lh-output-levels-7-19">Testing Valid (L/H) Output Levels · 原书 7-19</h3>
+<figure><img src="assets/figures/ch07-fig-11.svg" alt="L/H 的通过区间与中间区间"><figcaption>图 7-11 · L/H 的通过区间与中间区间</figcaption></figure>
+<h3 id="output-testing-using-an-edge-strobe-7-20">Output Testing Using an Edge Strobe · 原书 7-20</h3>
+<p>高速测试常使用 Edge Strobe，只有选定时刻的电压参与判断。Strobe 时刻由 AC Specification 导出，编程时以 T0 为参考。图 7-12 期望 H，采样点已经越过 VOH，结果 Pass。</p>
+<p>Edge Strobe 取一个时间点。Window Strobe 检查一段时间内是否满足条件，能捕获落在窗口内的异常变化。输出在哪个边沿开始变化，要先看 DUT Timing Diagram。以驱动该变化的有效边沿为参考，把允许的 Propagation Delay 加到其后得到最早的规格比较点，并确认输出在 Strobe 内仍有效。注意 T0 附近的机台限制，优先让驱动和采样在同一周期内完成。可用较慢的周期先分辨输出电平有误还是到达时间太晚。</p>
+<figure><img src="assets/figures/ch07-fig-12.svg" alt="Edge Strobe 的采样位置"><figcaption>图 7-12 · Edge Strobe 的采样位置</figcaption></figure>
+<h3 id="output-testing-using-a-window-strobe-7-21">Output Testing Using a Window Strobe · 原书 7-21</h3>
+<p>图 7-13 期望 H，波形在 Window 内一度低于 VOH，结果 Fail。Ringing 或 Noise 也会使比较失败。</p>
+<figure><img src="assets/figures/ch07-fig-13.svg" alt="Window Strobe 的有效区间"><figcaption>图 7-13 · Window Strobe 的有效区间</figcaption></figure>
+<h3 id="testing-high-impedance-z-state-output-levels-7-22">Testing High Impedance (Z-State) Output Levels · 原书 7-22</h3>
+<p>输出进入 High Z 后已失去 Source/Sink 能力。无外部负载时，Pin 可能暂时保留上一个电平。用 Dynamic Load 或外部电阻将其拉到 1.5 V 或 2.0 V 等处在 VOL 与 VOH 之间的参考电压，再用反向比较逻辑检查。</p>
+<figure><img src="assets/figures/ch07-fig-14.svg" alt="Z-Compare 的 Fail、Pass、Fail 分区"><figcaption>图 7-14 · Z-Compare 的 Fail、Pass、Fail 分区</figcaption></figure>
+<h3 id="output-current-loading-developing-output-strobe-timing-7-23-7-24">Output Current Loading 和 Developing Output Strobe Timing · 原书 7-23 至 7-24</h3>
+<p>选择会使输出翻转的 Clock 或 Control Edge，等待允许的 Propagation Delay 后安排比较。对于 T0 两侧有限制的 ATE，要给 Strobe 与边界留足间隔。比较由 4 个因素决定：Vector 的 L/H/Z/X、VOL/VOH、电平采样时刻及 Mask。部分系统的 Global Mask 或 Master Mask 可覆盖 Vector 中的逐 Pin、逐 Cycle 选择。</p>
+<figure><img src="assets/figures/ch07-fig-15.svg" alt="向量、参考阈值、Strobe 与 Mask 的组合"><figcaption>图 7-15 · 向量、参考阈值、Strobe 与 Mask 的组合</figcaption></figure>
+<h3 id="output-loading-for-ac-tests-7-25-7-26">Output Loading for AC Tests · 原书 7-25 至 7-26</h3>
+<figure><img src="assets/figures/ch04-fig-04.svg" alt="用 R、D、C 模拟应用端负载"><figcaption>图 7-16 · 用 R、D、C 模拟应用端负载</figcaption></figure>
+<p>原书举例说明，Fixture 自身电容通常已经超过 15 pF，因此总规定值在 20–30 pF 以下时，视 Tester 而定，可能无需额外放置 CL。</p>
+<p>Dynamic Load 可在输出达到 Logic 0 或 Logic 1 时分别提供指定 IOL 或 IOH。没有 Programmable Load 时可由外部电阻提供所需负载。AC Timing 通常用原书第 4 章的示例网络模拟外部负载。Vout 为低时 D4 可导通形成加载路径，输出为高时 D4 反偏。原书的 AC Load 例中，三只对地二极管的压降合计约 2.1 V；开路时 5.0 V 电源经 2 kΩ RL 向此节点提供约 1.45 mA。当输出为 0.4 V，耦合二极管 D4 导通并将该节点拉到约 1.1 V，RL 支路电流约 1.95 mA。Fixture 本身的电容是总负载的一部分，计算应包括 Test Head、Trace、Socket 和 Pin 的寄生电容。</p>
+<h2 id="section-5">Vector Data 和执行步骤 · 原书 7-26 至 7-29</h2>
+<p>0/1 通常使 Driver 输出低/高；L/H/Z 对 DUT 输出比较；X 表示 Mask。Bi-directional Pin 的方向可逐 Cycle 改变。每个 Time Set 可指定周期、输入 Timing/Format、Driver 状态和比较 Timing。先根据规格配置 VDD、VIL/VIH/VOL/VOH、IOL/IOH/VREF，再设置周期和每组 Pin 的 Timing、Format 与 Strobe，装载 Pattern 并指定开始和结束地址，最后执行并读取结果。</p>
+<table>
+<thead>
+<tr>
+<th>Vector 字符</th>
+<th>Driver</th>
+<th>Comparator</th>
+<th>Pin 用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0、1</td>
+<td>On</td>
+<td>Off</td>
+<td>Input</td>
+</tr>
+<tr>
+<td>L、H、Z</td>
+<td>Off</td>
+<td>On</td>
+<td>Output</td>
+</tr>
+<tr>
+<td>X</td>
+<td>Off</td>
+<td>Off</td>
+<td>Ignore</td>
+</tr>
+</tbody>
+</table>
+<p>RAM 的 Read 和 Write 可使用不同的 Time Set，通过 Vector 的控制语句切换。参见<a href="ch10-test-vector-development.html">第 10 章</a>。</p>
+<h3 id="executing-a-functional-test-7-26">Executing a Functional Test · 原书 7-26</h3>
+<ol>
+<li>设置 VDD。</li>
+<li>设置 VIL/VIH、VOL/VOH。</li>
+<li>设置输出负载 IOL/IOH、VREF。</li>
+<li>定义 Test Cycle。</li>
+<li>配置所有输入的 Timing 和 Format。</li>
+<li>配置所有输出的 Strobe。</li>
+<li>指定 Vector Memory 的起始和结束位置。</li>
+<li>执行测试。</li>
+</ol>
+<h3 id="functional-specifications-7-27">Functional Specifications · 原书 7-27</h3>
+<p>Worst-case Functional Test 同时把各参数设到规格边界，速度快，适用于量产覆盖；单项验证一次只逼近一个参数，其余条件保留 Margin，便于定位。Gross Functional Test 用放宽的 Timing、电平和负载确认基本功能，并为 DC 的 Preconditioning 验证 Pattern。原书的 SRAM Gross 例将频率由约 66 MHz 降为 1 MHz，同时放宽相对边沿和电平。后面的 Clocked Inverter 例由 100 ns 放宽为 500 ns。Equation-based Timing 将若干相互关联的边沿写成共同变量的函数，使工程模式、速度档和 At-speed 设置可以一起改变。修改周期后要核查应保持固定的绝对限值。</p>
+<h3 id="relaxed-parameters">Relaxed Parameters</h3>
+<p>降低 VIL、提高 VIH 会放宽输入条件，例如把 VIL 从 0.8 V 降到 0.4 V。普通 L/H 比较可暂把 VOL 和 VOH 都设为 1.5 V，使两个判断更容易通过。Z-Compare 需要正宽度的中间窗口。Timing 可用较低 Test Rate、较长 Setup/Hold 和较晚的输出比较来放宽。</p>
+<h3 id="timing-parameters-minmax-voltages">Timing Parameters 和 MIN/MAX Voltages</h3>
+<p>检查 Setup、Hold、最小 Pulse Width 和 Propagation Delay。复杂交互可能需按不同条件多次执行。以 VDD = 5.0 V ±10% 为例，分别用 4.5 V 和 5.5 V 执行 Vector。若输入或输出限值按 VDD 比例定义，切换供电时一并更新参考值。</p>
+<h3 id="gross-functional-tests-7-28-7-29">Gross Functional Tests · 原书 7-28 至 7-29</h3>
+<p>Gross Functional 也称 Basic Functional 或 Wiggle Test。开发中可检查要在整个程序内使用的向量，在量产中可早测，也可仅在严条件失败时运行，以节省平均测试时间并保留良率分析信息。典型条件由开发人员决定。应保持各信号有效边沿的相对关系。</p>
+<figure><img src="assets/figures/ch07-fig-17.svg" alt="SRAM 在 Gross Functional 条件下的波形"><figcaption>图 7-17 · SRAM 在 Gross Functional 条件下的波形</figcaption></figure>
+<h3 id="equation-based-timing-7-29">Equation Based Timing · 原书 7-29</h3>
+<p>原书的 SCALE 示例在 SCALE = 1 时使用 15 ns Write Cycle。地址有效窗为 0–15 ns，DATA IN 为 2–14 ns，CS1/、CS2 和 WE/ 的有效窗为 2–13 ns，OE/ 为 2–11 ns。除 Cycle 起点外，以基准位置乘 SCALE 可同步移动这些边沿。示例的 OUTPUT_VALID 取 WriteCycle × 0.75，STROBEWINDOW1 固定定义为 2 ns，说明不是所有量都随 SCALE 改变。</p>
+<h2 id="section-6">Clocked Inverter 例子 · 原书 7-30 至 7-36</h2>
+<p>教材构造的 Clocked Inverter 在 Clock 上升沿锁存 DATA IN，在下降沿后更新 DATA OUT，输出逻辑是采样值的反码。Clock 不活动时，没有新数据输出。Pin 1 是 DATA IN，Pin 2 是 Clock，Pin 3 是 DATA OUT，Pin 4 接 DPS1，Pin 5 接 Ground。规格为 VDD 5.0 V，VIL 0.8 V，VIH 2.0 V，VOL 0.4 V，VOH 2.4 V。Clock 10 MHz、50% Duty Cycle，DATA IN Setup ≥ 15 ns、Hold ≥ 5 ns，下降沿至 DATA OUT 的 Propagation Delay ≤ 8 ns。</p>
+<h3 id="the-items-needed-to-test-this-device-7-31">The Items Needed to Test This Device · 原书 7-31</h3>
+<p>需要 Load Board、Test Socket、Bypass Capacitor 和连线，以及电源与 Ground、输入电平、输出比较参考、Timing/Format/Strobe、逻辑向量。</p>
+<figure><img src="assets/figures/ch07-fig-18.svg" alt="Clocked Inverter 与 Test System Resources"><figcaption>图 7-18 · Clocked Inverter 与 Test System Resources</figcaption></figure>
+<h3 id="programming-tester-resources-7-32">Programming Tester Resources · 原书 7-32</h3>
+<p>DPS1 提供 5.0 V，Hardware Ground Plane 接器件 GND。RVS 给 Driver 提供 0.8 V、2.0 V，给 Comparator 提供 0.4 V、2.4 V。期望 L 且实测高于 VOL，或期望 H 且实测低于 VOH，都会 Fail。计算时序时先确定 10 MHz 对应 100 ns，依次排出 Clock、Data Input 和 Data Output 的比较窗口。小型例子的 Test Pattern 可手写并存入 Vector Memory。</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>原书规格测试设置</th>
+<th>根据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle</td>
+<td>100 ns</td>
+<td>1 / 10 MHz</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>RZ，25–75 ns 为高</td>
+<td>宽度 50 ns，与周期之比为 50%</td>
+</tr>
+<tr>
+<td>DATA IN</td>
+<td>SBC，有效数据 10–30 ns</td>
+<td>25 − 15 = 10，25 + 5 = 30</td>
+</tr>
+<tr>
+<td>DATA OUT</td>
+<td>Window Strobe 83–93 ns</td>
+<td>75 + 8 = 83 ns，窗口与下个周期留出间隔</td>
+</tr>
+<tr>
+<td>Pattern</td>
+<td>起始地址 0、结束 6</td>
+<td>每行一个 Cycle，共七行向量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-test-vector-pattern-7-33">The Test Vector Pattern · 原书 7-33</h3>
+<p>下表对应原书 7-33（原表题为表 6-1）。CLOCK 为 0 时，RZ 不产生有效 Clock Pulse。</p>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>DATA IN</th>
+<th>CLOCK</th>
+<th>DATA OUT</th>
+<th>预期行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>L</td>
+<td>输入 1，输出 0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>H</td>
+<td>输入 0，输出从 0 变为 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>L</td>
+<td>输入 1，输出从 1 变为 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>L</td>
+<td>无有效 Clock Pulse，输出保持 0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+<td>H</td>
+<td>输入 0，输出 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td>0</td>
+<td>H</td>
+<td>无有效 Clock Pulse，输出保持 1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>1</td>
+<td>1</td>
+<td>L</td>
+<td>输入 1，输出 0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="specification-test-conditions-for-the-clocked-inverter-7-34">Specification Test Conditions for the Clocked Inverter · 原书 7-34</h3>
+<figure><img src="assets/figures/ch07-fig-19.svg" alt="Clocked Inverter 规格测试波形"><figcaption>图 7-19 · Clocked Inverter 规格测试波形</figcaption></figure>
+<h3 id="gross-functional-test-conditions-for-the-clocked-inverter-7-34-7-35">Gross Functional Test Conditions for the Clocked Inverter · 原书 7-34 至 7-35</h3>
+<figure><img src="assets/figures/ch07-fig-20.svg" alt="Clocked Inverter 的 Gross Functional Test 波形"><figcaption>图 7-20 · Clocked Inverter 的 Gross Functional Test 波形</figcaption></figure>
+<p>Gross 方案把周期放宽到 500 ns，并放宽边沿和电平。规格方案加载上述设定及 Vector File，执行 Pattern，再按规定把电平与供电退回安全状态。此例在书中的器件说明是教学规格，未给出厂商或型号。</p>
+<p>Gross 图中的 DATA IN 用 NRZ，在 T0 更新，Clock 仍用 RZ。放宽比较时刻使输出有更多时间稳定。规格测试失败而 Gross 通过时，可一次恢复一个参数到规格值，查找电平或时序敏感点。</p>
+<h3 id="test-program-statements-for-clocked-inverter-7-36">Test Program Statements for Clocked Inverter · 原书 7-36</h3>
+<pre><code>Begin Program
+  Connect DPS1 pin 4
+  Connect GND pin 5
+  Data_in input pin 1
+  Clock input pin 2
+  Data_out output pin 3
+  Set DPS1 5 V
+  Set VIL 0.8 V, VIH 2.0 V
+  Set VOL 0.4 V, VOH 2.4 V
+  Set Test Period 100 ns
+  Set Clock start_edge 25 ns, stop_edge 75 ns, format RZ
+  Set Data_in start_edge 10 ns, stop_edge 30 ns, format SBC
+  Set Data_out start_strobe 83 ns, stop_strobe 93 ns
+  At Vector Location 0
+  Load Pattern (test_vectors)
+  Start Pattern 0
+  Stop Pattern 6
+  Execute Test_pattern
+  Set VIL, VIH, VOL, VOH to 0.0 V
+  Set DPS1 0.0 V
+End Program
+</code></pre>
+<p><a id="functional-opens-shorts"></a></p>
+<h2 id="section-7">Functional Opens and Shorts · 原书 7-37 至 7-41</h2>
+<h3 id="standard-functional-tests-7-37">Standard Functional Tests · 原书 7-37</h3>
+<p>各电路须按设计开发其 Functional Pattern。以下小节用通用的执行方法说明几类常规参数测试。</p>
+<h3 id="opens-and-shorts-functional-method">Opens and Shorts — Functional Method</h3>
+<p>设 Cycle 为 1 µs，Strobe 从 900 ns 开始，窗口宽度 10 ns。VDD 和 VSS 都接 Ground。借 VIL = 0 V 将非测试 Signal Pin 拉低。Dynamic Load 给上方 Diode 提供 400 µA 与 +3 V 参考电压。</p>
+<figure><img src="assets/figures/ch07-fig-21.svg" alt="以 Functional Comparator 在周期末采样"><figcaption>图 7-21 · 以 Functional Comparator 在周期末采样</figcaption></figure>
+<p>目标与第 5 章相同，改用 Pattern、Dynamic Load 和 Comparator。以 5 个 Signal Pin 为例，先执行 00000，将所有信号置 0；接着依次执行 Z0000、0Z000、00Z00、000Z0、0000Z。每周期只关闭一个 Driver 并对该 Pin 做 Z-Compare，其余仍被拉低。另可单独执行 ZZZZZ 做补充检查。原书正向示例的 VREF = 3 V、IOL Load = 400 µA，Z 窗口为 +0.2 至 +1.5 V。正常约 +0.65 V，短接约 0 V，开路被拉向 VREF。原书有一处把同一电流写为 400 mA，按本节设置和图示使用 400 µA。</p>
+<figure><img src="assets/figures/ch07-fig-22.svg" alt="Walking Z 测试逐周期关闭单 Pin Driver"><figcaption>图 7-22 · Walking Z 测试逐周期关闭单 Pin Driver</figcaption></figure>
+<p>Strobe 选在 900 ns，让 Current Load 与保护 Diode 充分稳定。上方 VDD Diode 测试的其余 Pin 始终被驱到 Ground，Pin-to-Pin Short 因此也读出近 0 V。上方测试全通过后，下方 VSS Diode 只需验证 Open。将 VREF 设为 −3 V，IOH 设为 −400 µA，Compare Window 设为 −1.5 V 至 −0.2 V，仅执行第 7 个向量 ZZZZZ，可同时测试五个 Pin。</p>
+<figure><img src="assets/figures/ch07-fig-23.svg" alt="下方 VSS Diode 的并行测试"><figcaption>图 7-23 · 下方 VSS Diode 的并行测试</figcaption></figure>
+<p>Functional Method 速度快，Datalog 记录的是失败比较而非具体电压，原书的“+”标记失败 Pin。可在这项失败时再执行 DC Serial Test 记录电压，保留定位信息。</p>
+<h3 id="functional-shorts-datalog-key-points-7-41">Functional Shorts Datalog 和 Key Points · 原书 7-41</h3>
+<p><strong>Datalog 示例</strong>。Test 1 的 Stage 9（SHORTS），Pattern 为 contact，起始 3、结束 103，共 101 个 Vector，模式 norm，整体 Fail。Site 1 在记录 2、6、31、37、44、55、56 和 57 上各出现一个“+”。</p>
+<pre class="listing" aria-label="Functional Opens/Shorts Datalog，逐列转录"><code>    Column             1         2         3         4         5
+Site Vector   12345678901234567890123456789012345678901234567890123456789
+   1      2   +0000000000000000000000000000000000000000000000000000000000
+   1      6   0000+000000000000000000000000000000000000000000000000000000
+   1     31   00000000000000000000000000000+00000000000000000000000000000
+   1     37   00000000000000000000000000000000000+00000000000000000000000
+   1     44   000000000000000000000000000000000000000000+0000000000000000
+   1     55   00000000000000000000000000000000000000000000000000000+00000
+   1     56   000000000000000000000000000000000000000000000000000000+0000
+   1     57   00000000000000000000000000000000000000000000000000000000+00</code></pre>
+<details class="datalog-reference">
+<summary>查看原书 Datalog 和 Pin 表头（7-41 页）</summary>
+<figure><a href="assets/figures/ch07-datalog-166.png"><img src="assets/figures/ch07-datalog-166.png" alt="Functional Opens/Shorts Datalog 原图，含 Pin 名称表头与所有列。"></a><figcaption>原书 Functional Opens/Shorts Datalog。点击可按原始尺寸核对列名和字符。</figcaption></figure>
+</details>
+<p>“+” 指明未通过 Z-Compare 的向量位置与 Pin。它能定位导通、短接或接口异常的候选 Pin。测试条件由保护结构和 ATE 能力决定，Device Specification 通常没有列出此项限值。Functional 方法使用 Programmable Current Load 和 Comparator，适合快速筛选，失败时再执行 <a href="ch05-opens-and-shorts.html">DC Serial/Static</a>。</p>
+<h2 id="section-8">VIL/VIH 与带负载的 VOL/VOH · 原书 7-42 至 7-49</h2>
+<h3 id="vilvih-7-42">VIL/VIH · 原书 7-42</h3>
+<p>VIL 是应用到输入且保证被识别为 Logic 0 的最高电压。VIH 则是保证被识别为 Logic 1 的最低电压。TTL 常见值是 0.8 V 与 2.0 V。纯 CMOS 例为 0.3 × VDD 与 0.7 × VDD，也有 CMOS Family 使用 TTL-compatible 电平。</p>
+<h3 id="why-test-for-vilvih-vilvih-functional-test-method">Why Test for VIL/VIH? 和 VIL/VIH Functional Test Method</h3>
+<p>VIL 和 VIH 虽常写在 DC Characteristics 中，要用 Functional Test 证明 DUT 内部确实把它们当作正确状态。输入分别按 VIL Max、VIH Min 驱动，在 VDDMIN 与 VDDMAX 各运行一次，输出结果在 Datalog 上表现为 Output Compare Failure。查错时可临时把低电平下调、高电平上调，或放慢 Timing；还要查看噪声、串扰、地弹、电源稳定和输入波形。第 7 章的 SRAM 例表用 VIH = 2.0 V、VIL = 0.8 V；第 4 章的示例规格和练习采用 VIH = 2.2 V。</p>
+<figure><img src="assets/figures/ch07-fig-24.svg" alt="按规格 VIL 和 VIH 驱动，并从输出检查识别结果"><figcaption>图 7-24 · 按规格 VIL 和 VIH 驱动，并从输出检查识别结果</figcaption></figure>
+<h3 id="vilvih-trouble-shooting-key-points-7-43-7-44">VIL/VIH — Trouble Shooting 和 Key Points · 原书 7-43 至 7-44</h3>
+<ol>
+<li>开 Datalog，先用 Known-good DUT 复测。故障表现为下游输出状态失配。</li>
+<li>VIL 可降至 0 V，VIH 可升至 VDD，再运行，正常应和 Gross Functional 一样通过。</li>
+<li>将 VIH 恢复到规格而保留放宽后的 VIL。若通过，继续检查 VIL。若失败，其余 Pin 放宽，只将一个 Pin 的 VIH 设为规格，逐 Pin 检查。VIL 也可用同样办法单独验证。</li>
+<li>若负载或频率引发噪声，先去掉负载或减慢速度。Device Specification 若规定 Static Noise-free Environment，量产测试应用电平需考虑该条件。</li>
+</ol>
+<h3 id="voliol-vohioh-functional-test-7-45">VOL/IOL VOH/IOH Functional Test · 原书 7-45</h3>
+<p>VOL 是指定 IOL 下的最大低态输出电压，IOL 是 Sinking 电流能力。VOH 是指定 IOH 下的最小高态输出电压，IOH 是 Sourcing 电流能力。</p>
+<h3 id="why-test-functionally-for-voliol-vohioh-dynamic-test-method">Why Test Functionally for VOL/IOL VOH/IOH? 和 Dynamic Test Method</h3>
+<p>Functional VOL/IOL、VOH/IOH 使用 Comparator 的 VOL/VOH 和动态或电阻负载的 IOL/IOH，同步验证电压、电流。书中用 VDD = 4.75 V、VOL Max = 0.4 V @ 8.0 mA、VOH Min = 2.4 V @ −5.2 mA。如果多个输出同时加载产生供电噪声，可分组验证并适当放慢周期，使比较发生在输出稳定后，再与静态 PMU 结果对照。</p>
+<p>规格还可能按电源或 Ground 指定，例如 VOL = VSS + 0.1 V、VOH = VDD − 0.1 V。动态测试比以 Serial/Static PMU 逐 Pin 检查更快。弱 Output Buffer 在负载下不能维持规定电压，因而被 Comparator 检出。</p>
+<figure><img src="assets/figures/ch07-fig-25.svg" alt="在 IOL/IOH 负载下用 VOL/VOH 比较"><figcaption>图 7-25 · 在 IOL/IOH 负载下用 VOL/VOH 比较</figcaption></figure>
+<h3 id="voliol-vohioh-trouble-shooting-7-46">VOL/IOL VOH/IOH — Trouble Shooting · 原书 7-46</h3>
+<p>先开 Datalog，并在可用时测试标准器件。区分 Fail 只发生在 L、只发生在 H、或两种状态都发生。可分别放宽参考电压和负载电流以定位。满负载会延长状态转换时间，可降频和延后 Strobe。</p>
+<h3 id="functional-volvoh-datalog-key-points-7-47">Functional VOL/VOH Datalog 和 Key Points · 原书 7-47</h3>
+<p><strong>Datalog 示例</strong>。Test 14（VOLVOH）用 BSCAN:Pattern，起始 13188、结束 14621，共 1434 个 Vector，模式 norm，整体 Fail。下表保留原书报告中每个地址的故障标记。下方等宽文本按原书列位转录，共 59 列。Pin 名称见展开的原图。</p>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>故障标记</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13285</td>
+<td><code>.</code> <code>&lt;/code&gt; <code>&lt;/code&gt;</td>
+</tr>
+<tr>
+<td>13978</td>
+<td><code>.</code> <code>&lt;/code&gt;</td>
+</tr>
+<tr>
+<td>13986</td>
+<td><code>.</code></td>
+</tr>
+<tr>
+<td>13997</td>
+<td><code>&lt;/code&gt;</td>
+</tr>
+</tbody>
+</table>
+<pre class="listing" aria-label="Functional VOL/VOH Datalog，逐列转录"><code>    Column             1         2         3         4         5
+Site Vector   12345678901234567890123456789012345678901234567890123456789
+   1  13285   10XX01ZZ.\0LLZZZZZZZZZ010100HHLHXX010LHL01XXX010LLLLH\XLLLL
+   1  13978   10XX01ZZ.\0LLZZZZZZZZZ010100HHLHXX010LHL01XXX010LLLLHHXLHLL
+   1  13986   XX01ZZLH0LLZZZZZZZZZ010100HH.HXX010LHL01XXX010LLLLHHXLLLL10
+   1  13997   10XX01ZZLH0LLZZZZZZZZZ010100HHLHXX010L\L01XXX010LLLLHHXLHLL</code></pre>
+<details class="datalog-reference">
+<summary>查看原书 Datalog 和 Pin 表头（7-47 页）</summary>
+<figure><a href="assets/figures/ch07-datalog-172.png"><img src="assets/figures/ch07-datalog-172.png" alt="Functional VOL/VOH Datalog 原图，含 Pin 名称表头与所有列。"></a><figcaption>原书 Functional VOL/VOH Datalog。点击可按原始尺寸核对列名和字符。</figcaption></figure>
+</details>
+<p>“.” 表示期望 L 的比较失败，“\” 表示期望 H 的比较失败。故障在对应 Signal 下显示。高电流引起 DUT 内部噪声时，减少每次同时加载的 Pin 数并分批执行。</p>
+<h3 id="resistive-output-loading-7-48">Resistive Output Loading · 原书 7-48</h3>
+<figure><img src="assets/figures/ch07-fig-26.svg" alt="以单电阻及 VREF 生成输出电流负载"><figcaption>图 7-26 · 以单电阻及 VREF 生成输出电流负载</figcaption></figure>
+<p>单电阻连接 Pin 和 VREF。令 iH = |IOH|，则 VREF = (IOL × VOH + iH × VOL) / (IOL + iH)，R = (VREF − VOL) / IOL。图 7-26 采用 IOL = 1.6 mA、iH = 0.4 mA，算得 VREF = 2.0 V，R = 1 kΩ。按本节 256 × 4 SRAM 的负载另算，VREF ≈ 1.61 V，R ≈ 152 Ω。公式里的 IOH 使用幅值，ATE Force Current 仍按其符号规则设置。VIL/VIH 与 VOL/VOH 之间的电平差提供 Noise Margin；上述条件仍依赖 Sourcing/Sinking 的负载范围。</p>
+<h3 id="inputoutput-levels-relationship-7-49">Input/Output Levels Relationship · 原书 7-49</h3>
+<p>一个器件的 Output 驱动另一个器件的 Input 时，此例的高态 Margin 为 2.4 − 2.0 = 0.4 V，低态 Margin 为 0.8 − 0.4 = 0.4 V。</p>
+<figure><img src="assets/figures/ch07-fig-27.svg" alt="Logic 0 和 Logic 1 各有 400 mV Noise Margin"><figcaption>图 7-27 · Logic 0 和 Logic 1 各有 400 mV Noise Margin</figcaption></figure>
+<h2 id="section-9">Functional Z-State 与 Open Drain / Open Source · 原书 7-50 至 7-54</h2>
+<h3 id="functional-z-state-high-impedance-testing-7-50">Functional Z-State — High Impedance Testing · 原书 7-50</h3>
+<p>Bi-directional 或 Three-state Output 可能在多个不同逻辑条件下关断。通过不同 Vector Sequence 检查这些条件是否都能在动态运行中达到 High Z。</p>
+<h3 id="why-test-z-state-functionally-test-method">Why Test Z-State Functionally? 和 Test Method</h3>
+<p>用 Pattern 使输出在驱动和 High Z 间切换。外部负载把已关断输出拉向位于 VOL 与 VOH 之间的 VREF，常见值有 1.5 V 或 2.0 V。其到达时间取决于 Load Current 和总电容，应留稳定时间再 Z-Compare。空 Socket 往往会通过 Z 采样，但会在 L/H 期望处失败。若 Datalog 显示 Z 读得过低或过高，要区分输出仍使能、驱动时刻过早、负载设置和硬件电容的差异。</p>
+<figure><img src="assets/figures/ch07-fig-28.svg" alt="Functional Z-State 的负载和比较窗口"><figcaption>图 7-28 · Functional Z-State 的负载和比较窗口</figcaption></figure>
+<h3 id="functional-tri-state-datalog-trouble-shooting-7-51-7-52">Functional Tri-State Datalog 和 Trouble Shooting · 原书 7-51 至 7-52</h3>
+<p><strong>Datalog 示例</strong>。TriState:Pattern 起始 104、结束 57180，共 57077 个 Vector，模式 norm，整体 Fail。</p>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>故障标记</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>v</code></td>
+</tr>
+<tr>
+<td>48</td>
+<td><code>vvv</code></td>
+</tr>
+<tr>
+<td>49</td>
+<td><code>vv</code></td>
+</tr>
+<tr>
+<td>50</td>
+<td><code>v</code></td>
+</tr>
+<tr>
+<td>51</td>
+<td><code>^</code></td>
+</tr>
+<tr>
+<td>70</td>
+<td><code>vvv</code></td>
+</tr>
+<tr>
+<td>71</td>
+<td><code>vv</code></td>
+</tr>
+<tr>
+<td>72</td>
+<td><code>v</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="listing" aria-label="Functional Tri-state Datalog，逐列转录"><code>    Column             1         2         3         4         5
+Site Vector   12345678901234567890123456789012345678901234567890123456789
+   1      1   XXXXXXXXXXZZZZXXXXXXXXXXXXZZZZXXXvXXXXXXXXXXXXXXXXZZZZZZZZZ
+   1     48   XXXXXXXXXXvvvZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   1     49   XXXXXXXXXXZvvZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   1     50   XXXXXXXXXXZvZZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   1     51   XXXXXXXXXXZZZZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX^ZZZZZZZZ
+   1     70   XXXXXXXXXXvvvZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   1     71   XXXXXXXXXXZvvZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+   1     72   XXXXXXXXXXZvZZXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</code></pre>
+<details class="datalog-reference">
+<summary>查看原书 Datalog 和 Pin 表头（7-51 页）</summary>
+<figure><a href="assets/figures/ch07-datalog-176.png"><img src="assets/figures/ch07-datalog-176.png" alt="Functional Tri-state Datalog 原图，含 Pin 名称表头与所有列。"></a><figcaption>原书 Functional Tri-state Datalog。点击可按原始尺寸核对列名和字符。</figcaption></figure>
+</details>
+<p>“v” 表示低于 VOL，“^” 表示高于 VOH。在有标准 DUT 时先对照复测。移除 DUT 后重新执行：仅含 Z-Compare 的 Pattern 通常通过，与 L/H 共用的 Pattern 会在这些有效状态处失败。若 DUT 由有效电平切到 High Z 后尚未稳定，可减慢 Test Rate，把 Strobe 向后移。Wafer Test、Hand Test 和 Auto Handler 的电容可能不同，同一个 VREF 和负载条件下稳定时间也会变化。</p>
+<h3 id="functional-z-state-key-points">Functional Z-State — Key Points</h3>
+<p>按动态 Pattern 执行，外部负载提供中间电平。测试结果受 Pin 总电容以及 Comparator、IOL/IOH、VREF 设置影响。Device Specification 一般不定义该 Functional Test 的全部条件。</p>
+<h3 id="open-drain-open-source-outputs-7-53-7-54">Open Drain / Open Source Outputs · 原书 7-53 至 7-54</h3>
+<p>Open Drain 只能主动拉低，关闭时需要外部 Pull-up；Open Source 只能主动拉高，关闭时由 Pull-down 提供低电平。测试要按相应的驱动与 Z 状态设置 Pattern。电阻和负载电容会形成 RC，限制关闭后自然恢复的边沿速度；高速测试前要按规格检查负载、电平、Strobe 和是否需要分开测驱动状态。</p>
+<figure><img src="assets/figures/ch07-fig-29.svg" alt="Open Drain 的 Pull-up 与 Open Source 的 Pull-down"><figcaption>图 7-29 · Open Drain 的 Pull-up 与 Open Source 的 Pull-down</figcaption></figure>
+<p>高速时，过大的 Pull-up/Pull-down 电阻或过小的 Dynamic Load Current 会使输出在 Strobe 前来不及达到比较阈值。应以实际接口电容确认波形，尤其在 Wafer、Hand Test 和 Auto Handler 间移动程序时。</p>
+
+  <footer><nav aria-label="继续阅读"><a href="ch06-dc-parameters.html">上一章</a><a href="ch08-ac-parameters.html">下一章</a><a href="index.html">讲义目录</a></nav>
+    <p class="source">来源为 Guy Perry，<cite>The Fundamentals of Digital Semiconductor Testing</cite>，Version 2.03，第 7 章。</p>
+  </footer>
+</main>
+</body>
+</html>

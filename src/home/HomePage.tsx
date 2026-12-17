@@ -112,6 +112,21 @@ function PatternPracticeCard() {
   )
 }
 
+function DigitalTestingBookCard() {
+  const { t } = useLocale()
+  return (
+    <a className="home__card is-ready home__card--core" href={`${import.meta.env.BASE_URL}courses/digital-testing-zh/index.html`}>
+      <span className="home__card-top">
+        <span className="home__card-title">
+          <strong>{t(loc('数字半导体测试基础（中文版）', 'Fundamentals of Digital Semiconductor Testing (Chinese)'))}</strong>
+        </span>
+      </span>
+      <p>{t(loc('按 Guy Perry 原书顺序阅读 16 章中文正文，配有练习与答案、术语表和 Datasheet。', 'Read the 16 chapters of Guy Perry’s book in Chinese, with exercises and answers, a glossary, and datasheets.'))}</p>
+      <span className="home__card-foot">{t(loc('打开课程目录', 'Open course contents'))}</span>
+    </a>
+  )
+}
+
 export function HomePage() {
   const { t } = useLocale()
   const progress = useProgress()
@@ -186,7 +201,7 @@ export function HomePage() {
                 </a>
               )
             })}
-            {group.kind === 'core' ? <><GameCard /><PatternPracticeCard /></> : null}
+            {group.kind === 'core' ? <><DigitalTestingBookCard /><GameCard /><PatternPracticeCard /></> : null}
           </div>
         </section>
       ))}
