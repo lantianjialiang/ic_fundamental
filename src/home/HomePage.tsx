@@ -34,7 +34,6 @@ const TAGS: Partial<Record<TrackId, typeof ui.progress.trackTag>> = {
   prep: ui.progress.trackTagStarter,
   mos: ui.progress.trackTagStarter,
   digital: ui.progress.trackTag,
-  'dc-quick': ui.progress.trackTag,
   fund: ui.progress.trackTag,
   bench: ui.progress.trackTagHandsOn,
 }
@@ -142,7 +141,6 @@ export function HomePage() {
         'prep', 'mos', 'digital', 'fund', 'bench',
         <GameCard key="game" />,
         <PatternPracticeCard key="pattern" />,
-        'dc-quick',
         <DigitalTestingBookCard key="digital-testing-book" />,
       ],
     },
