@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type ReactElement } from 'react'
 import { useLocale } from '../i18n/LocaleContext'
 import { ui } from '../i18n/ui'
 import { loc } from '../i18n/locale'
@@ -15,7 +15,6 @@ const OPEN_PAGE: Record<TrackPageKind, (typeof HOME_EXTRA)['openGlossary']> = {
   changelog: HOME_EXTRA.openChangelog,
 }
 
-const CORE: TrackId[] = ['prep', 'mos', 'digital', 'fund', 'bench']
 const ELECTIVE: TrackId[] = [
   'pcb',
   'mfg',
@@ -131,21 +130,24 @@ export function HomePage() {
   const { t } = useLocale()
   const progress = useProgress()
   const byId = new Map(TRACKS.map((track) => [track.id, track]))
-  const groups = [
+  const groups: Array<{
+    title: typeof ui.progress.coreGroup
+    kind: 'core' | 'elective' | 'reference'
+    cards: Array<TrackId | ReactElement>
+  }> = [
     {
       title: ui.progress.coreGroup,
-      ids: CORE,
       kind: 'core',
-      extraCards: <><GameCard /><PatternPracticeCard /></>,
+      cards: [
+        'prep', 'mos', 'digital', 'fund', 'bench',
+        <GameCard key="game" />,
+        <PatternPracticeCard key="pattern" />,
+        'dc-quick',
+        <DigitalTestingBookCard key="digital-testing-book" />,
+      ],
     },
-    { title: ui.progress.electiveGroup, ids: ELECTIVE, kind: 'elective' as const },
-    { title: ui.progress.referenceGroup, ids: REFERENCE, kind: 'reference' as const },
-    {
-      title: ui.progress.digitalTestingGroup,
-      ids: ['dc-quick'] satisfies TrackId[],
-      kind: 'core',
-      extraCards: <DigitalTestingBookCard />,
-    },
+    { title: ui.progress.electiveGroup, cards: ELECTIVE, kind: 'elective' },
+    { title: ui.progress.referenceGroup, cards: REFERENCE, kind: 'reference' },
   ]
 
   return (
@@ -169,8 +171,9 @@ export function HomePage() {
         <section key={group.title.zh} className="intro__section">
           <p className="home__group">{t(group.title)}</p>
           <div className="home__grid">
-            {group.ids.map((id) => {
-              const track = byId.get(id)
+            {group.cards.map((card) => {
+              if (typeof card !== 'string') return card
+              const track = byId.get(card)
               if (!track) return null
               const done = countDone(progress, track.lessons)
               const prefix = track.page
@@ -212,7 +215,6 @@ export function HomePage() {
                 </a>
               )
             })}
-            {group.extraCards}
           </div>
         </section>
       ))}

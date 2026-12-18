@@ -60,7 +60,6 @@ export const ui = {
     coreGroup: loc('第一组 · 核心必修', 'Group 1 · Core essentials'),
     electiveGroup: loc('第二组 · 按项目方向选修', 'Group 2 · Electives by project'),
     referenceGroup: loc('第三组 · 随时查的工具箱', 'Group 3 · Reference tools'),
-    digitalTestingGroup: loc('第四组 · 数字测试课程', 'Group 4 · Digital testing courses'),
     trackTag: loc('核心主线', 'Core path'),
     trackTagStarter: loc('零基础入门', 'Start here'),
     trackTagHandsOn: loc('动手实战', 'Hands-on'),
