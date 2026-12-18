@@ -15,8 +15,7 @@ const OPEN_PAGE: Record<TrackPageKind, (typeof HOME_EXTRA)['openGlossary']> = {
   changelog: HOME_EXTRA.openChangelog,
 }
 
-/** 首页按「主线 → 选修 → 工具」分组，而不是把 20 张卡片平铺。 */
-const CORE: TrackId[] = ['prep', 'mos', 'digital', 'dc-quick', 'fund', 'bench']
+const CORE: TrackId[] = ['prep', 'mos', 'digital', 'fund', 'bench']
 const ELECTIVE: TrackId[] = [
   'pcb',
   'mfg',
@@ -133,9 +132,20 @@ export function HomePage() {
   const progress = useProgress()
   const byId = new Map(TRACKS.map((track) => [track.id, track]))
   const groups = [
-    { title: ui.progress.coreGroup, ids: CORE, kind: 'core' as const },
+    {
+      title: ui.progress.coreGroup,
+      ids: CORE,
+      kind: 'core',
+      extraCards: <><GameCard /><PatternPracticeCard /></>,
+    },
     { title: ui.progress.electiveGroup, ids: ELECTIVE, kind: 'elective' as const },
     { title: ui.progress.referenceGroup, ids: REFERENCE, kind: 'reference' as const },
+    {
+      title: ui.progress.digitalTestingGroup,
+      ids: ['dc-quick'] satisfies TrackId[],
+      kind: 'core',
+      extraCards: <DigitalTestingBookCard />,
+    },
   ]
 
   return (
@@ -202,7 +212,7 @@ export function HomePage() {
                 </a>
               )
             })}
-            {group.kind === 'core' ? <><DigitalTestingBookCard /><GameCard /><PatternPracticeCard /></> : null}
+            {group.extraCards}
           </div>
         </section>
       ))}
