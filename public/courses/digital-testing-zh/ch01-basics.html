@@ -283,6 +283,7 @@
 </table>
 <p>F₁₆ = 15₁₀，FF₁₆ = 255₁₀。和十进制一样，最右一位的权重最低，向左每移动一位就乘上一个基数。十进制、二进制和十六进制的基数分别为 10、2 和 16。</p>
 <p>FF₁₆ 对应八个 bit。要把 Hex 转成 Decimal，可以逐个 Hex 位先写为四位 Binary，再以 2 的幂展开。B₁₆ = 1011₂，D₁₆ = 1101₂，所以 BD₁₆ = 10111101₂，展开为 128 + 0 + 32 + 16 + 8 + 4 + 0 + 1 = 189₁₀。非零数的零次幂为 1。</p>
+<figure><img src="assets/figures/ch01-binary-place-values.svg" alt="两个八位二进制数按位乘以 2 的幂，求和得到 127 和 189。"><figcaption>Binary 位权展开。FF₁₆ = 11111111₂ = 255₁₀，BD₁₆ = 10111101₂ = 189₁₀。高、低两个 Hex 位分别对应 16¹ 与 16⁰。</figcaption></figure>
 <h2 id="section-8">Digital Logic</h2>
 <p>两种常用 IC 技术是TTL（Transistor–Transistor Logic）和 CMOS（Complementary Metal–Oxide Semiconductor）。早期 TTL 一般比 CMOS 快，但功耗也更高。</p>
 <p>CMOS 的切换相关功耗随工作频率升高而增加，TTL 的功耗相对恒定。CMOS 可在相同面积内集成更多电路，因而成为大多数新设计常用的技术。</p>

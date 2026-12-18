@@ -157,6 +157,7 @@
 <h2 id="section-5">The PMU</h2>
 <p>PMU 能准确测量 DC，可 Force Current / Measure Voltage，也可 Force Voltage / Measure Current。部分 Tester 只有一个由全机共用的 PMU；有些有多个 PMU，分别服务若干 Channel，常以八或十六路为组。较高规格设备可为每个 Tester Channel 提供独立 PMU。</p>
 <figure><img src="assets/figures/ch03-fig-02.svg" alt="PMU 选择 Force 和 Measure 量程，Force 线载流，Sense 线接到 DUT。"><figcaption>图 3-2 · Precision Measurement Unit（PMU）。</figcaption></figure>
+<figure><img src="assets/figures/ch03-pmu-dual-limits.svg" alt="Double-ended comparison: Fail GT above Upper Limit and Fail LT below Lower Limit."><figcaption>PMU 双端判限。Fail GT 检查是否高于上限，Fail LT 检查是否低于下限。Disable 可跳过相应一侧的比较。</figcaption></figure>
 <h3 id="force-and-measurement-modes">Force and Measurement Modes</h3>
 <p>ATE 中的 Force 表示施加规定的 Voltage 或 Current。PMU 在 Force Current 时量测 Voltage，在 Force Voltage 时量测 Current。选好 Force 模式后，再设定所需施加值。</p>
 <h3 id="force-and-sense-lines">Force and Sense Lines</h3>
@@ -177,7 +178,7 @@
 <p>图 3-4 的计算例是 10 mA 流入 500 Ω，电压为 5 V。若最高允许电压为 5.25 V，可设 Fail GT 5.25 V，Voltage Clamp 设 6 V。若负载为 5,000 Ω，理想计算得到 50 V。开路时 PMU 会继续尝试升高电压，直到由 Compliance 或 Clamp 限制。设 6 V Clamp 时，读数可越过 5.25 V 而 Fail，PMU 电压仍会被限制在设定的钳位值。</p>
 <h2 id="section-6">The Pin Electronics</h2>
 <p>Pin Electronics（也称 Pin Card、PE、PEC 或 I/O Card）是 Test System 与 DUT 的接口，向 DUT 提供输入并接收输出。每种机台设计不完全相同，一般有 Driver、用于接通或断开 Driver 和 Load 的 I/O Switch、Voltage Comparator、PMU 接点及 Programmable Current Load。有些还加入高速电流比较或 Per-pin PMU。图 3-5 展示一个典型 Channel。</p>
-<figure><img src="assets/figures/ch03-fig-05.svg" alt="FDATA 进入 Driver；F1 隔离 Driver，F2 隔离动态负载，K1/K2/K3 连接 PE、PMU 和高速电流比较器。"><figcaption>图 3-5 · Pin Electronics。</figcaption></figure>
+<figure><img src="assets/figures/ch03-fig-05.svg" alt="FDATA 进入 Driver；F1 隔离 Driver，F2 隔离动态负载，K1/K2/K3 连接 PE、PMU 和高速电流比较器。"><figcaption>图 3-5 · Pin Electronics。F1 切换 Driver，F2 切换二极管桥动态负载，K1 连通信号通道。K2 将 PMU 的 Force/Sense 接到 DUT，K3 接入可选电流测量支路。</figcaption></figure>
 <h3 id="the-driver">The Driver</h3>
 <p>Driver 从 Test System 的高速部分取得格式化信号 FDATA，由 RVS 提供 VIL/VIH 参考。FDATA 要求驱动 Logic 0 时，Driver 输出 VIL。VIL 是保证 DUT 能识别为 Logic 0 的最高输入电压。要求驱动 Logic 1 时，Driver 输出 VIH，后者是保证识别为 Logic 1 的最低输入电压。</p>
 <p>将 Channel 用作 DUT 输入时，F1 FET 导通且 K1 Relay 闭合，Driver 信号到达 DUT。若 Channel 用作 DUT 输出或 Don’t Care，F1 FET 断开，隔离 Driver。F1 是高速开关，用于 I/O Switching。在这一过程中，同一个 DUT Pin 交替接收和发送数据。避免 ATE Driver 和 DUT 在同一 Channel 上同时驱动，这种情况称为 I/O Conflict 或 Bus Contention。</p>

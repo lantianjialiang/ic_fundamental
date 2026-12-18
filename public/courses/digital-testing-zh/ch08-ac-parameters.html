@@ -46,11 +46,11 @@
 <p>有时也要测两个输出之间的相对延迟，需要分别搜索两个边沿再求差。也把 Output Propagation Delay 称作 Critical Path Measurement。因果传播延迟以输出发生在其参考事件之后为前提，被测响应位于 Output Pin。<strong>Propagation Delay = 搜索结果 − 参考边沿时刻</strong>。</p>
 <h3 id="minimum-pulse-widths">Minimum Pulse Widths</h3>
 <p>通常需要分别检查 Pulse Low Time 和 Pulse High Time，也就是信号在 Logic 0、Logic 1 必须维持的最短时间。本例为 tWL Min = 20 ns、tWH Min = 25 ns。</p>
-<figure><img src="assets/figures/ch08-fig-04.svg" alt="相邻上升沿与下降沿之间的 Clock High Time 至少 25 ns，下降沿与下一上升沿之间的 Clock Low Time 至少 20 ns。"><figcaption>图 8-4 · Minimum Pulse Widths。</figcaption></figure>
+<figure><img src="assets/figures/ch08-fig-04.svg" alt="两条独立波形在 1.5 V 参考线上量出 25 ns 高脉宽和 20 ns 低脉宽。"><figcaption>图 8-4 · Minimum Pulse Widths。分别设置高脉宽和低脉宽的测试波形，以各自跨过 1.5 V 的两个边沿计算脉宽。</figcaption></figure>
 <p>缩短低或高电平段用于验证最短工作脉宽。凡移动 Control Edge，都要重新检查以它为参考的 Setup、Hold 和 Propagation Delay 等边沿。</p>
 <h3 id="maximum-frequency">Maximum Frequency</h3>
 <p>Maximum Operating Frequency（At-speed Test）用规格给出的最高工作频率测试。示例的 fMAX 为 22.2 MHz。高、低脉宽 25 ns 与 20 ns 合成长约 45 ns 的周期。At-speed 条件下要同时处理 Worst Case Setup/Hold、Minimum Pulse Width 和最慢 Propagation Delay。频率提高可能加重测试噪声，因此要仔细核对器件 Timing、负载及实际信号条件。</p>
-<figure><img src="assets/figures/ch08-fig-05.svg" alt="参考示例为 45 ns 周期，约 22.2 MHz。"><figcaption>图 8-5 · Maximum Frequency。</figcaption></figure>
+<figure><img src="assets/figures/ch08-fig-05.svg" alt="45 ns 周期中同时显示 Clock、DATA IN、CONTROL IN 和 Output Strobe 的相对位置。"><figcaption>图 8-5 · Maximum Frequency。Clock 的低态与高态分别占 20 ns 和 25 ns。DATA IN 和 CONTROL IN 与 Clock 边沿配合，输出稳定后由 Strobe 采样。</figcaption></figure>
 <p>移动 Clock 或其他 Control Edge 时，应保持所有关联时距。该测试用于验证器件最高工作频率。</p>
 <h3 id="output-enable-time">Output Enable Time</h3>
 <p>Output Enable Time 是输出从 High Z 切换到可驱动有效 Logic Level 的时间，从控制信号跃迁量到输出响应。本例 tDOE 是 OE/ 从高到低以后，O0–O3 都输出有效数据所需的时间，Max = 10 ns。用带中间参考电平（例如 2.0 V）的负载，使 High Z 状态具有可辨别的电压。有效数据通常依据 VOL/VOH，实际 Comparator Levels 查 Device Specification。</p>

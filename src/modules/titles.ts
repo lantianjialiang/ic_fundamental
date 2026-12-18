@@ -2,6 +2,7 @@ import { type LText } from '../i18n/locale'
 import { ui } from '../i18n/ui'
 import { type ModuleId } from './catalog'
 import { MOS_META } from './mos/meta'
+import { DC_QUICK_META } from './dc-quick/meta'
 import { PCB_META } from './pcb/meta'
 import { ANA_META } from './ana/meta'
 import { HS_META } from './hs/meta'
@@ -16,6 +17,7 @@ import { MFG_META } from './mfg/meta'
 import { APK_META } from './apk/meta'
 
 export const LESSON_TITLE: Record<ModuleId, LText> = {
+  ...DC_QUICK_META,
   mosPrimer: MOS_META.mosPrimer.title,
   mosIntro: MOS_META.mosIntro.title,
   mosChannel: MOS_META.mosChannel.title,

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="950" height="460" viewBox="0 0 950 460" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="745" viewBox="0 0 950 745" role="img" aria-labelledby="t">
 <title id="t">Parasitic SCR in CMOS Device</title>
 <style>text{font:17px system-ui,'Microsoft YaHei',sans-serif;fill:#172838}.head{font-size:20px;font-weight:700}.wire{fill:none;stroke:#49627b;stroke-width:2.5;stroke-linejoin:round}.guide{fill:none;stroke:#70859a;stroke-width:1.7;stroke-dasharray:5 5}</style>
-<rect width="950" height="460" rx="12" fill="#f3f7f8"/>
+<rect width="950" height="745" rx="12" fill="#f3f7f8"/>
 <text class="head" x="262" y="40" text-anchor="middle">Input Inverter</text>
 <text class="head" x="696" y="40" text-anchor="middle">Input Protection</text>
 <path class="wire" d="M49 52 H900 M475 32 V70 M109 99 V151 M377 99 V151 M551 99 V151 M828 99 V151"/>
@@ -25,4 +25,19 @@
 <text x="369" y="349">n+</text><text x="420" y="349">p−</text><text x="478" y="349">n−</text><text x="537" y="349">p+</text>
 <text class="head" x="458" y="400" text-anchor="middle">Four-layer Device</text>
 <text x="458" y="429" text-anchor="middle">寄生 NPN 和 PNP 交叉耦合 · Cathode 接 GND，Anode 接 VDD</text>
+
+<g aria-label="Parasitic SCR transistor model and symbol">
+<text class="head" x="35" y="475">Two-transistor Equivalent</text>
+<path class="wire" d="M288 505 V532 L248 554 M248 549 V584 M210 567 H248 M248 579 L288 601 H345 V605 H363 M363 585 V623 M363 595 L405 569 H454 V544 H210 V567 M363 616 L405 639 V679 M393 679 H417 M399 684 H411 M403 689 H407"/>
+<path d="M280 533l-10 1 3 8z M399 634l9 1 -2 7z" fill="#42627a"/>
+<circle cx="210" cy="567" r="4" fill="#42627a"/><circle cx="345" cy="605" r="4" fill="#42627a"/>
+<text x="287" y="496" text-anchor="middle">Anode · VDD</text><text x="279" y="557">PNP</text><text x="415" y="625">NPN</text>
+<text x="403" y="715" text-anchor="middle">Cathode · GND</text>
+<text x="33" y="564">Collector → Base</text><text x="33" y="630">PNP、NPN 交叉耦合</text>
+<text class="head" x="597" y="475">SCR Symbol</text>
+<path class="wire" d="M609 567 H664 M701 567 H775 M701 543 V590 M725 617 L701 590"/>
+<path d="M664 545 V589 L701 567 Z" fill="#d9f1e9" stroke="#42627a" stroke-width="2"/>
+<text x="597" y="573">A</text><text x="787" y="573">K</text><text x="727" y="639">G</text>
+<text x="686" y="685" text-anchor="middle">A · Anode　K · Cathode　G · Gate</text>
+</g>
 </svg>

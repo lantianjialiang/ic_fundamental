@@ -27,16 +27,22 @@
 <p>半导体电路先按 Wafer 形式制造。Wafer 是一片圆形硅片，许多独立电路制作在其上。一颗独立电路称为 Die，Die 的复数也写作 Dice。每颗 Die 与其余 Die 隔离，可以独立测试。</p>
 <p>制造完成后逐颗测试 Die。这个过程称 Wafer Probing 或 Die Sort，用来核实电压、电流、Timing 和功能。未满足 Device Specification 的 Die 会被标为 Fail。常用在不良 Die 上点墨的办法。所有 Die 测完后，沿切割道锯开 Wafer，将各颗 Die 分离，带墨点的不良品剔除。图 2-2 是从 Wafer 上切下的一颗未标墨点的 Die，可进入后续封装。</p>
 <figure><img src="assets/figures/ch02-fig-02.svg" alt="单颗 Die 的外围有 Bond Pad，Probe 在 Pad 上留下接触痕迹。"><figcaption>图 2-2 · 从 Wafer 锯下的单颗 Die。按 International Microelectronic Products 原照片所示部位重绘。</figcaption></figure>
-<p>实物参考可看单颗 Die 和 Bond Wire 的显微照片。<a href="#photo-4">图 2-4 实物对照</a></p>
+
+<figure class="equipment-photo" id="photo-2"><a href="assets/photos/ch02-probe-marks.jpg"><img src="assets/photos/ch02-probe-marks.jpg" width="456" height="345" alt="Bond Pad 上的 Probe Mark" loading="lazy"></a><figcaption><strong>Bond Pad 上的 Probe Mark。</strong>两处沿擦划方向延伸的印迹来自探针接触。该显微照片展示了擦痕较深、露出氧化层的案例。 <a href="https://www.swtest.org/swtw_library/2001proc/PDF/S8_01.pdf#page=19">Altis Semiconductor，SW Test Workshop</a></figcaption></figure>
+<p>焊线后的 Bond Pad 可与图 2-4 的显微照片对照。<a href="#photo-4">图 2-4 实物对照</a></p>
 <p>Die 边缘浅色矩形是 Bond Pad。Wafer Test 的 Probe 接触这些 Pad，封装时则通过 Bond Wire 把 Pad 连到 Package Pin。示例使用较软的铝 Pad，Probe 接触时可能留下小凹痕，称为 Probe Mark。Probe Operator 可通过观察痕迹初步确认各 Pad 是否接触。</p>
 <figure><img src="assets/figures/ch02-fig-03.svg" alt="CERDIP 的 Die Cavity 居中，Bond Wire 通向外部 Pin，金属 Lid 封住腔体。"><figcaption>图 2-3 · Die 安装在 CERDIP 中。按 International Microelectronic Products 原照片重绘。</figcaption></figure>
-<p>拆封 CERDIP 的 Die、Bond Wire 与 Lid 可对照 Oguchi Research 的拆封照片。<a href="https://www.oguchi-rd.com/Accomplishment/Projects/Die%20Photo%20by%20Hugin/Decapsulation%20of%20Ceramic%20DIP.pdf#page=2">CERDIP 拆封照片</a></p>
+
+<figure class="equipment-photo" id="photo-3"><a href="assets/photos/ch02-cerdip-open.jpg"><img src="assets/photos/ch02-cerdip-open.jpg" width="698" height="781" alt="开盖的 Ceramic DIP" loading="lazy"></a><figcaption><strong>开盖的 Ceramic DIP。</strong>掀开的金属盖下可见中央 Die、细 Bond Wire 与封装内部引线。 <a href="https://www.oguchi-rd.com/Accomplishment/Projects/Die%20Photo%20by%20Hugin/Decapsulation%20of%20Ceramic%20DIP.pdf#page=2">Oguchi Research</a></figcaption></figure>
+<p></p>
 <p>图 2-3 的封装是 CERDIP（Ceramic Dual Inline Package）。Die 在封装中央的 Die Cavity 中，细 Bond Wire 在 Bond Pad 与 Package Pin 之间建立电连接，金属 Lid 封住封装。封装后的 DUT 要重新进行 Package Test，也称 Final Test。如果 Probe Card 或 Wafer Test Equipment 限制了电路可测试的速度或性能，Package Test 可能需要更严格。</p>
 <p>温度敏感参数可在不同温度下反复验证。例如，Commercial 可在 0 °C、25 °C 和 70 °C 测试；Military 可在 −55 °C、25 °C 和 125 °C 测试。</p>
 <figure><img src="assets/figures/ch02-fig-04.svg" alt="Die Cavity 的放大图：Bond Wire 连接 Bond Pad 和 Package Lead。"><figcaption>图 2-4 · Bond Pad 和 Bond Wire 局部。按 International Microelectronic Products 原照片重绘。</figcaption></figure>
 <figure class="equipment-photo" id="photo-4"><a href="assets/photos/ch02-die-real.jpg"><img src="assets/photos/ch02-die-real.jpg" width="640" height="480" alt="裸露 Die 的 Bond Pad 与金色 Bond Wire" loading="lazy"></a><figcaption><strong>裸露 Die 的 Bond Pad 与金色 Bond Wire。</strong>显微照片显示金色 Bond Wire 从 Die 表面的 Bond Pad 引出。 <a href="https://dfarq.homeip.net/the-first-computer-chip/">The Silicon Underground</a></figcaption></figure>
 <p>图 2-4 放大了封装腔体。原照片的黑线是 Bond Wire，把 Die 的 Bond Pad 连到 Package Pin。Wafer Test 时是 Probe Card 上的 Probe 接触 Bond Pad，在显微镜下看起来和照片里的细线类似。</p>
 <figure><img src="assets/figures/ch02-fig-05.svg" alt="DIP、QFP、PGA、BGA 的引脚分布示意。"><figcaption>图 2-5 · Package 外形示例。依据 International Microelectronic Products 和 Amkor Electronics 原照片重绘。</figcaption></figure>
+
+<figure class="equipment-photo" id="photo-5"><a href="assets/photos/ch02-package-comparison.jpg"><img src="assets/photos/ch02-package-comparison.jpg" width="1150" height="338" alt="DIP、TQFP、BGA 和 PGA 实物对照" loading="lazy"></a><figcaption><strong>DIP、TQFP、BGA 和 PGA 实物对照。</strong>观察封装周边引脚、底部焊球阵列和底部插针阵列。 <a href="https://medium.com/@pappa.sophia/taking-chips-to-new-heights-a-peek-into-3d-ic-innovation-ce103cbd56b9">Sofia Pappa · 3D IC Packaging</a></figcaption></figure>
 <p>封装有许多形式。以下列出名称。</p>
 <table>
 <thead>
@@ -105,7 +111,9 @@
 </tbody>
 </table>
 <figure><img src="assets/figures/ch02-fig-06.svg" alt="数字 ATE 主机连接两个 Test Head。"><figcaption>图 2-6 · 带两个 Test Head 的 Digital Test System。</figcaption></figure>
-<p>图中用两个 Test Head 说明连接关系。V93000 系列的不同 Test Head 外形见后文的厂商实物照片。<a href="#photo-10">图 2-10 实物对照</a></p>
+
+<figure class="equipment-photo" id="photo-6"><a href="assets/photos/ch02-dual-head.jpg"><img src="assets/photos/ch02-dual-head.jpg" width="640" height="480" alt="Advantest T5377 双 Test Head 系统" loading="lazy"></a><figcaption><strong>Advantest T5377 双 Test Head 系统。</strong>机柜和操作终端位于后方，两个 Test Head 位于前方。这台设备用于展示双 Test Head 的实物配置。 <a href="https://www.jadgrp.com/equipment/view/37376">JAD Group · Advantest T5377</a></figcaption></figure>
+<p></p>
 <h2 id="section-3">ATE · Automated Test Equipment</h2>
 <p>随着 IC 越来越复杂，测试也更复杂。对某些器件，测试甚至是制造成本中占比最大的环节。验证 VLSI 可能涉及数百项电压、电流和 Timing 测量，以及数百万个 Functional Test Step。这些工作由 ATE 完成。</p>
 <p>ATE 将高性能仪表和计算机组合起来。计算机通过执行 Test Program 控制测试硬件，使测试结果可以快速、可靠地重现。机台需要定期 Calibration，检验 Force/Measure 仪表是否准确，必要时进行调整。</p>

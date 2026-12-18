@@ -1,0 +1,350 @@
+.dc-quick__topic + .dc-quick__topic {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.dc-quick__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.dc-quick__figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+}
+
+.dc-quick__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 30rem;
+  object-fit: contain;
+  background: #fff;
+}
+
+.dc-quick__figure figcaption {
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.dc-quick__figure figcaption p {
+  margin: .35rem 0 0;
+}
+
+.dc-quick__opening {
+  font-size: 1.06rem;
+  line-height: 1.7;
+}
+
+.dc-quick__observations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem;
+}
+
+.dc-quick__observation, .dc-quick__circuit {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+}
+
+.dc-quick__observation figcaption {
+  font-weight: 700;
+}
+
+.dc-quick__path {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: .25rem;
+  margin: .7rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dc-quick__path li {
+  padding: .18rem .55rem;
+  border-radius: .4rem;
+  background: var(--blue-bg-3);
+}
+
+.dc-quick__path li + li::before {
+  content: '↓';
+  margin-inline-end: .35rem;
+  color: var(--blue);
+}
+
+.dc-quick__reading {
+  display: block;
+  color: var(--blue);
+  font-size: 1.07rem;
+}
+
+.dc-quick__observation p {
+  margin: .35rem 0 0;
+}
+
+.dc-quick__reference-figures {
+  margin-top: 1rem;
+}
+
+.dc-quick__reference-figures summary {
+  width: fit-content;
+  color: var(--blue);
+  cursor: pointer;
+  margin-bottom: .55rem;
+}
+
+.dc-quick__explanation {
+  padding-inline-start: 1.6rem;
+  margin: .75rem 0 1rem;
+}
+
+.dc-quick__explanation li + li {
+  margin-top: .85rem;
+}
+
+.dc-quick__explanation p {
+  margin: .22rem 0 0;
+  color: var(--text-2);
+}
+
+.dc-quick__circuit h3 {
+  margin: 0 0 .25rem;
+  color: var(--text);
+}
+
+.dc-quick__circuit figcaption {
+  padding-top: .55rem;
+  border-top: 1px solid var(--line);
+}
+
+.dc-quick__circuit figcaption p, .dc-quick__model-note {
+  margin: 0 0 .35rem;
+  color: var(--text-2);
+}
+
+.dc-quick__circuit figcaption code {
+  white-space: normal;
+}
+
+.dc-quick__circuit svg, .dc-quick__wave svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--text);
+}
+
+.dc-quick__circuit svg text, .dc-quick__wave svg text {
+  fill: currentColor;
+  font: 16px system-ui, sans-serif;
+}
+
+.dc-quick__scope-dut {
+  fill: var(--blue-bg-3);
+  stroke: var(--blue-line);
+  stroke-dasharray: 5 4;
+}
+
+.dc-quick__wire {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.dc-quick__signal {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+
+.dc-quick__circuit svg .dc-quick__signal-fill {
+  fill: var(--blue);
+  font-weight: 700;
+}
+
+.dc-quick__wave {
+  margin: 1rem 0;
+}
+
+.dc-quick__waveform {
+  stroke-width: 4;
+}
+
+.dc-quick__gridline, .dc-quick__reference, .dc-quick__limit {
+  fill: none;
+  stroke-dasharray: 6 5;
+}
+
+.dc-quick__gridline {
+  stroke: var(--line-2);
+}
+
+.dc-quick__reference {
+  stroke: var(--text-2);
+  opacity: .7;
+  stroke-width: 2;
+}
+
+.dc-quick__limit {
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+
+.dc-quick__wave svg .dc-quick__limit-label {
+  fill: var(--red);
+}
+
+@media (max-width: 560px) {
+  .dc-quick__wave svg text {
+    font-size: 23px;
+  }
+}
+
+.dc-quick__wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem 1rem;
+}
+
+.dc-quick__wave-legend span::before {
+  display: inline-block;
+  content: '';
+  width: 1.5rem;
+  margin: 0 .4rem .2rem 0;
+  border-top: 3px solid var(--blue);
+}
+
+.dc-quick__wave-legend .dc-quick__legend-reference::before {
+  border-top: 2px dashed var(--text-2);
+}
+
+.dc-quick__wave-legend .dc-quick__legend-limit::before {
+  border-top: 2px dashed var(--red);
+}
+
+.dc-quick__sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.dc-quick__slider {
+  min-width: 0;
+}
+
+.dc-quick__slider > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem;
+}
+
+.dc-quick__slider strong {
+  white-space: nowrap;
+}
+
+.dc-quick__slider input {
+  display: block;
+  width: 100%;
+  margin: .55rem 0 0;
+  accent-color: var(--blue);
+}
+
+.dc-quick__model-note {
+  margin-top: .8rem;
+  font-size: .85rem;
+}
+
+.dc-quick__lab {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+}
+
+.dc-quick__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.dc-quick__controls fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dc-quick__controls legend {
+  padding: 0;
+  margin-bottom: .35rem;
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+.dc-quick__controls .seg {
+  flex-wrap: wrap;
+}
+
+.dc-quick__result {
+  padding: .65rem .8rem;
+  border-radius: var(--r-l);
+  background: var(--blue-bg-3);
+}
+
+.dc-quick__table {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.dc-quick__table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-quick__table caption {
+  text-align: start;
+  font-weight: 700;
+  margin-bottom: .35rem;
+}
+
+.dc-quick__table :is(th, td) {
+  padding: .45rem .65rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.dc-quick__table :is(thead, .dc-quick__selected) {
+  background: var(--blue-bg-3);
+}
+
+.dc-quick__questions {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.dc-quick__questions summary {
+  cursor: pointer;
+  color: var(--blue);
+  width: fit-content;
+}
+
+.dc-quick__navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .6rem;
+  margin: .6rem 0 1rem;
+}

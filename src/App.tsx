@@ -31,7 +31,16 @@ const GlossaryPage = page<GlossaryPageProps>(() => import('./glossary/GlossaryPa
 const FaqPage = page<FaqPageProps>(() => import('./faq/FaqPage'), 'FaqPage')
 const ChangelogPage = page<ChangelogPageProps>(() => import('./changelog/ChangelogPage'), 'ChangelogPage')
 const FundamentalGame = page<{ level?: string; onHome: () => void }>(() => import('./fundamental-game/GamePage'), 'GamePage')
+const DcQuickPage = page<LessonProps>(() => import('./modules/dc-quick/DcQuickPage'), 'DcQuickPage')
 const LESSONS: Record<Exclude<ModuleId, 'intro'>, ComponentType<LessonProps>> = {
+  dqResources: DcQuickPage,
+  dqContinuity: DcQuickPage,
+  dqInputCurrent: DcQuickPage,
+  dqInputLevels: DcQuickPage,
+  dqOutputDrive: DcQuickPage,
+  dqThreeState: DcQuickPage,
+  dqSupplyCurrent: DcQuickPage,
+  dqTestFlow: DcQuickPage,
   pIndustry: page(() => import('./modules/prep/PrepIndustryPage'), 'PrepIndustryPage'),
   pHistory: page(() => import('./modules/prep/PrepHistoryPage'), 'PrepHistoryPage'),
   pSilicon: page(() => import('./modules/prep/PrepSiliconPage'), 'PrepSiliconPage'),

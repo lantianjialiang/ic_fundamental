@@ -457,7 +457,7 @@
 <p>Pin 4 在 0 V 下读到 −18.60 µA，仍在量程内，表明 VDD 到该 Pin 的泄漏可能偏大。可检视工艺差异或静电损伤，并用已知电阻验证仪表。Pin 2 在 5.25 V 下读到 +20.40 µA，已到 20 µA Range 的满量程附近，表明有明显流向 VSS 的电流，需要进一步确认。此项用 FVMI 验证 VDD 和 0 V 两端点的输入高阻，通常取 VDDMAX。</p>
 <h2 id="section-13">Resistive Inputs · Pull-ups and Pull-downs</h2>
 <p>有些输入内部带主动 Pull-up、Pull-down 或电阻通路，规格可能给 80–120 µA 的窗口。本例每 Pin 预期约 100 µA，因此要逐 Pin 判定，可用 Serial 或 per-pin Parallel Method。各 Pin 电流叠加后不适于 Ganged 判定。输入电平改变还可能通过这些电阻影响 IDD。测试的目的在于验证到 VDD 或 Ground 的电阻通路正确，常用双端 Limits。</p>
-<figure><img src="assets/figures/ch06-fig-resistive-inputs.svg" alt="Pull-up 从输入接到 VDD，Pull-down 从输入接到 VSS。"><figcaption>CMOS Input Structures。Pull-up 接 VDD，Pull-down 接 VSS。</figcaption></figure>
+<figure><img src="assets/figures/ch06-fig-resistive-inputs.svg" alt="三种 CMOS 输入。Low Leakage Input 无额外电阻路径，Pull-up 接 VDD，Pull-down 接 VSS。"><figcaption>CMOS Input Structures。Low Leakage Input 无额外电阻路径。Pull-up 接 VDD，Pull-down 接 VSS，因此后两种输入的等效电阻较低、输入电流较大。</figcaption></figure>
 <h2 id="section-14">Output Fanout</h2>
 <p>Fanout 指一个 Output Pin 在电压和电流规格下可驱动多少个 Input Pin。系统设计要同时了解各输入的电压和电流需求，以及输出的驱动能力。因此 Test Program 要在规格规定的负载下验证下表条件。</p>
 <table>
@@ -493,7 +493,7 @@
 <h3 id="iozliozh-serialparallel-ganged">IOZL/IOZH · Serial、Parallel 与 Ganged</h3>
 <p>串行方法先建立 VDD，执行 Pattern 将输出关断至 High Z，再用 PMU 逐 Pin 施加高、低电压并读电流，与 Device Specification 中的 IOZ Limits 比较。核查 VDD、外加 VOZ 和判限，设置 Current Clamp。Serial 可定位各 Pin，缺点是较慢。</p>
 <p>Parallel Method 要用每 Pin 一个 PMU。Pattern 建立 High Z 后，先同时施加低电压并分 Pin 量测，再同时施加高电压并分 Pin 量测。它快且可单独定位，但需要对应硬件。输出端不做 Ganged Measurement。CMOS 常按 VDDMAX 供电，并将被测输出分别置于 0 V、VDDMAX。</p>
-<figure id="fig-6-19"><img src="assets/figures/ch06-fig-19.svg" alt="输出预置为 High Z 后，PMU 施加低、高电压并量测泄漏。"><figcaption>图 6-19 · Parametric Tristate Leakage Test。先通过 Pattern 关闭输出，再用 PMU 分别施加低、高电压。比较读得的 IOZL、IOZH 与各自的漏电限值。</figcaption></figure>
+<figure id="fig-6-19"><img src="assets/figures/ch06-fig-19.svg" alt="输出预置为 High Z 后，PMU 施加低、高电压并量测泄漏。"><figcaption>图 6-19 · Parametric Tristate Leakage Test。I/O Enable 关闭 Output Buffer 的上拉和下拉，Input Buffer 仍接在 I/O Pin 上。PMU 对同一 Pin 分别施加 VSS 和 VDDMAX，检查通向 VDD 与 VSS 的两条关断漏电路径。</figcaption></figure>
 <h3 id="ioz-resistance-calculation">IOZ Resistance Calculation</h3>
 <p>输出已关断时，等效漏电阻可由压差除以漏电流上限得到。图 6-20 的示例是 5.25 V / 2 µA = 2.625 MΩ。低于此值时，漏电可能超限。例如，某些 CMOS 三态输出在 Off State 下有 20–50 MΩ 的等效电阻。</p>
 <figure id="fig-6-20"><img src="assets/figures/ch06-fig-20.svg" alt="三态输出的上拉和下拉均关闭。PMU 分别施加 VSS、VDDMAX，检查上下两条 Off-state Leakage 路径。2.625 MΩ 是限值对应的最小等效漏电阻。"><figcaption>图 6-20 · IOZL/IOZH Equivalent Circuit。三态输出的上拉和下拉均关闭。PMU 分别施加 VSS、VDDMAX，检查上下两条 Off-state Leakage 路径。2.625 MΩ 是限值对应的最小等效漏电阻。</figcaption></figure>

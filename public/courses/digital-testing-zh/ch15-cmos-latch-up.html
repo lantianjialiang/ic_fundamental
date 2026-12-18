@@ -17,7 +17,7 @@
 <h2 id="section-2">什么是 Latch-up？</h2>
 <p>Complementary MOS（CMOS）由相反极性的 P-channel 和 N-channel MOSFET 组合而成。为隔离这两类 Transistor，电路引入了 p-well 或 n-well。这些 Well 和设计中的 MOS Transistor 一起形成了一个寄生四层硅结构（NPNP），通常称为 Silicon Controlled Rectifier（SCR）。图 15-1 说明这一结构如何形成。其等效电路为两个互相驱动的 Bipolar Transistor，一个的 Collector 为另一个的 Base 提供电流，构成再生反馈。PNP 的 Emitter 是 Anode，NPN 的 Emitter 是 Cathode。两个 Base 起互补的 Gate 作用。</p>
 <p>图 15-2 给出了 SCR 的电气特性。Anode 加正电压时，在达到 Forward Breakover Voltage（VBO）之前，SCR 阻止明显电流流过。达到 VBO 后，器件转入强导通状态，SCR 两端的电压降到约 1 V。在强导通状态，电流由外部电路阻抗和电源电压限制。在低于 VBO 的电压下，也可以用较小的 Gate Current 使器件强导通。一旦 SCR 进入强导通的 Latch-up 状态，只有把 Anode Current 降到 Holding Current（IH）以下，才能关断。</p>
-<figure><img src="assets/figures/ch15-fig-01.svg" alt="CMOS 剖面中的寄生 PNP、NPN 通过 Well 与 Substrate 电阻构成 SCR。"><figcaption>图 15-1 · CMOS 器件中的 Parasitic SCR。</figcaption></figure>
+<figure><img src="assets/figures/ch15-fig-01.svg" alt="CMOS 剖面中的寄生 PNP、NPN 通过 Well 与 Substrate 电阻构成 SCR。"><figcaption>图 15-1 · CMOS 器件中的 Parasitic SCR。底部等效电路中，PNP 的 Collector 驱动 NPN 的 Base，NPN 的 Collector 再驱动 PNP 的 Base。右侧给出 SCR 的 Anode、Cathode 和 Gate 符号。</figcaption></figure>
 <p>SCR 的 Gate 接到 Substrate 和 Isolation Well，所以流过这些区域的电流会使 SCR 进入强导通状态。常见来源如下。</p>
 <ol>
 <li>I/O 电压摆幅超过 VDD 或 GND，造成注入电流。</li>

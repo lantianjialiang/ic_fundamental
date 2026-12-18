@@ -1,11 +1,13 @@
 import { loc, type LText } from '../i18n/locale'
 import { type ModuleId } from '../modules/catalog'
+import { DC_QUICK_LESSONS } from '../modules/dc-quick/meta'
 
 export type TrackId =
   | 'prep'
   | 'mos'
   | 'pcb'
   | 'digital'
+  | 'dc-quick'
   | 'fund'
   | 'mfg'
   | 'bench'
@@ -35,6 +37,46 @@ export const TRACKS: Array<{
   knowledge: Array<{ title: LText; text: LText }>
   page?: TrackPageKind
 }> = [
+  {
+    id: 'dc-quick',
+    title: loc('Digital 测试原理快学', 'Digital Testing Quick Course (Chinese)'),
+    blurb: loc(
+      '8 课时学完数字 IC 的 DC 测试。从认图、读规格到运行虚拟 ATE，每课约 45 分钟。',
+      'Eight 45-minute lessons on digital IC DC testing, from reading schematics and specs to running a virtual ATE.',
+    ),
+    ready: true,
+    lessons: DC_QUICK_LESSONS,
+    knowledge: [
+      {
+        title: loc('看懂仪器与电流路径', 'Read the instruments and current paths'),
+        text: loc(
+          '认识 PMU、DPS、DCL，切换 FVMI 与 FIMV {@dqResources}。沿 ESD 回路读开短路结果 {@dqContinuity}。',
+          'Choose PMU, DPS, or DCL and switch between FVMI and FIMV {@dqResources}. Trace the ESD path for continuity {@dqContinuity}.',
+        ),
+      },
+      {
+        title: loc('验证输入与输出规格', 'Verify input and output specs'),
+        text: loc(
+          '比较输入漏电和逻辑识别 {@dqInputCurrent} {@dqInputLevels}。改变负载验证 VOH、VOL、IOS {@dqOutputDrive}，再检查输出是否释放总线 {@dqThreeState}。',
+          'Compare input leakage and logic recognition {@dqInputCurrent} {@dqInputLevels}. Change the load for VOH, VOL, and IOS {@dqOutputDrive}, then check whether an output releases the bus {@dqThreeState}.',
+        ),
+      },
+      {
+        title: loc('测功耗并编排 Test Flow', 'Measure power and build a test flow'),
+        text: loc(
+          '比较待机、静止向量和运行电流 {@dqSupplyCurrent}。按前置条件、失败分支和测试节拍编写工单 {@dqTestFlow}。',
+          'Compare standby, quiescent, and active current {@dqSupplyCurrent}. Write a test flow with prerequisites, fail branches, and test time {@dqTestFlow}.',
+        ),
+      },
+      {
+        title: loc('学习顺序', 'How to take each lesson'),
+        text: loc(
+          '先读电路图和带数字的例题，再运行实验、分析读数与故障，最后独立完成思考题。建议先修数字电路、欧姆定律和基础半导体。',
+          'Read the schematic and worked example, run the lab, review the readouts and failure modes, then answer the self-contained questions. Basic digital circuits, Ohm’s law, and semiconductor fundamentals are recommended.',
+        ),
+      },
+    ],
+  },
   {
     id: 'prep',
     title: loc('预备', 'Prep'),
@@ -1158,6 +1200,7 @@ const PREFIX: Record<TrackId, string> = {
   mos: 'T',
   pcb: 'L',
   digital: 'D',
+  'dc-quick': 'DC',
   fund: 'F',
   mfg: 'W',
   bench: 'X',

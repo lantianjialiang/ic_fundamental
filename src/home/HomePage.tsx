@@ -16,7 +16,7 @@ const OPEN_PAGE: Record<TrackPageKind, (typeof HOME_EXTRA)['openGlossary']> = {
 }
 
 /** 首页按「主线 → 选修 → 工具」分组，而不是把 20 张卡片平铺。 */
-const CORE: TrackId[] = ['prep', 'mos', 'digital', 'fund', 'bench']
+const CORE: TrackId[] = ['prep', 'mos', 'digital', 'dc-quick', 'fund', 'bench']
 const ELECTIVE: TrackId[] = [
   'pcb',
   'mfg',
@@ -36,6 +36,7 @@ const TAGS: Partial<Record<TrackId, typeof ui.progress.trackTag>> = {
   prep: ui.progress.trackTagStarter,
   mos: ui.progress.trackTagStarter,
   digital: ui.progress.trackTag,
+  'dc-quick': ui.progress.trackTag,
   fund: ui.progress.trackTag,
   bench: ui.progress.trackTagHandsOn,
 }
